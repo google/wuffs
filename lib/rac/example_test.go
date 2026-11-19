@@ -227,10 +227,10 @@ func Example_indexLocationAtStart() {
 	}
 
 	// If printDetailedHexDumps was true then we'd also see this output below
-	// (between the ----) on Go 1.26, but slightly different output on Go 1.27
-	// (released August 19, 2026). The exact bytes depends on the compress/zlib
-	// (or compress/flate) encoder's algorithm and there is more than one valid
-	// zlib encoding of any given input.
+	// (between the ----) on Go 1.27 (released on 2026-08-19), but slightly
+	// different output on Go 1.26 or earlier. The exact bytes depends on the
+	// compress/zlib (or compress/flate) encoder's algorithm and there is more
+	// than one valid zlib encoding of any given input.
 	//
 	// https://go.dev/doc/go1.27#compressflatepkgcompressflate
 	//
@@ -244,29 +244,28 @@ func Example_indexLocationAtStart() {
 	// 00000000  08 00 00 00 20 73 68 65  65 70 2e 0a d0 8d 7a 47  |.... sheep....zG|
 	//
 	// Encoded chunk #0:
-	// 00000000  78 f9 0b e0 02 6e f2 cf  4b 85 31 01 01 00 00 ff  |x....n..K.1.....|
-	// 00000010  ff 17 21 03 90                                    |..!..|
+	// 00000000  78 f9 0b e0 02 6e f2 cf  4b 85 31 01 03 00 17 21  |x....n..K.1....!|
+	// 00000010  03 90                                             |..|
 	//
 	// Encoded chunk #1:
-	// 00000000  78 f9 0b e0 02 6e 0a 29  cf 87 31 01 01 00 00 ff  |x....n.)..1.....|
-	// 00000010  ff 18 0c 03 a8                                    |.....|
+	// 00000000  78 f9 0b e0 02 6e 0a 29  cf 87 31 01 03 00 18 0c  |x....n.)..1.....|
+	// 00000010  03 a8                                             |..|
 	//
 	// Encoded chunk #2:
-	// 00000000  78 f9 0b e0 02 6e 0a c9  28 4a 4d 85 71 00 01 00  |x....n..(JM.q...|
-	// 00000010  00 ff ff 21 6e 04 66                              |...!n.f|
+	// 00000000  78 f9 0b e0 02 6e 0a c9  28 4a 4d 85 71 00 03 00  |x....n..(JM.q...|
+	// 00000010  21 6e 04 66                                       |!n.f|
 	//
 	// RAC file:
-	// 00000000  72 c3 63 04 37 39 00 ff  00 00 00 00 00 00 00 ff  |r.c.79..........|
+	// 00000000  72 c3 63 04 a5 3b 00 ff  00 00 00 00 00 00 00 ff  |r.c..;..........|
 	// 00000010  0b 00 00 00 00 00 00 ff  16 00 00 00 00 00 00 ff  |................|
 	// 00000020  23 00 00 00 00 00 00 01  50 00 00 00 00 00 01 ff  |#.......P.......|
-	// 00000030  60 00 00 00 00 00 01 00  75 00 00 00 00 00 01 00  |`.......u.......|
-	// 00000040  8a 00 00 00 00 00 01 00  a1 00 00 00 00 00 01 04  |................|
+	// 00000030  60 00 00 00 00 00 01 00  72 00 00 00 00 00 01 00  |`.......r.......|
+	// 00000040  84 00 00 00 00 00 01 00  98 00 00 00 00 00 01 04  |................|
 	// 00000050  08 00 00 00 20 73 68 65  65 70 2e 0a d0 8d 7a 47  |.... sheep....zG|
-	// 00000060  78 f9 0b e0 02 6e f2 cf  4b 85 31 01 01 00 00 ff  |x....n..K.1.....|
-	// 00000070  ff 17 21 03 90 78 f9 0b  e0 02 6e 0a 29 cf 87 31  |..!..x....n.)..1|
-	// 00000080  01 01 00 00 ff ff 18 0c  03 a8 78 f9 0b e0 02 6e  |..........x....n|
-	// 00000090  0a c9 28 4a 4d 85 71 00  01 00 00 ff ff 21 6e 04  |..(JM.q......!n.|
-	// 000000a0  66                                                |f|
+	// 00000060  78 f9 0b e0 02 6e f2 cf  4b 85 31 01 03 00 17 21  |x....n..K.1....!|
+	// 00000070  03 90 78 f9 0b e0 02 6e  0a 29 cf 87 31 01 03 00  |..x....n.)..1...|
+	// 00000080  18 0c 03 a8 78 f9 0b e0  02 6e 0a c9 28 4a 4d 85  |....x....n..(JM.|
+	// 00000090  71 00 03 00 21 6e 04 66                           |q...!n.f|
 
 	// ----
 
