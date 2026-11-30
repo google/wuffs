@@ -30,10 +30,14 @@ func main() {
 }
 
 func main1() error {
-	// PNG keywords allow printable Latin-1 characters and spaces. Text values
-	// also allow line feed; the decoder checks it separately for keywords.
+	// "Keywords shall contain only printable Latin-1 [ISO_8859-1] characters
+	// and spaces; that is, only code points 0x20-7E and 0xA1-FF are allowed...
+	// There are also tEXt and zTXt chunks, whose content is restricted to the
+	// printable Latin-1 character set plus U+000A LINE FEED (LF)."
+	//
+	// https://www.w3.org/TR/png-3/#11textinfo
 	for r := rune(0); r <= 0xFF; r++ {
-		if ((r < 32) && (r != '\n')) || ((126 < r) && (r < 161)) {
+		if ((r < 32) && (r != '\n')) || ((127 <= r) && (r < 161)) {
 			fmt.Printf(" 0x0000,")
 		} else if r < 128 {
 			fmt.Printf(" 0x%04X,", r)
