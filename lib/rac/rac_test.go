@@ -643,14 +643,26 @@ func TestLongCodec(tt *testing.T) {
 }
 
 func TestCodecElementDRange(tt *testing.T) {
-	const codec = Codec(0x80000000326F646D) // "mdo2" backwards, with a high bit.
+	// "mdo2" (inspired by rac-spec.md) little-endian, with the high bit set.
+	const codec = Codec(0x80000000326F646D)
 
 	// makeRAC returns a RAC file that is just an arity 2 root node. The
 	// element at codecElementIndex is the Long Codec's Codec Element and the
 	// other element is a leaf.
+	//
+	//      +-+-+-+-+-+-+-+-+
+	//      |0|1|2|3|4|5|6|7|
+	//      +-+-+-+-+-+-+-+-+
+	// 0x00 |Magic|A|Che|0|T|  Magic, Arity, Checksum,     Reserved (0),  TTag[0]
+	// 0x08 | DPtr[1]   |0|T|  DPtr[1],                    Reserved (0),  TTag[1]
+	// 0x10 | DPtr[2]   |0|C|  DPtr[Arity] a.k.a. DPtrMax, Reserved (0),  CodecByte
+	// 0x18 | CPtr[0]   |L|S|  CPtr[0],                    CLen[0],       STag[0]
+	// 0x20 | CPtr[1]   |L|S|  CPtr[1],                    CLen[1],       STag[1]
+	// 0x28 | CPtr[2]   |V|A|  CPtr[Arity] a.k.a. CPtrMax, Version,       Arity
+	//      +-+-+-+-+-+-+-+-+
 	makeRAC := func(codecElementIndex int, dPtr1 uint64, dPtrMax uint64) []byte {
-		const arity, size = 2, 48
-		node := rNode{}
+		const arity, size = 2, 0x30
+		node := make([]byte, size)
 		node[0] = magic[0]
 		node[1] = magic[1]
 		node[2] = magic[2]
@@ -659,16 +671,19 @@ func TestCodecElementDRange(tt *testing.T) {
 		putU64LE(node[0x10:], dPtrMax|(uint64(0x80|codecElementIndex)<<56))
 		putU64LE(node[0x18:], size|(0xFF<<56))
 		putU64LE(node[0x20:], size|(0xFF<<56))
-		putU64LE(node[0x18+(8*codecElementIndex):], uint64(codec)&0x00FFFFFFFFFFFFFF)
 		putU64LE(node[0x28:], size|(0x01<<48)|(arity<<56))
-		node[(8*codecElementIndex)+7] = 0xFD
+
+		// Overwrite at [0x18:] or at [0x20:].
+		putU64LE(node[0x18+(8*codecElementIndex):], uint64(codec)&0x00FFFFFFFFFFFFFF)
+
+		node[(8*(0+codecElementIndex))+7] = 0xFD
 		node[(8*(1-codecElementIndex))+7] = 0xFF
 
 		checksum := crc32.ChecksumIEEE(node[6:size])
 		checksum ^= checksum >> 16
 		node[4] = uint8(checksum >> 0)
 		node[5] = uint8(checksum >> 8)
-		return node[:size]
+		return node
 	}
 
 	// A Codec Element's DRange must be empty. Here, it is [0, 5).
