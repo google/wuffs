@@ -6487,9 +6487,10 @@ wuffs_base__pixel_swizzler::swizzle_interleaved_from_slice(
 
 // --------
 
-// Options (bitwise or'ed together) for wuffs_base__parse_number_xxx
-// functions. The XXX options apply to both integer and floating point. The FXX
-// options apply only to floating point.
+// Options (bitwise or'ed together) for wuffs_base__parse_number_xxx functions:
+//   - The XXX options apply to both integer and floating point.
+//   - The FXX options apply only to floating point.
+//   - The IXX options apply only to integers.
 
 #define WUFFS_BASE__PARSE_NUMBER_XXX__DEFAULT_OPTIONS ((uint32_t)0x00000000)
 
@@ -6518,6 +6519,22 @@ wuffs_base__pixel_swizzler::swizzle_interleaved_from_slice(
 // This affects the literal "inf" as input, but also affects inputs like
 // "1e999" that would overflow double-precision floating point.
 #define WUFFS_BASE__PARSE_NUMBER_FXX__REJECT_INF_AND_NAN ((uint32_t)0x00000020)
+
+// This value is reserved but not implemented.
+//
+// #define WUFFS_BASE__PARSE_NUMBER_IXX__ALLOW_0B_PREFIX ((uint32_t)0x00000100)
+
+// WUFFS_BASE__PARSE_NUMBER_IXX__ALLOW_0D_PREFIX means to accept inputs like
+// "0d01" and "0D234". By default, they are rejected.
+#define WUFFS_BASE__PARSE_NUMBER_IXX__ALLOW_0D_PREFIX ((uint32_t)0x00000200)
+
+// This value is reserved but not implemented.
+//
+// #define WUFFS_BASE__PARSE_NUMBER_IXX__ALLOW_0O_PREFIX ((uint32_t)0x00000400)
+
+// WUFFS_BASE__PARSE_NUMBER_IXX__ALLOW_0X_PREFIX means to accept inputs like
+// "0x01" and "0X89A". By default, they are rejected.
+#define WUFFS_BASE__PARSE_NUMBER_IXX__ALLOW_0X_PREFIX ((uint32_t)0x00000800)
 
 // --------
 
@@ -6731,18 +6748,17 @@ wuffs_base__parse_number_i64(wuffs_base__slice_u8 s, uint32_t options);
 //    parse: it returns an error unless all of s is consumed.
 //  - It does not allow whitespace, leading or otherwise.
 //  - It does not allow a leading '+' or '-'.
-//  - It does not take a base argument (e.g. base 10 vs base 16). Instead, it
-//    always accepts both decimal (e.g "1234", "0d5678") and hexadecimal (e.g.
-//    "0x9aBC"). The caller is responsible for prior filtering of e.g. hex
-//    numbers if they are unwanted. For example, Wuffs' JSON decoder will only
-//    produce a wuffs_base__token for decimal numbers, not hexadecimal.
+//  - It does not take a base argument (e.g. base 10 vs base 16). Instead, the
+//    caller can opt-in to accept decimal (e.g, "0d5678") and/or hexadecimal
+//    (e.g. "0x9aBC") prefixes, not just unprefixed strings (e.g. "1234").
 //  - It is not affected by i18n / l10n settings such as environment variables.
 //
 // The options argument can change these, but by default, it:
-//  - Rejects underscores. With an explicit opt-in, "__0D_1_002" would
-//    successfully parse as "one thousand and two". Underscores are still
-//    rejected inside the optional 2-byte opening "0d" or "0X" that denotes
-//    base-10 or base-16.
+//  - Rejects 0d/0D or 0x/0X prefixes, like 0d5678 or 0X9aBC.
+//  - Rejects underscores. With an explicit opt-in (to underscores and to the
+//    0D prefix), "__0D_1_002" would successfully parse as "one thousand and
+//    two". Underscores are still rejected inside the optional 2-byte opening
+//    "0d" or "0X" that denotes base-10 or base-16.
 //  - Rejects unnecessary leading zeroes: "00" and "0644".
 //
 // For modular builds that divide the base module into sub-modules, using this
@@ -23600,7 +23616,8 @@ wuffs_base__parse_number_u64(wuffs_base__slice_u8 s, uint32_t options) {
         for (; (p < q) && (*p == '_'); p++) {
         }
       }
-      if (p < q) {
+      if ((p < q) &&
+          (options & WUFFS_BASE__PARSE_NUMBER_IXX__ALLOW_0X_PREFIX)) {
         goto hexadecimal;
       }
       goto fail_bad_argument;
@@ -23611,7 +23628,8 @@ wuffs_base__parse_number_u64(wuffs_base__slice_u8 s, uint32_t options) {
         for (; (p < q) && (*p == '_'); p++) {
         }
       }
-      if (p < q) {
+      if ((p < q) &&
+          (options & WUFFS_BASE__PARSE_NUMBER_IXX__ALLOW_0D_PREFIX)) {
         goto decimal;
       }
       goto fail_bad_argument;
@@ -97797,15 +97815,6 @@ do_dict:
 
 do_list:
   do {
-    // RFC 6901 array indexes are decimal digits only. Filter out the "0x" and
-    // "0d" prefixes that wuffs_base__parse_number_u64 would otherwise accept.
-    // That function also rejects leading zeroes, e.g. "00", "07".
-    for (size_t i = 0; i < json_pointer_fragment.size(); i++) {
-      char c = json_pointer_fragment[i];
-      if ((c < '0') || ('9' < c)) {
-        return DecodeJson_NoMatch;
-      }
-    }
     wuffs_base__result_u64 result_u64 = wuffs_base__parse_number_u64(
         wuffs_base__make_slice_u8(
             static_cast<uint8_t*>(static_cast<void*>(

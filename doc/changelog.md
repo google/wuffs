@@ -40,6 +40,8 @@ The LICENSE has changed from a single license (Apache 2) to a dual license
 - Added `WUFFS_CONFIG__ENABLE_MSVC_CPU_ARCH__X86_64_V3`.
 - Added `wuffs_base__status__is_truncated_input_error`.
 - Changed `lzw.set_literal_width` to `lzw.set_quirk`.
+- Changed `wuffs_base__parse_number_i64` and `wuffs_base__parse_number_u64`
+  accepting "0d" and "0x" prefixes to be opt-in, not default-enabled.
 - Changed `set_quirk_enabled!(quirk: u32, enabled: bool)` to `set_quirk!(key:
   u32, value: u64) status`.
 - Fixed `PIXEL_FORMAT__YA_{NON,}PREMUL` constant values.

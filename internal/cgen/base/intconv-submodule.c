@@ -219,7 +219,8 @@ wuffs_base__parse_number_u64(wuffs_base__slice_u8 s, uint32_t options) {
         for (; (p < q) && (*p == '_'); p++) {
         }
       }
-      if (p < q) {
+      if ((p < q) &&
+          (options & WUFFS_BASE__PARSE_NUMBER_IXX__ALLOW_0X_PREFIX)) {
         goto hexadecimal;
       }
       goto fail_bad_argument;
@@ -230,7 +231,8 @@ wuffs_base__parse_number_u64(wuffs_base__slice_u8 s, uint32_t options) {
         for (; (p < q) && (*p == '_'); p++) {
         }
       }
-      if (p < q) {
+      if ((p < q) &&
+          (options & WUFFS_BASE__PARSE_NUMBER_IXX__ALLOW_0D_PREFIX)) {
         goto decimal;
       }
       goto fail_bad_argument;

@@ -1161,7 +1161,6 @@ test_wuffs_strconv_parse_number_f64_regular() {
     }
   }
 
-
   // Test long inputs whose large exponent cancels out the decimal point.
   {
     // Initialize buf to "0.000...0001e30001" and "1000...000e-30000" with
@@ -1200,7 +1199,6 @@ test_wuffs_strconv_parse_number_f64_regular() {
       }
     }
   }
-
 
   return NULL;
 }
@@ -1243,7 +1241,8 @@ test_wuffs_strconv_parse_number_i64() {
     wuffs_base__result_i64 r = wuffs_base__parse_number_i64(
         wuffs_base__make_slice_u8((uint8_t*)(void*)test_cases[tc].str,
                                   strlen(test_cases[tc].str)),
-        WUFFS_BASE__PARSE_NUMBER_XXX__ALLOW_UNDERSCORES);
+        WUFFS_BASE__PARSE_NUMBER_XXX__ALLOW_UNDERSCORES |
+            WUFFS_BASE__PARSE_NUMBER_IXX__ALLOW_0X_PREFIX);
     int64_t have = (r.status.repr == NULL) ? r.value : fail;
     if (have != test_cases[tc].want) {
       RETURN_FAIL("\"%s\": have 0x%" PRIX64 ", want 0x%" PRIX64,
@@ -1329,7 +1328,9 @@ test_wuffs_strconv_parse_number_u64() {
     wuffs_base__result_u64 r = wuffs_base__parse_number_u64(
         wuffs_base__make_slice_u8((uint8_t*)(void*)test_cases[tc].str,
                                   strlen(test_cases[tc].str)),
-        WUFFS_BASE__PARSE_NUMBER_XXX__ALLOW_UNDERSCORES);
+        WUFFS_BASE__PARSE_NUMBER_XXX__ALLOW_UNDERSCORES |
+            WUFFS_BASE__PARSE_NUMBER_IXX__ALLOW_0D_PREFIX |
+            WUFFS_BASE__PARSE_NUMBER_IXX__ALLOW_0X_PREFIX);
     uint64_t have = (r.status.repr == NULL) ? r.value : fail;
     if (have != test_cases[tc].want) {
       RETURN_FAIL("\"%s\": have 0x%" PRIX64 ", want 0x%" PRIX64,
@@ -1374,7 +1375,9 @@ test_wuffs_strconv_parse_number_u64() {
     for (size_t i = 0; i < WUFFS_TESTLIB_ARRAY_SIZE(strs); i++) {
       wuffs_base__result_u64 r = wuffs_base__parse_number_u64(
           wuffs_base__make_slice_u8((uint8_t*)(void*)strs[i], 2),
-          WUFFS_BASE__PARSE_NUMBER_XXX__ALLOW_MULTIPLE_LEADING_ZEROES);
+          WUFFS_BASE__PARSE_NUMBER_XXX__ALLOW_MULTIPLE_LEADING_ZEROES |
+              WUFFS_BASE__PARSE_NUMBER_IXX__ALLOW_0D_PREFIX |
+              WUFFS_BASE__PARSE_NUMBER_IXX__ALLOW_0X_PREFIX);
       if (r.status.repr != wuffs_base__error__bad_argument) {
         RETURN_FAIL("\"%.2s\": have \"%s\", want \"%s\"", strs[i],
                     r.status.repr, wuffs_base__error__bad_argument);
