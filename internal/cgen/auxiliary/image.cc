@@ -96,7 +96,7 @@ DecodeImageCallbacks::SelectDecoder(uint32_t fourcc,
     case WUFFS_BASE__FOURCC__PNG: {
       auto dec = wuffs_png__decoder::alloc_as__wuffs_base__image_decoder();
       // Favor faster decodes over rejecting invalid checksums.
-      dec->set_quirk(WUFFS_BASE__QUIRK_IGNORE_CHECKSUM, 1);
+      dec->set_quirk_u64(WUFFS_BASE__QUIRK_IGNORE_CHECKSUM, 1);
       return dec;
     }
 #endif
@@ -406,7 +406,7 @@ redirect:
 
     // Apply quirks.
     for (size_t i = 0; i < quirks_len; i++) {
-      image_decoder->set_quirk(quirks_ptr[i].first, quirks_ptr[i].second);
+      image_decoder->set_quirk_u64(quirks_ptr[i].first, quirks_ptr[i].second);
     }
 
     // Apply flags.

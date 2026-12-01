@@ -514,7 +514,7 @@ play() {
   }
 
   if (g_flags.quirk_honor_background_color) {
-    wuffs_base__image_decoder__set_quirk(
+    wuffs_base__image_decoder__set_quirk_u64(
         dec, WUFFS_GIF__QUIRK_HONOR_BACKGROUND_COLOR, 1);
   }
 

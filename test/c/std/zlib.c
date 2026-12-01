@@ -149,9 +149,10 @@ wuffs_raw_deflate_decode(wuffs_base__io_buffer* dst,
                wuffs_zlib__decoder__initialize(&dec, sizeof dec, WUFFS_VERSION,
                                                wuffs_initialize_flags));
 
-  // This wuffs_zlib__decoder__set_quirk call is the only difference between
-  // wuffs_raw_deflate_decode and wuffs_zlib_decode immediately below.
-  wuffs_zlib__decoder__set_quirk(&dec, WUFFS_ZLIB__QUIRK_JUST_RAW_DEFLATE, 1);
+  // This wuffs_zlib__decoder__set_quirk_u64 call is the only difference
+  // between wuffs_raw_deflate_decode and wuffs_zlib_decode immediately below.
+  wuffs_zlib__decoder__set_quirk_u64(&dec, WUFFS_ZLIB__QUIRK_JUST_RAW_DEFLATE,
+                                     1);
 
   while (true) {
     wuffs_base__io_buffer limited_dst = make_limited_writer(*dst, wlimit);
@@ -229,8 +230,8 @@ do_test_wuffs_zlib_checksum(bool ignore_checksum, uint32_t bad_checksum) {
                  wuffs_zlib__decoder__initialize(
                      &dec, sizeof dec, WUFFS_VERSION,
                      WUFFS_INITIALIZE__LEAVE_INTERNAL_BUFFERS_UNINITIALIZED));
-    wuffs_zlib__decoder__set_quirk(&dec, WUFFS_BASE__QUIRK_IGNORE_CHECKSUM,
-                                   (uint64_t)ignore_checksum);
+    wuffs_zlib__decoder__set_quirk_u64(&dec, WUFFS_BASE__QUIRK_IGNORE_CHECKSUM,
+                                       (uint64_t)ignore_checksum);
     have.meta.wi = 0;
     src.meta.ri = 0;
 

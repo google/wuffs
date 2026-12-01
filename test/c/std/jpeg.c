@@ -139,7 +139,7 @@ test_wuffs_jpeg_decode_lower_quality() {
                        &dec, sizeof dec, WUFFS_VERSION,
                        WUFFS_INITIALIZE__LEAVE_INTERNAL_BUFFERS_UNINITIALIZED));
 
-      wuffs_jpeg__decoder__set_quirk(
+      wuffs_jpeg__decoder__set_quirk_u64(
           &dec, WUFFS_BASE__QUIRK_QUALITY,
           WUFFS_BASE__QUIRK_QUALITY__VALUE__LOWER_QUALITY);
 
@@ -165,7 +165,7 @@ test_wuffs_jpeg_decode_lower_quality() {
                  wuffs_jpeg__decoder__decode_image_config(&dec, NULL, &src));
 
     for (int q = 0; q < 2; q++) {
-      wuffs_jpeg__decoder__set_quirk(
+      wuffs_jpeg__decoder__set_quirk_u64(
           &dec, WUFFS_BASE__QUIRK_QUALITY,
           q ? WUFFS_BASE__QUIRK_QUALITY__VALUE__LOWER_QUALITY : 0);
       wuffs_base__range_ii_u64 r = wuffs_jpeg__decoder__workbuf_len(&dec);

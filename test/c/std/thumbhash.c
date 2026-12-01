@@ -127,7 +127,7 @@ do_test_wuffs_thumbhash_decode_frame_config(bool raw) {
       return "could not skip 3 bytes";
     }
     src.meta.ri += 3;  // The number of bytes in "\xC3\xBE\xFE".
-    wuffs_thumbhash__decoder__set_quirk(
+    wuffs_thumbhash__decoder__set_quirk_u64(
         &dec, WUFFS_THUMBHASH__QUIRK_JUST_RAW_THUMBHASH, 1);
   }
 

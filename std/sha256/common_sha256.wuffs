@@ -59,11 +59,23 @@ pub struct hasher? implements base.hasher_bitvec256(
         util : base.utility,
 )
 
+// Deprecated. Use get_quirk_u64 instead.
 pub func hasher.get_quirk(key: base.u32) base.u64 {
+    return this.get_quirk_u64(key: args.key)
+}
+
+// Deprecated. Use set_quirk_u64 instead.
+pub func hasher.set_quirk!(key: base.u32, value: base.u64) base.status {
+    var status : base.status
+    status = this.set_quirk_u64!(key: args.key, value: args.value)
+    return status
+}
+
+pub func hasher.get_quirk_u64(key: base.u32) base.u64 {
     return 0
 }
 
-pub func hasher.set_quirk!(key: base.u32, value: base.u64) base.status {
+pub func hasher.set_quirk_u64!(key: base.u32, value: base.u64) base.status {
     return base."#unsupported option"
 }
 

@@ -16,7 +16,7 @@ The LICENSE has changed from a single license (Apache 2) to a dual license
 - Added `compact_retaining` and `dst_history_retain_length`.
 - Added `example/toy-aux-image`.
 - Added `example/mzcat`.
-- Added `get_quirk(key: u32) u64`.
+- Added `get_quirk_u64(key: u32) u64`.
 - Added `std/crc64`.
 - Added `std/etc2`.
 - Added `std/handsum`.
@@ -39,11 +39,11 @@ The LICENSE has changed from a single license (Apache 2) to a dual license
 - Added `WUFFS_CONFIG__ENABLE_MSVC_CPU_ARCH__X86_64_V2`.
 - Added `WUFFS_CONFIG__ENABLE_MSVC_CPU_ARCH__X86_64_V3`.
 - Added `wuffs_base__status__is_truncated_input_error`.
-- Changed `lzw.set_literal_width` to `lzw.set_quirk`.
+- Changed `lzw.set_literal_width` to `lzw.set_quirk_u64`.
 - Changed `wuffs_base__parse_number_i64` and `wuffs_base__parse_number_u64`
   accepting "0d" and "0x" prefixes to be opt-in, not default-enabled.
-- Changed `set_quirk_enabled!(quirk: u32, enabled: bool)` to `set_quirk!(key:
-  u32, value: u64) status`.
+- Changed `set_quirk_enabled!(quirk: u32, enabled: bool)` to
+  `set_quirk_u64!(key: u32, value: u64) status`.
 - Fixed `PIXEL_FORMAT__YA_{NON,}PREMUL` constant values.
 - Generated constants now default to unsigned.
 - Halved the sizeof `wuffs_foo__bar::unique_ptr`.

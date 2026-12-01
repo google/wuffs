@@ -33,7 +33,7 @@ even for malformed input.
 Each quirk is assigned a 31-bit `uint32_t` number (the highest bit is unused),
 whose high 21 bits use the [base38 namespace
 convention](/doc/note/base38-and-fourcc.md). Decoders and encoders can have a
-`set_quirk!(key: base.u32, value: base.u64) base.status` method whose key
+`set_quirk_u64!(key: base.u32, value: base.u64) base.status` method whose key
 argument is this `uint32_t` number.
 
 For example, the base38 encoding of `"gif."` and `"json"` is `0x0EA964` and
@@ -47,8 +47,8 @@ The generated `C` language file defines human-readable names for those constant
 numbers, such as `WUFFS_JSON__QUIRK_ALLOW_LEADING_UNICODE_BYTE_ORDER_MARK`.
 
 The value argument (a `uint64_t` number) is often effectively a boolean: zero
-means to disable and non-zero to enable the quirk. But `set_quirk` is sometimes
-also used to pass out-of-band configuration, and not necessarily due to
+means to disable and non-zero to enable the quirk. But `set_quirk_u64` is
+sometimes also used to pass out-of-band configuration, not necessarily due to
 underspecified file formats, such as `WUFFS_LZW__QUIRK_LITERAL_WIDTH_PLUS_ONE`.
 For those cases, zero typically means to use the default configuration.
 

@@ -186,14 +186,26 @@ pub struct decoder? implements base.image_decoder(
         pixels : array[32] array[128] base.u8,
 )
 
+// Deprecated. Use get_quirk_u64 instead.
 pub func decoder.get_quirk(key: base.u32) base.u64 {
+    return this.get_quirk_u64(key: args.key)
+}
+
+// Deprecated. Use set_quirk_u64 instead.
+pub func decoder.set_quirk!(key: base.u32, value: base.u64) base.status {
+    var status : base.status
+    status = this.set_quirk_u64!(key: args.key, value: args.value)
+    return status
+}
+
+pub func decoder.get_quirk_u64(key: base.u32) base.u64 {
     if (args.key == QUIRK_JUST_RAW_THUMBHASH) and this.quirk_just_raw_thumbhash {
         return 1
     }
     return 0
 }
 
-pub func decoder.set_quirk!(key: base.u32, value: base.u64) base.status {
+pub func decoder.set_quirk_u64!(key: base.u32, value: base.u64) base.status {
     if args.key == QUIRK_JUST_RAW_THUMBHASH {
         this.quirk_just_raw_thumbhash = args.value > 0
         return ok

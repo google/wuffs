@@ -43,7 +43,7 @@ pub const QUIRK_REJECT_PROGRESSIVE_JPEGS : base.u32 = 0x454F_4C00 | 0x00
 // Still, here's some documentation on how this package responds to that (key,
 // value) quirk pair.
 //
-// If decoder.set_quirk is passed a base.QUIRK_QUALITY as the key argument
+// If decoder.set_quirk_u64 is passed a base.QUIRK_QUALITY as the key argument
 // then, when re-interpreting the u64 value argument as a signed i64 number, a
 // negative number opts the decoder in to a slightly worse quality but leaner
 // (less memory required) chroma upsampling algorithm.

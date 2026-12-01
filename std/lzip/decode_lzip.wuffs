@@ -36,14 +36,26 @@ pub struct decoder? implements base.io_transformer(
         lzma  : lzma.decoder,
 )
 
+// Deprecated. Use get_quirk_u64 instead.
 pub func decoder.get_quirk(key: base.u32) base.u64 {
+    return this.get_quirk_u64(key: args.key)
+}
+
+// Deprecated. Use set_quirk_u64 instead.
+pub func decoder.set_quirk!(key: base.u32, value: base.u64) base.status {
+    var status : base.status
+    status = this.set_quirk_u64!(key: args.key, value: args.value)
+    return status
+}
+
+pub func decoder.get_quirk_u64(key: base.u32) base.u64 {
     if (args.key == base.QUIRK_IGNORE_CHECKSUM) and this.ignore_checksum {
         return 1
     }
     return 0
 }
 
-pub func decoder.set_quirk!(key: base.u32, value: base.u64) base.status {
+pub func decoder.set_quirk_u64!(key: base.u32, value: base.u64) base.status {
     if args.key == base.QUIRK_IGNORE_CHECKSUM {
         this.ignore_checksum = args.value > 0
         return ok
@@ -95,7 +107,7 @@ pri func decoder.do_transform_io?(dst: base.io_writer, src: base.io_reader, work
 
         // Read the dictionary size.
         c8 = args.src.read_u8?()
-        status = this.lzma.set_quirk!(
+        status = this.lzma.set_quirk_u64!(
                 key: lzma.QUIRK_FORMAT_EXTENSION,
                 value: 0x01 | ((c8 as base.u64) << 8))
         if not status.is_ok() {
@@ -113,7 +125,7 @@ pri func decoder.do_transform_io?(dst: base.io_writer, src: base.io_reader, work
         // says that the byte "must be ignored by the range decoder".
         this.ssize_have = 0
         this.dsize_have = 0
-        this.lzma.set_quirk!(key: lzma.QUIRK_ALLOW_NON_ZERO_INITIAL_BYTE, value: 1)
+        this.lzma.set_quirk_u64!(key: lzma.QUIRK_ALLOW_NON_ZERO_INITIAL_BYTE, value: 1)
         while true {
             dmark = args.dst.mark()
             smark = args.src.mark()

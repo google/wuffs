@@ -169,8 +169,8 @@ wuffs_drop_in__stb__load1(           //
     int desired_channels,            //
     int info_only) {
   // Favor faster decodes over rejecting invalid checksums.
-  wuffs_base__image_decoder__set_quirk(dec, WUFFS_BASE__QUIRK_IGNORE_CHECKSUM,
-                                       1);
+  wuffs_base__image_decoder__set_quirk_u64(
+      dec, WUFFS_BASE__QUIRK_IGNORE_CHECKSUM, 1);
 
   while (1) {
     wuffs_base__status status =

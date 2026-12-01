@@ -104,7 +104,19 @@ pub struct decoder? implements base.io_transformer(
         lzma : lzma.decoder,
 )
 
+// Deprecated. Use get_quirk_u64 instead.
 pub func decoder.get_quirk(key: base.u32) base.u64 {
+    return this.get_quirk_u64(key: args.key)
+}
+
+// Deprecated. Use set_quirk_u64 instead.
+pub func decoder.set_quirk!(key: base.u32, value: base.u64) base.status {
+    var status : base.status
+    status = this.set_quirk_u64!(key: args.key, value: args.value)
+    return status
+}
+
+pub func decoder.get_quirk_u64(key: base.u32) base.u64 {
     if args.key == base.QUIRK_IGNORE_CHECKSUM {
         if this.ignore_checksum {
             return 1
@@ -117,7 +129,7 @@ pub func decoder.get_quirk(key: base.u32) base.u64 {
     return 0
 }
 
-pub func decoder.set_quirk!(key: base.u32, value: base.u64) base.status {
+pub func decoder.set_quirk_u64!(key: base.u32, value: base.u64) base.status {
     if args.key == base.QUIRK_IGNORE_CHECKSUM {
         this.ignore_checksum = args.value > 0
         return ok
@@ -666,7 +678,7 @@ pri func decoder.decode_block_header_sans_padding?(src: base.io_reader) {
         }
         // Pass that 1 Properties byte on to the LZMA decoder.
         c8 = args.src.read_u8?()
-        status = this.lzma.set_quirk!(
+        status = this.lzma.set_quirk_u64!(
                 key: lzma.QUIRK_FORMAT_EXTENSION,
                 value: 0x02 | ((c8 as base.u64) << 8))
         if not status.is_ok() {

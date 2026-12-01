@@ -64,7 +64,7 @@ DecodeCbor(DecodeCborCallbacks& callbacks,
       goto done;
     }
     for (size_t i = 0; i < quirks.len; i++) {
-      dec->set_quirk(quirks.ptr[i].first, quirks.ptr[i].second);
+      dec->set_quirk_u64(quirks.ptr[i].first, quirks.ptr[i].second);
     }
 
     // Prepare the wuffs_base__tok_buffer. 256 tokens is 2KiB.

@@ -160,7 +160,8 @@ test_wuffs_lzma_decode_romeo_lzma2() {
   CHECK_STATUS("initialize", wuffs_lzma__decoder__initialize(
                                  &dec, sizeof dec, WUFFS_VERSION,
                                  WUFFS_INITIALIZE__DEFAULT_OPTIONS));
-  wuffs_lzma__decoder__set_quirk(&dec, WUFFS_LZMA__QUIRK_FORMAT_EXTENSION, 2);
+  wuffs_lzma__decoder__set_quirk_u64(&dec, WUFFS_LZMA__QUIRK_FORMAT_EXTENSION,
+                                     2);
   CHECK_STATUS("transform_io", wuffs_lzma__decoder__transform_io(
                                    &dec, &have, &src, g_work_slice_u8));
 

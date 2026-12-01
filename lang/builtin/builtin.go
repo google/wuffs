@@ -1058,7 +1058,9 @@ var InterfaceFuncs = []string{
 
 	"hasher_u32.checksum_u32() u32",
 	"hasher_u32.get_quirk(key: u32) u64",
+	"hasher_u32.get_quirk_u64(key: u32) u64",
 	"hasher_u32.set_quirk!(key: u32, value: u64) status",
+	"hasher_u32.set_quirk_u64!(key: u32, value: u64) status",
 	"hasher_u32.update!(x: roslice u8)",
 	"hasher_u32.update_u32!(x: roslice u8) u32",
 
@@ -1066,7 +1068,9 @@ var InterfaceFuncs = []string{
 
 	"hasher_u64.checksum_u64() u64",
 	"hasher_u64.get_quirk(key: u32) u64",
+	"hasher_u64.get_quirk_u64(key: u32) u64",
 	"hasher_u64.set_quirk!(key: u32, value: u64) status",
+	"hasher_u64.set_quirk_u64!(key: u32, value: u64) status",
 	"hasher_u64.update!(x: roslice u8)",
 	"hasher_u64.update_u64!(x: roslice u8) u64",
 
@@ -1074,7 +1078,9 @@ var InterfaceFuncs = []string{
 
 	"hasher_bitvec256.checksum_bitvec256() bitvec256",
 	"hasher_bitvec256.get_quirk(key: u32) u64",
+	"hasher_bitvec256.get_quirk_u64(key: u32) u64",
 	"hasher_bitvec256.set_quirk!(key: u32, value: u64) status",
+	"hasher_bitvec256.set_quirk_u64!(key: u32, value: u64) status",
 	"hasher_bitvec256.update!(x: roslice u8)",
 	"hasher_bitvec256.update_bitvec256!(x: roslice u8) bitvec256",
 
@@ -1087,11 +1093,13 @@ var InterfaceFuncs = []string{
 	"image_decoder.decode_image_config?(dst: nptr image_config, src: io_reader)",
 	"image_decoder.frame_dirty_rect() rect_ie_u32",
 	"image_decoder.get_quirk(key: u32) u64",
+	"image_decoder.get_quirk_u64(key: u32) u64",
 	"image_decoder.num_animation_loops() u32",
 	"image_decoder.num_decoded_frame_configs() u64",
 	"image_decoder.num_decoded_frames() u64",
 	"image_decoder.restart_frame!(index: u64, io_position: u64) status",
 	"image_decoder.set_quirk!(key: u32, value: u64) status",
+	"image_decoder.set_quirk_u64!(key: u32, value: u64) status",
 	"image_decoder.set_report_metadata!(fourcc: u32, report: bool)",
 	"image_decoder.tell_me_more?(dst: io_writer, minfo: nptr more_information, src: io_reader)",
 	"image_decoder.workbuf_len() range_ii_u64",
@@ -1101,7 +1109,9 @@ var InterfaceFuncs = []string{
 	// TODO: "io_transformer.add_history!(hist: slice u8)"? Should it take a workbuf arg?
 	"io_transformer.dst_history_retain_length() optional_u63",
 	"io_transformer.get_quirk(key: u32) u64",
+	"io_transformer.get_quirk_u64(key: u32) u64",
 	"io_transformer.set_quirk!(key: u32, value: u64) status",
+	"io_transformer.set_quirk_u64!(key: u32, value: u64) status",
 	"io_transformer.transform_io?(dst: io_writer, src: io_reader, workbuf: slice u8)",
 	"io_transformer.workbuf_len() range_ii_u64",
 
@@ -1109,7 +1119,9 @@ var InterfaceFuncs = []string{
 
 	"token_decoder.decode_tokens?(dst: token_writer, src: io_reader, workbuf: slice u8)",
 	"token_decoder.get_quirk(key: u32) u64",
+	"token_decoder.get_quirk_u64(key: u32) u64",
 	"token_decoder.set_quirk!(key: u32, value: u64) status",
+	"token_decoder.set_quirk_u64!(key: u32, value: u64) status",
 	"token_decoder.workbuf_len() range_ii_u64",
 }
 

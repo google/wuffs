@@ -107,7 +107,19 @@ pub struct decoder? implements base.image_decoder(
         lzw_output   : array[8192 + 7] base.u8,
 )
 
+// Deprecated. Use get_quirk_u64 instead.
 pub func decoder.get_quirk(key: base.u32) base.u64 {
+    return this.get_quirk_u64(key: args.key)
+}
+
+// Deprecated. Use set_quirk_u64 instead.
+pub func decoder.set_quirk!(key: base.u32, value: base.u64) base.status {
+    var status : base.status
+    status = this.set_quirk_u64!(key: args.key, value: args.value)
+    return status
+}
+
+pub func decoder.get_quirk_u64(key: base.u32) base.u64 {
     var key : base.u32
 
     if args.key >= QUIRKS_BASE {
@@ -121,7 +133,7 @@ pub func decoder.get_quirk(key: base.u32) base.u64 {
     return 0
 }
 
-pub func decoder.set_quirk!(key: base.u32, value: base.u64) base.status {
+pub func decoder.set_quirk_u64!(key: base.u32, value: base.u64) base.status {
     if (this.call_sequence == 0x00) and (args.key >= QUIRKS_BASE) {
         args.key -= QUIRKS_BASE
         if args.key < QUIRKS_COUNT {

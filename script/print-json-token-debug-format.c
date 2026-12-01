@@ -314,7 +314,7 @@ main1(int argc, char** argv) {
         0,
     };
     for (uint32_t i = 0; quirks[i]; i++) {
-      wuffs_base__token_decoder__set_quirk(g_dec, quirks[i], 1);
+      wuffs_base__token_decoder__set_quirk_u64(g_dec, quirks[i], 1);
     }
   }
 

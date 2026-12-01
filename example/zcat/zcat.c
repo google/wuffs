@@ -161,7 +161,8 @@ main1(int argc, char** argv) {
   }
 
   if (g_flags.ignore_checksum) {
-    wuffs_gzip__decoder__set_quirk(&dec, WUFFS_BASE__QUIRK_IGNORE_CHECKSUM, 1);
+    wuffs_gzip__decoder__set_quirk_u64(&dec, WUFFS_BASE__QUIRK_IGNORE_CHECKSUM,
+                                       1);
   }
 
   wuffs_base__io_buffer dst;

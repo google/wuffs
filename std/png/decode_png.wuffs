@@ -151,17 +151,29 @@ pub struct decoder? implements base.image_decoder(
         src_palette : array[4 * 256] base.u8,
 )
 
+// Deprecated. Use get_quirk_u64 instead.
 pub func decoder.get_quirk(key: base.u32) base.u64 {
+    return this.get_quirk_u64(key: args.key)
+}
+
+// Deprecated. Use set_quirk_u64 instead.
+pub func decoder.set_quirk!(key: base.u32, value: base.u64) base.status {
+    var status : base.status
+    status = this.set_quirk_u64!(key: args.key, value: args.value)
+    return status
+}
+
+pub func decoder.get_quirk_u64(key: base.u32) base.u64 {
     if (args.key == base.QUIRK_IGNORE_CHECKSUM) and this.ignore_checksum {
         return 1
     }
     return 0
 }
 
-pub func decoder.set_quirk!(key: base.u32, value: base.u64) base.status {
+pub func decoder.set_quirk_u64!(key: base.u32, value: base.u64) base.status {
     if args.key == base.QUIRK_IGNORE_CHECKSUM {
         this.ignore_checksum = args.value > 0
-        this.zlib.set_quirk!(key: args.key, value: args.value)
+        this.zlib.set_quirk_u64!(key: args.key, value: args.value)
         return ok
     }
     return base."#unsupported option"
@@ -1220,7 +1232,7 @@ pri func decoder.do_decode_frame?(dst: ptr base.pixel_buffer, src: base.io_reade
     if this.zlib_is_dirty {
         this.zlib.reset!()
         if this.ignore_checksum {
-            this.zlib.set_quirk!(key: base.QUIRK_IGNORE_CHECKSUM, value: 1)
+            this.zlib.set_quirk_u64!(key: base.QUIRK_IGNORE_CHECKSUM, value: 1)
         }
     }
     this.zlib_is_dirty = true
@@ -1501,7 +1513,7 @@ pri func decoder.do_tell_me_more?(dst: base.io_writer, minfo: nptr base.more_inf
         if this.zlib_is_dirty {
             this.zlib.reset!()
             if this.ignore_checksum {
-                this.zlib.set_quirk!(key: base.QUIRK_IGNORE_CHECKSUM, value: 1)
+                this.zlib.set_quirk_u64!(key: base.QUIRK_IGNORE_CHECKSUM, value: 1)
             }
         }
         this.zlib_is_dirty = true
