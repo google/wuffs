@@ -17,6 +17,7 @@ The LICENSE has changed from a single license (Apache 2) to a dual license
 - Added `example/toy-aux-image`.
 - Added `example/mzcat`.
 - Added `get_quirk_u64(key: u32) u64`.
+- Added `set_quirk_bytes(key: u32, value: roslice u8)`.
 - Added `std/crc64`.
 - Added `std/etc2`.
 - Added `std/handsum`.

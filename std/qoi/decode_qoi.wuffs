@@ -58,6 +58,10 @@ pub func decoder.set_quirk_u64!(key: base.u32, value: base.u64) base.status {
     return base."#unsupported option"
 }
 
+pub func decoder.set_quirk_bytes!(key: base.u32, value: roslice base.u8) base.status {
+    return base."#unsupported option"
+}
+
 pub func decoder.decode_image_config?(dst: nptr base.image_config, src: base.io_reader) {
     var status : base.status
 

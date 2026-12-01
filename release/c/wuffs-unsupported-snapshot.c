@@ -7138,6 +7138,10 @@ typedef struct wuffs_base__hasher_u32__func_ptrs__struct {
     void* self,
     uint32_t a_key,
     uint64_t a_value);
+  wuffs_base__status (*set_quirk_bytes)(
+    void* self,
+    uint32_t a_key,
+    wuffs_base__slice_u8 a_value);
   wuffs_base__status (*set_quirk_u64)(
     void* self,
     uint32_t a_key,
@@ -7175,6 +7179,13 @@ wuffs_base__hasher_u32__set_quirk(
     wuffs_base__hasher_u32* self,
     uint32_t a_key,
     uint64_t a_value);
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_base__hasher_u32__set_quirk_bytes(
+    wuffs_base__hasher_u32* self,
+    uint32_t a_key,
+    wuffs_base__slice_u8 a_value);
 
 WUFFS_BASE__GENERATED_C_CODE
 WUFFS_BASE__MAYBE_STATIC wuffs_base__status
@@ -7237,6 +7248,14 @@ struct wuffs_base__hasher_u32__struct {
   }
 
   inline wuffs_base__status
+  set_quirk_bytes(
+      uint32_t a_key,
+      wuffs_base__slice_u8 a_value) {
+    return wuffs_base__hasher_u32__set_quirk_bytes(
+        this, a_key, a_value);
+  }
+
+  inline wuffs_base__status
   set_quirk_u64(
       uint32_t a_key,
       uint64_t a_value) {
@@ -7280,6 +7299,10 @@ typedef struct wuffs_base__hasher_u64__func_ptrs__struct {
     void* self,
     uint32_t a_key,
     uint64_t a_value);
+  wuffs_base__status (*set_quirk_bytes)(
+    void* self,
+    uint32_t a_key,
+    wuffs_base__slice_u8 a_value);
   wuffs_base__status (*set_quirk_u64)(
     void* self,
     uint32_t a_key,
@@ -7317,6 +7340,13 @@ wuffs_base__hasher_u64__set_quirk(
     wuffs_base__hasher_u64* self,
     uint32_t a_key,
     uint64_t a_value);
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_base__hasher_u64__set_quirk_bytes(
+    wuffs_base__hasher_u64* self,
+    uint32_t a_key,
+    wuffs_base__slice_u8 a_value);
 
 WUFFS_BASE__GENERATED_C_CODE
 WUFFS_BASE__MAYBE_STATIC wuffs_base__status
@@ -7379,6 +7409,14 @@ struct wuffs_base__hasher_u64__struct {
   }
 
   inline wuffs_base__status
+  set_quirk_bytes(
+      uint32_t a_key,
+      wuffs_base__slice_u8 a_value) {
+    return wuffs_base__hasher_u64__set_quirk_bytes(
+        this, a_key, a_value);
+  }
+
+  inline wuffs_base__status
   set_quirk_u64(
       uint32_t a_key,
       uint64_t a_value) {
@@ -7422,6 +7460,10 @@ typedef struct wuffs_base__hasher_bitvec256__func_ptrs__struct {
     void* self,
     uint32_t a_key,
     uint64_t a_value);
+  wuffs_base__status (*set_quirk_bytes)(
+    void* self,
+    uint32_t a_key,
+    wuffs_base__slice_u8 a_value);
   wuffs_base__status (*set_quirk_u64)(
     void* self,
     uint32_t a_key,
@@ -7459,6 +7501,13 @@ wuffs_base__hasher_bitvec256__set_quirk(
     wuffs_base__hasher_bitvec256* self,
     uint32_t a_key,
     uint64_t a_value);
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_base__hasher_bitvec256__set_quirk_bytes(
+    wuffs_base__hasher_bitvec256* self,
+    uint32_t a_key,
+    wuffs_base__slice_u8 a_value);
 
 WUFFS_BASE__GENERATED_C_CODE
 WUFFS_BASE__MAYBE_STATIC wuffs_base__status
@@ -7517,6 +7566,14 @@ struct wuffs_base__hasher_bitvec256__struct {
       uint32_t a_key,
       uint64_t a_value) {
     return wuffs_base__hasher_bitvec256__set_quirk(
+        this, a_key, a_value);
+  }
+
+  inline wuffs_base__status
+  set_quirk_bytes(
+      uint32_t a_key,
+      wuffs_base__slice_u8 a_value) {
+    return wuffs_base__hasher_bitvec256__set_quirk_bytes(
         this, a_key, a_value);
   }
 
@@ -7589,6 +7646,10 @@ typedef struct wuffs_base__image_decoder__func_ptrs__struct {
     void* self,
     uint32_t a_key,
     uint64_t a_value);
+  wuffs_base__status (*set_quirk_bytes)(
+    void* self,
+    uint32_t a_key,
+    wuffs_base__slice_u8 a_value);
   wuffs_base__status (*set_quirk_u64)(
     void* self,
     uint32_t a_key,
@@ -7677,6 +7738,13 @@ wuffs_base__image_decoder__set_quirk(
     wuffs_base__image_decoder* self,
     uint32_t a_key,
     uint64_t a_value);
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_base__image_decoder__set_quirk_bytes(
+    wuffs_base__image_decoder* self,
+    uint32_t a_key,
+    wuffs_base__slice_u8 a_value);
 
 WUFFS_BASE__GENERATED_C_CODE
 WUFFS_BASE__MAYBE_STATIC wuffs_base__status
@@ -7797,6 +7865,14 @@ struct wuffs_base__image_decoder__struct {
   }
 
   inline wuffs_base__status
+  set_quirk_bytes(
+      uint32_t a_key,
+      wuffs_base__slice_u8 a_value) {
+    return wuffs_base__image_decoder__set_quirk_bytes(
+        this, a_key, a_value);
+  }
+
+  inline wuffs_base__status
   set_quirk_u64(
       uint32_t a_key,
       uint64_t a_value) {
@@ -7848,6 +7924,10 @@ typedef struct wuffs_base__io_transformer__func_ptrs__struct {
     void* self,
     uint32_t a_key,
     uint64_t a_value);
+  wuffs_base__status (*set_quirk_bytes)(
+    void* self,
+    uint32_t a_key,
+    wuffs_base__slice_u8 a_value);
   wuffs_base__status (*set_quirk_u64)(
     void* self,
     uint32_t a_key,
@@ -7886,6 +7966,13 @@ wuffs_base__io_transformer__set_quirk(
     wuffs_base__io_transformer* self,
     uint32_t a_key,
     uint64_t a_value);
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_base__io_transformer__set_quirk_bytes(
+    wuffs_base__io_transformer* self,
+    uint32_t a_key,
+    wuffs_base__slice_u8 a_value);
 
 WUFFS_BASE__GENERATED_C_CODE
 WUFFS_BASE__MAYBE_STATIC wuffs_base__status
@@ -7949,6 +8036,14 @@ struct wuffs_base__io_transformer__struct {
   }
 
   inline wuffs_base__status
+  set_quirk_bytes(
+      uint32_t a_key,
+      wuffs_base__slice_u8 a_value) {
+    return wuffs_base__io_transformer__set_quirk_bytes(
+        this, a_key, a_value);
+  }
+
+  inline wuffs_base__status
   set_quirk_u64(
       uint32_t a_key,
       uint64_t a_value) {
@@ -7995,6 +8090,10 @@ typedef struct wuffs_base__token_decoder__func_ptrs__struct {
     void* self,
     uint32_t a_key,
     uint64_t a_value);
+  wuffs_base__status (*set_quirk_bytes)(
+    void* self,
+    uint32_t a_key,
+    wuffs_base__slice_u8 a_value);
   wuffs_base__status (*set_quirk_u64)(
     void* self,
     uint32_t a_key,
@@ -8031,6 +8130,13 @@ wuffs_base__token_decoder__set_quirk(
     wuffs_base__token_decoder* self,
     uint32_t a_key,
     uint64_t a_value);
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_base__token_decoder__set_quirk_bytes(
+    wuffs_base__token_decoder* self,
+    uint32_t a_key,
+    wuffs_base__slice_u8 a_value);
 
 WUFFS_BASE__GENERATED_C_CODE
 WUFFS_BASE__MAYBE_STATIC wuffs_base__status
@@ -8086,6 +8192,14 @@ struct wuffs_base__token_decoder__struct {
       uint32_t a_key,
       uint64_t a_value) {
     return wuffs_base__token_decoder__set_quirk(
+        this, a_key, a_value);
+  }
+
+  inline wuffs_base__status
+  set_quirk_bytes(
+      uint32_t a_key,
+      wuffs_base__slice_u8 a_value) {
+    return wuffs_base__token_decoder__set_quirk_bytes(
         this, a_key, a_value);
   }
 
@@ -8196,6 +8310,13 @@ wuffs_adler32__hasher__set_quirk_u64(
     wuffs_adler32__hasher* self,
     uint32_t a_key,
     uint64_t a_value);
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_adler32__hasher__set_quirk_bytes(
+    wuffs_adler32__hasher* self,
+    uint32_t a_key,
+    wuffs_base__slice_u8 a_value);
 
 WUFFS_BASE__GENERATED_C_CODE
 WUFFS_BASE__MAYBE_STATIC wuffs_base__empty_struct
@@ -8337,6 +8458,13 @@ struct wuffs_adler32__hasher__struct {
     return wuffs_adler32__hasher__set_quirk_u64(this, a_key, a_value);
   }
 
+  inline wuffs_base__status
+  set_quirk_bytes(
+      uint32_t a_key,
+      wuffs_base__slice_u8 a_value) {
+    return wuffs_adler32__hasher__set_quirk_bytes(this, a_key, a_value);
+  }
+
   inline wuffs_base__empty_struct
   update(
       wuffs_base__slice_u8 a_x) {
@@ -8451,6 +8579,13 @@ wuffs_bmp__decoder__set_quirk_u64(
     wuffs_bmp__decoder* self,
     uint32_t a_key,
     uint64_t a_value);
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_bmp__decoder__set_quirk_bytes(
+    wuffs_bmp__decoder* self,
+    uint32_t a_key,
+    wuffs_base__slice_u8 a_value);
 
 WUFFS_BASE__GENERATED_C_CODE
 WUFFS_BASE__MAYBE_STATIC wuffs_base__status
@@ -8691,6 +8826,13 @@ struct wuffs_bmp__decoder__struct {
   }
 
   inline wuffs_base__status
+  set_quirk_bytes(
+      uint32_t a_key,
+      wuffs_base__slice_u8 a_value) {
+    return wuffs_bmp__decoder__set_quirk_bytes(this, a_key, a_value);
+  }
+
+  inline wuffs_base__status
   decode_image_config(
       wuffs_base__image_config* a_dst,
       wuffs_base__io_buffer* a_src) {
@@ -8865,6 +9007,13 @@ wuffs_bzip2__decoder__set_quirk_u64(
     wuffs_bzip2__decoder* self,
     uint32_t a_key,
     uint64_t a_value);
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_bzip2__decoder__set_quirk_bytes(
+    wuffs_bzip2__decoder* self,
+    uint32_t a_key,
+    wuffs_base__slice_u8 a_value);
 
 WUFFS_BASE__GENERATED_C_CODE
 WUFFS_BASE__MAYBE_STATIC wuffs_base__optional_u63
@@ -9066,6 +9215,13 @@ struct wuffs_bzip2__decoder__struct {
     return wuffs_bzip2__decoder__set_quirk_u64(this, a_key, a_value);
   }
 
+  inline wuffs_base__status
+  set_quirk_bytes(
+      uint32_t a_key,
+      wuffs_base__slice_u8 a_value) {
+    return wuffs_bzip2__decoder__set_quirk_bytes(this, a_key, a_value);
+  }
+
   inline wuffs_base__optional_u63
   dst_history_retain_length() const {
     return wuffs_bzip2__decoder__dst_history_retain_length(this);
@@ -9195,6 +9351,13 @@ wuffs_cbor__decoder__set_quirk_u64(
     wuffs_cbor__decoder* self,
     uint32_t a_key,
     uint64_t a_value);
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_cbor__decoder__set_quirk_bytes(
+    wuffs_cbor__decoder* self,
+    uint32_t a_key,
+    wuffs_base__slice_u8 a_value);
 
 WUFFS_BASE__GENERATED_C_CODE
 WUFFS_BASE__MAYBE_STATIC wuffs_base__range_ii_u64
@@ -9341,6 +9504,13 @@ struct wuffs_cbor__decoder__struct {
     return wuffs_cbor__decoder__set_quirk_u64(this, a_key, a_value);
   }
 
+  inline wuffs_base__status
+  set_quirk_bytes(
+      uint32_t a_key,
+      wuffs_base__slice_u8 a_value) {
+    return wuffs_cbor__decoder__set_quirk_bytes(this, a_key, a_value);
+  }
+
   inline wuffs_base__range_ii_u64
   workbuf_len() const {
     return wuffs_cbor__decoder__workbuf_len(this);
@@ -9444,6 +9614,13 @@ wuffs_crc32__ieee_hasher__set_quirk_u64(
     wuffs_crc32__ieee_hasher* self,
     uint32_t a_key,
     uint64_t a_value);
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_crc32__ieee_hasher__set_quirk_bytes(
+    wuffs_crc32__ieee_hasher* self,
+    uint32_t a_key,
+    wuffs_base__slice_u8 a_value);
 
 WUFFS_BASE__GENERATED_C_CODE
 WUFFS_BASE__MAYBE_STATIC wuffs_base__empty_struct
@@ -9584,6 +9761,13 @@ struct wuffs_crc32__ieee_hasher__struct {
     return wuffs_crc32__ieee_hasher__set_quirk_u64(this, a_key, a_value);
   }
 
+  inline wuffs_base__status
+  set_quirk_bytes(
+      uint32_t a_key,
+      wuffs_base__slice_u8 a_value) {
+    return wuffs_crc32__ieee_hasher__set_quirk_bytes(this, a_key, a_value);
+  }
+
   inline wuffs_base__empty_struct
   update(
       wuffs_base__slice_u8 a_x) {
@@ -9691,6 +9875,13 @@ wuffs_crc64__ecma_hasher__set_quirk_u64(
     wuffs_crc64__ecma_hasher* self,
     uint32_t a_key,
     uint64_t a_value);
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_crc64__ecma_hasher__set_quirk_bytes(
+    wuffs_crc64__ecma_hasher* self,
+    uint32_t a_key,
+    wuffs_base__slice_u8 a_value);
 
 WUFFS_BASE__GENERATED_C_CODE
 WUFFS_BASE__MAYBE_STATIC wuffs_base__empty_struct
@@ -9831,6 +10022,13 @@ struct wuffs_crc64__ecma_hasher__struct {
     return wuffs_crc64__ecma_hasher__set_quirk_u64(this, a_key, a_value);
   }
 
+  inline wuffs_base__status
+  set_quirk_bytes(
+      uint32_t a_key,
+      wuffs_base__slice_u8 a_value) {
+    return wuffs_crc64__ecma_hasher__set_quirk_bytes(this, a_key, a_value);
+  }
+
   inline wuffs_base__empty_struct
   update(
       wuffs_base__slice_u8 a_x) {
@@ -9963,6 +10161,13 @@ wuffs_deflate__decoder__set_quirk_u64(
     wuffs_deflate__decoder* self,
     uint32_t a_key,
     uint64_t a_value);
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_deflate__decoder__set_quirk_bytes(
+    wuffs_deflate__decoder* self,
+    uint32_t a_key,
+    wuffs_base__slice_u8 a_value);
 
 WUFFS_BASE__GENERATED_C_CODE
 WUFFS_BASE__MAYBE_STATIC wuffs_base__optional_u63
@@ -10160,6 +10365,13 @@ struct wuffs_deflate__decoder__struct {
     return wuffs_deflate__decoder__set_quirk_u64(this, a_key, a_value);
   }
 
+  inline wuffs_base__status
+  set_quirk_bytes(
+      uint32_t a_key,
+      wuffs_base__slice_u8 a_value) {
+    return wuffs_deflate__decoder__set_quirk_bytes(this, a_key, a_value);
+  }
+
   inline wuffs_base__optional_u63
   dst_history_retain_length() const {
     return wuffs_deflate__decoder__dst_history_retain_length(this);
@@ -10273,6 +10485,13 @@ wuffs_etc2__decoder__set_quirk_u64(
     wuffs_etc2__decoder* self,
     uint32_t a_key,
     uint64_t a_value);
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_etc2__decoder__set_quirk_bytes(
+    wuffs_etc2__decoder* self,
+    uint32_t a_key,
+    wuffs_base__slice_u8 a_value);
 
 WUFFS_BASE__GENERATED_C_CODE
 WUFFS_BASE__MAYBE_STATIC wuffs_base__status
@@ -10500,6 +10719,13 @@ struct wuffs_etc2__decoder__struct {
   }
 
   inline wuffs_base__status
+  set_quirk_bytes(
+      uint32_t a_key,
+      wuffs_base__slice_u8 a_value) {
+    return wuffs_etc2__decoder__set_quirk_bytes(this, a_key, a_value);
+  }
+
+  inline wuffs_base__status
   decode_image_config(
       wuffs_base__image_config* a_dst,
       wuffs_base__io_buffer* a_src) {
@@ -10685,6 +10911,13 @@ wuffs_gif__decoder__set_quirk_u64(
     wuffs_gif__decoder* self,
     uint32_t a_key,
     uint64_t a_value);
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_gif__decoder__set_quirk_bytes(
+    wuffs_gif__decoder* self,
+    uint32_t a_key,
+    wuffs_base__slice_u8 a_value);
 
 WUFFS_BASE__GENERATED_C_CODE
 WUFFS_BASE__MAYBE_STATIC wuffs_base__status
@@ -10996,6 +11229,13 @@ struct wuffs_gif__decoder__struct {
   }
 
   inline wuffs_base__status
+  set_quirk_bytes(
+      uint32_t a_key,
+      wuffs_base__slice_u8 a_value) {
+    return wuffs_gif__decoder__set_quirk_bytes(this, a_key, a_value);
+  }
+
+  inline wuffs_base__status
   decode_image_config(
       wuffs_base__image_config* a_dst,
       wuffs_base__io_buffer* a_src) {
@@ -11168,6 +11408,13 @@ wuffs_gzip__decoder__set_quirk_u64(
     uint64_t a_value);
 
 WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_gzip__decoder__set_quirk_bytes(
+    wuffs_gzip__decoder* self,
+    uint32_t a_key,
+    wuffs_base__slice_u8 a_value);
+
+WUFFS_BASE__GENERATED_C_CODE
 WUFFS_BASE__MAYBE_STATIC wuffs_base__optional_u63
 wuffs_gzip__decoder__dst_history_retain_length(
     const wuffs_gzip__decoder* self);
@@ -11319,6 +11566,13 @@ struct wuffs_gzip__decoder__struct {
     return wuffs_gzip__decoder__set_quirk_u64(this, a_key, a_value);
   }
 
+  inline wuffs_base__status
+  set_quirk_bytes(
+      uint32_t a_key,
+      wuffs_base__slice_u8 a_value) {
+    return wuffs_gzip__decoder__set_quirk_bytes(this, a_key, a_value);
+  }
+
   inline wuffs_base__optional_u63
   dst_history_retain_length() const {
     return wuffs_gzip__decoder__dst_history_retain_length(this);
@@ -11432,6 +11686,13 @@ wuffs_handsum__decoder__set_quirk_u64(
     wuffs_handsum__decoder* self,
     uint32_t a_key,
     uint64_t a_value);
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_handsum__decoder__set_quirk_bytes(
+    wuffs_handsum__decoder* self,
+    uint32_t a_key,
+    wuffs_base__slice_u8 a_value);
 
 WUFFS_BASE__GENERATED_C_CODE
 WUFFS_BASE__MAYBE_STATIC wuffs_base__status
@@ -11649,6 +11910,13 @@ struct wuffs_handsum__decoder__struct {
   }
 
   inline wuffs_base__status
+  set_quirk_bytes(
+      uint32_t a_key,
+      wuffs_base__slice_u8 a_value) {
+    return wuffs_handsum__decoder__set_quirk_bytes(this, a_key, a_value);
+  }
+
+  inline wuffs_base__status
   decode_image_config(
       wuffs_base__image_config* a_dst,
       wuffs_base__io_buffer* a_src) {
@@ -11838,6 +12106,13 @@ wuffs_jpeg__decoder__set_quirk_u64(
     wuffs_jpeg__decoder* self,
     uint32_t a_key,
     uint64_t a_value);
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_jpeg__decoder__set_quirk_bytes(
+    wuffs_jpeg__decoder* self,
+    uint32_t a_key,
+    wuffs_base__slice_u8 a_value);
 
 WUFFS_BASE__GENERATED_C_CODE
 WUFFS_BASE__MAYBE_STATIC wuffs_base__status
@@ -12183,6 +12458,13 @@ struct wuffs_jpeg__decoder__struct {
   }
 
   inline wuffs_base__status
+  set_quirk_bytes(
+      uint32_t a_key,
+      wuffs_base__slice_u8 a_value) {
+    return wuffs_jpeg__decoder__set_quirk_bytes(this, a_key, a_value);
+  }
+
+  inline wuffs_base__status
   decode_image_config(
       wuffs_base__image_config* a_dst,
       wuffs_base__io_buffer* a_src) {
@@ -12402,6 +12684,13 @@ wuffs_json__decoder__set_quirk_u64(
     uint64_t a_value);
 
 WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_json__decoder__set_quirk_bytes(
+    wuffs_json__decoder* self,
+    uint32_t a_key,
+    wuffs_base__slice_u8 a_value);
+
+WUFFS_BASE__GENERATED_C_CODE
 WUFFS_BASE__MAYBE_STATIC wuffs_base__range_ii_u64
 wuffs_json__decoder__workbuf_len(
     const wuffs_json__decoder* self);
@@ -12553,6 +12842,13 @@ struct wuffs_json__decoder__struct {
     return wuffs_json__decoder__set_quirk_u64(this, a_key, a_value);
   }
 
+  inline wuffs_base__status
+  set_quirk_bytes(
+      uint32_t a_key,
+      wuffs_base__slice_u8 a_value) {
+    return wuffs_json__decoder__set_quirk_bytes(this, a_key, a_value);
+  }
+
   inline wuffs_base__range_ii_u64
   workbuf_len() const {
     return wuffs_json__decoder__workbuf_len(this);
@@ -12674,6 +12970,13 @@ wuffs_lzma__decoder__set_quirk_u64(
     wuffs_lzma__decoder* self,
     uint32_t a_key,
     uint64_t a_value);
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_lzma__decoder__set_quirk_bytes(
+    wuffs_lzma__decoder* self,
+    uint32_t a_key,
+    wuffs_base__slice_u8 a_value);
 
 WUFFS_BASE__GENERATED_C_CODE
 WUFFS_BASE__MAYBE_STATIC wuffs_base__optional_u63
@@ -12900,6 +13203,13 @@ struct wuffs_lzma__decoder__struct {
     return wuffs_lzma__decoder__set_quirk_u64(this, a_key, a_value);
   }
 
+  inline wuffs_base__status
+  set_quirk_bytes(
+      uint32_t a_key,
+      wuffs_base__slice_u8 a_value) {
+    return wuffs_lzma__decoder__set_quirk_bytes(this, a_key, a_value);
+  }
+
   inline wuffs_base__optional_u63
   dst_history_retain_length() const {
     return wuffs_lzma__decoder__dst_history_retain_length(this);
@@ -13017,6 +13327,13 @@ wuffs_lzip__decoder__set_quirk_u64(
     wuffs_lzip__decoder* self,
     uint32_t a_key,
     uint64_t a_value);
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_lzip__decoder__set_quirk_bytes(
+    wuffs_lzip__decoder* self,
+    uint32_t a_key,
+    wuffs_base__slice_u8 a_value);
 
 WUFFS_BASE__GENERATED_C_CODE
 WUFFS_BASE__MAYBE_STATIC wuffs_base__optional_u63
@@ -13168,6 +13485,13 @@ struct wuffs_lzip__decoder__struct {
     return wuffs_lzip__decoder__set_quirk_u64(this, a_key, a_value);
   }
 
+  inline wuffs_base__status
+  set_quirk_bytes(
+      uint32_t a_key,
+      wuffs_base__slice_u8 a_value) {
+    return wuffs_lzip__decoder__set_quirk_bytes(this, a_key, a_value);
+  }
+
   inline wuffs_base__optional_u63
   dst_history_retain_length() const {
     return wuffs_lzip__decoder__dst_history_retain_length(this);
@@ -13285,6 +13609,13 @@ wuffs_lzw__decoder__set_quirk_u64(
     wuffs_lzw__decoder* self,
     uint32_t a_key,
     uint64_t a_value);
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_lzw__decoder__set_quirk_bytes(
+    wuffs_lzw__decoder* self,
+    uint32_t a_key,
+    wuffs_base__slice_u8 a_value);
 
 WUFFS_BASE__GENERATED_C_CODE
 WUFFS_BASE__MAYBE_STATIC wuffs_base__optional_u63
@@ -13443,6 +13774,13 @@ struct wuffs_lzw__decoder__struct {
     return wuffs_lzw__decoder__set_quirk_u64(this, a_key, a_value);
   }
 
+  inline wuffs_base__status
+  set_quirk_bytes(
+      uint32_t a_key,
+      wuffs_base__slice_u8 a_value) {
+    return wuffs_lzw__decoder__set_quirk_bytes(this, a_key, a_value);
+  }
+
   inline wuffs_base__optional_u63
   dst_history_retain_length() const {
     return wuffs_lzw__decoder__dst_history_retain_length(this);
@@ -13557,6 +13895,13 @@ wuffs_netpbm__decoder__set_quirk_u64(
     wuffs_netpbm__decoder* self,
     uint32_t a_key,
     uint64_t a_value);
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_netpbm__decoder__set_quirk_bytes(
+    wuffs_netpbm__decoder* self,
+    uint32_t a_key,
+    wuffs_base__slice_u8 a_value);
 
 WUFFS_BASE__GENERATED_C_CODE
 WUFFS_BASE__MAYBE_STATIC wuffs_base__status
@@ -13767,6 +14112,13 @@ struct wuffs_netpbm__decoder__struct {
   }
 
   inline wuffs_base__status
+  set_quirk_bytes(
+      uint32_t a_key,
+      wuffs_base__slice_u8 a_value) {
+    return wuffs_netpbm__decoder__set_quirk_bytes(this, a_key, a_value);
+  }
+
+  inline wuffs_base__status
   decode_image_config(
       wuffs_base__image_config* a_dst,
       wuffs_base__io_buffer* a_src) {
@@ -13934,6 +14286,13 @@ wuffs_nie__decoder__set_quirk_u64(
     wuffs_nie__decoder* self,
     uint32_t a_key,
     uint64_t a_value);
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_nie__decoder__set_quirk_bytes(
+    wuffs_nie__decoder* self,
+    uint32_t a_key,
+    wuffs_base__slice_u8 a_value);
 
 WUFFS_BASE__GENERATED_C_CODE
 WUFFS_BASE__MAYBE_STATIC wuffs_base__status
@@ -14159,6 +14518,13 @@ struct wuffs_nie__decoder__struct {
   }
 
   inline wuffs_base__status
+  set_quirk_bytes(
+      uint32_t a_key,
+      wuffs_base__slice_u8 a_value) {
+    return wuffs_nie__decoder__set_quirk_bytes(this, a_key, a_value);
+  }
+
+  inline wuffs_base__status
   decode_image_config(
       wuffs_base__image_config* a_dst,
       wuffs_base__io_buffer* a_src) {
@@ -14346,6 +14712,13 @@ wuffs_zlib__decoder__set_quirk_u64(
     uint64_t a_value);
 
 WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_zlib__decoder__set_quirk_bytes(
+    wuffs_zlib__decoder* self,
+    uint32_t a_key,
+    wuffs_base__slice_u8 a_value);
+
+WUFFS_BASE__GENERATED_C_CODE
 WUFFS_BASE__MAYBE_STATIC wuffs_base__optional_u63
 wuffs_zlib__decoder__dst_history_retain_length(
     const wuffs_zlib__decoder* self);
@@ -14513,6 +14886,13 @@ struct wuffs_zlib__decoder__struct {
     return wuffs_zlib__decoder__set_quirk_u64(this, a_key, a_value);
   }
 
+  inline wuffs_base__status
+  set_quirk_bytes(
+      uint32_t a_key,
+      wuffs_base__slice_u8 a_value) {
+    return wuffs_zlib__decoder__set_quirk_bytes(this, a_key, a_value);
+  }
+
   inline wuffs_base__optional_u63
   dst_history_retain_length() const {
     return wuffs_zlib__decoder__dst_history_retain_length(this);
@@ -14637,6 +15017,13 @@ wuffs_png__decoder__set_quirk_u64(
     wuffs_png__decoder* self,
     uint32_t a_key,
     uint64_t a_value);
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_png__decoder__set_quirk_bytes(
+    wuffs_png__decoder* self,
+    uint32_t a_key,
+    wuffs_base__slice_u8 a_value);
 
 WUFFS_BASE__GENERATED_C_CODE
 WUFFS_BASE__MAYBE_STATIC wuffs_base__status
@@ -14996,6 +15383,13 @@ struct wuffs_png__decoder__struct {
   }
 
   inline wuffs_base__status
+  set_quirk_bytes(
+      uint32_t a_key,
+      wuffs_base__slice_u8 a_value) {
+    return wuffs_png__decoder__set_quirk_bytes(this, a_key, a_value);
+  }
+
+  inline wuffs_base__status
   decode_image_config(
       wuffs_base__image_config* a_dst,
       wuffs_base__io_buffer* a_src) {
@@ -15162,6 +15556,13 @@ wuffs_qoi__decoder__set_quirk_u64(
     wuffs_qoi__decoder* self,
     uint32_t a_key,
     uint64_t a_value);
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_qoi__decoder__set_quirk_bytes(
+    wuffs_qoi__decoder* self,
+    uint32_t a_key,
+    wuffs_base__slice_u8 a_value);
 
 WUFFS_BASE__GENERATED_C_CODE
 WUFFS_BASE__MAYBE_STATIC wuffs_base__status
@@ -15387,6 +15788,13 @@ struct wuffs_qoi__decoder__struct {
   }
 
   inline wuffs_base__status
+  set_quirk_bytes(
+      uint32_t a_key,
+      wuffs_base__slice_u8 a_value) {
+    return wuffs_qoi__decoder__set_quirk_bytes(this, a_key, a_value);
+  }
+
+  inline wuffs_base__status
   decode_image_config(
       wuffs_base__image_config* a_dst,
       wuffs_base__io_buffer* a_src) {
@@ -15549,6 +15957,13 @@ wuffs_sha256__hasher__set_quirk_u64(
     uint64_t a_value);
 
 WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_sha256__hasher__set_quirk_bytes(
+    wuffs_sha256__hasher* self,
+    uint32_t a_key,
+    wuffs_base__slice_u8 a_value);
+
+WUFFS_BASE__GENERATED_C_CODE
 WUFFS_BASE__MAYBE_STATIC wuffs_base__empty_struct
 wuffs_sha256__hasher__update(
     wuffs_sha256__hasher* self,
@@ -15697,6 +16112,13 @@ struct wuffs_sha256__hasher__struct {
     return wuffs_sha256__hasher__set_quirk_u64(this, a_key, a_value);
   }
 
+  inline wuffs_base__status
+  set_quirk_bytes(
+      uint32_t a_key,
+      wuffs_base__slice_u8 a_value) {
+    return wuffs_sha256__hasher__set_quirk_bytes(this, a_key, a_value);
+  }
+
   inline wuffs_base__empty_struct
   update(
       wuffs_base__slice_u8 a_x) {
@@ -15811,6 +16233,13 @@ wuffs_targa__decoder__set_quirk_u64(
     wuffs_targa__decoder* self,
     uint32_t a_key,
     uint64_t a_value);
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_targa__decoder__set_quirk_bytes(
+    wuffs_targa__decoder* self,
+    uint32_t a_key,
+    wuffs_base__slice_u8 a_value);
 
 WUFFS_BASE__GENERATED_C_CODE
 WUFFS_BASE__MAYBE_STATIC wuffs_base__status
@@ -16047,6 +16476,13 @@ struct wuffs_targa__decoder__struct {
   }
 
   inline wuffs_base__status
+  set_quirk_bytes(
+      uint32_t a_key,
+      wuffs_base__slice_u8 a_value) {
+    return wuffs_targa__decoder__set_quirk_bytes(this, a_key, a_value);
+  }
+
+  inline wuffs_base__status
   decode_image_config(
       wuffs_base__image_config* a_dst,
       wuffs_base__io_buffer* a_src) {
@@ -16214,6 +16650,13 @@ wuffs_thumbhash__decoder__set_quirk_u64(
     wuffs_thumbhash__decoder* self,
     uint32_t a_key,
     uint64_t a_value);
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_thumbhash__decoder__set_quirk_bytes(
+    wuffs_thumbhash__decoder* self,
+    uint32_t a_key,
+    wuffs_base__slice_u8 a_value);
 
 WUFFS_BASE__GENERATED_C_CODE
 WUFFS_BASE__MAYBE_STATIC wuffs_base__status
@@ -16450,6 +16893,13 @@ struct wuffs_thumbhash__decoder__struct {
   }
 
   inline wuffs_base__status
+  set_quirk_bytes(
+      uint32_t a_key,
+      wuffs_base__slice_u8 a_value) {
+    return wuffs_thumbhash__decoder__set_quirk_bytes(this, a_key, a_value);
+  }
+
+  inline wuffs_base__status
   decode_image_config(
       wuffs_base__image_config* a_dst,
       wuffs_base__io_buffer* a_src) {
@@ -16625,6 +17075,13 @@ wuffs_vp8__decoder__set_quirk_u64(
     wuffs_vp8__decoder* self,
     uint32_t a_key,
     uint64_t a_value);
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_vp8__decoder__set_quirk_bytes(
+    wuffs_vp8__decoder* self,
+    uint32_t a_key,
+    wuffs_base__slice_u8 a_value);
 
 WUFFS_BASE__GENERATED_C_CODE
 WUFFS_BASE__MAYBE_STATIC wuffs_base__status
@@ -16887,6 +17344,13 @@ struct wuffs_vp8__decoder__struct {
   }
 
   inline wuffs_base__status
+  set_quirk_bytes(
+      uint32_t a_key,
+      wuffs_base__slice_u8 a_value) {
+    return wuffs_vp8__decoder__set_quirk_bytes(this, a_key, a_value);
+  }
+
+  inline wuffs_base__status
   decode_image_config(
       wuffs_base__image_config* a_dst,
       wuffs_base__io_buffer* a_src) {
@@ -17052,6 +17516,13 @@ wuffs_wbmp__decoder__set_quirk_u64(
     wuffs_wbmp__decoder* self,
     uint32_t a_key,
     uint64_t a_value);
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_wbmp__decoder__set_quirk_bytes(
+    wuffs_wbmp__decoder* self,
+    uint32_t a_key,
+    wuffs_base__slice_u8 a_value);
 
 WUFFS_BASE__GENERATED_C_CODE
 WUFFS_BASE__MAYBE_STATIC wuffs_base__status
@@ -17268,6 +17739,13 @@ struct wuffs_wbmp__decoder__struct {
   }
 
   inline wuffs_base__status
+  set_quirk_bytes(
+      uint32_t a_key,
+      wuffs_base__slice_u8 a_value) {
+    return wuffs_wbmp__decoder__set_quirk_bytes(this, a_key, a_value);
+  }
+
+  inline wuffs_base__status
   decode_image_config(
       wuffs_base__image_config* a_dst,
       wuffs_base__io_buffer* a_src) {
@@ -17445,6 +17923,13 @@ wuffs_webp__decoder__set_quirk_u64(
     wuffs_webp__decoder* self,
     uint32_t a_key,
     uint64_t a_value);
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_webp__decoder__set_quirk_bytes(
+    wuffs_webp__decoder* self,
+    uint32_t a_key,
+    wuffs_base__slice_u8 a_value);
 
 WUFFS_BASE__GENERATED_C_CODE
 WUFFS_BASE__MAYBE_STATIC wuffs_base__status
@@ -17763,6 +18248,13 @@ struct wuffs_webp__decoder__struct {
   }
 
   inline wuffs_base__status
+  set_quirk_bytes(
+      uint32_t a_key,
+      wuffs_base__slice_u8 a_value) {
+    return wuffs_webp__decoder__set_quirk_bytes(this, a_key, a_value);
+  }
+
+  inline wuffs_base__status
   decode_image_config(
       wuffs_base__image_config* a_dst,
       wuffs_base__io_buffer* a_src) {
@@ -17925,6 +18417,13 @@ wuffs_xxhash32__hasher__set_quirk_u64(
     uint64_t a_value);
 
 WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_xxhash32__hasher__set_quirk_bytes(
+    wuffs_xxhash32__hasher* self,
+    uint32_t a_key,
+    wuffs_base__slice_u8 a_value);
+
+WUFFS_BASE__GENERATED_C_CODE
 WUFFS_BASE__MAYBE_STATIC wuffs_base__empty_struct
 wuffs_xxhash32__hasher__update(
     wuffs_xxhash32__hasher* self,
@@ -18068,6 +18567,13 @@ struct wuffs_xxhash32__hasher__struct {
     return wuffs_xxhash32__hasher__set_quirk_u64(this, a_key, a_value);
   }
 
+  inline wuffs_base__status
+  set_quirk_bytes(
+      uint32_t a_key,
+      wuffs_base__slice_u8 a_value) {
+    return wuffs_xxhash32__hasher__set_quirk_bytes(this, a_key, a_value);
+  }
+
   inline wuffs_base__empty_struct
   update(
       wuffs_base__slice_u8 a_x) {
@@ -18175,6 +18681,13 @@ wuffs_xxhash64__hasher__set_quirk_u64(
     wuffs_xxhash64__hasher* self,
     uint32_t a_key,
     uint64_t a_value);
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_xxhash64__hasher__set_quirk_bytes(
+    wuffs_xxhash64__hasher* self,
+    uint32_t a_key,
+    wuffs_base__slice_u8 a_value);
 
 WUFFS_BASE__GENERATED_C_CODE
 WUFFS_BASE__MAYBE_STATIC wuffs_base__empty_struct
@@ -18321,6 +18834,13 @@ struct wuffs_xxhash64__hasher__struct {
     return wuffs_xxhash64__hasher__set_quirk_u64(this, a_key, a_value);
   }
 
+  inline wuffs_base__status
+  set_quirk_bytes(
+      uint32_t a_key,
+      wuffs_base__slice_u8 a_value) {
+    return wuffs_xxhash64__hasher__set_quirk_bytes(this, a_key, a_value);
+  }
+
   inline wuffs_base__empty_struct
   update(
       wuffs_base__slice_u8 a_x) {
@@ -18448,6 +18968,13 @@ wuffs_xz__decoder__set_quirk_u64(
     wuffs_xz__decoder* self,
     uint32_t a_key,
     uint64_t a_value);
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_xz__decoder__set_quirk_bytes(
+    wuffs_xz__decoder* self,
+    uint32_t a_key,
+    wuffs_base__slice_u8 a_value);
 
 WUFFS_BASE__GENERATED_C_CODE
 WUFFS_BASE__MAYBE_STATIC wuffs_base__optional_u63
@@ -18651,6 +19178,13 @@ struct wuffs_xz__decoder__struct {
       uint32_t a_key,
       uint64_t a_value) {
     return wuffs_xz__decoder__set_quirk_u64(this, a_key, a_value);
+  }
+
+  inline wuffs_base__status
+  set_quirk_bytes(
+      uint32_t a_key,
+      wuffs_base__slice_u8 a_value) {
+    return wuffs_xz__decoder__set_quirk_bytes(this, a_key, a_value);
   }
 
   inline wuffs_base__optional_u63
@@ -20674,6 +21208,38 @@ wuffs_base__hasher_u32__set_quirk(
 
 WUFFS_BASE__GENERATED_C_CODE
 WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_base__hasher_u32__set_quirk_bytes(
+    wuffs_base__hasher_u32* self,
+    uint32_t a_key,
+    wuffs_base__slice_u8 a_value) {
+  if (!self) {
+    return wuffs_base__make_status(wuffs_base__error__bad_receiver);
+  }
+  if (self->private_impl.magic != WUFFS_BASE__MAGIC) {
+    return wuffs_base__make_status(
+        (self->private_impl.magic == WUFFS_BASE__DISABLED)
+            ? wuffs_base__error__disabled_by_previous_error
+            : wuffs_base__error__initialize_not_called);
+  }
+
+  const wuffs_base__vtable* v = &self->private_impl.first_vtable;
+  int i;
+  for (i = 0; i < 63; i++) {
+    if (v->vtable_name == wuffs_base__hasher_u32__vtable_name) {
+      const wuffs_base__hasher_u32__func_ptrs* func_ptrs =
+          (const wuffs_base__hasher_u32__func_ptrs*)(v->function_pointers);
+      return (*func_ptrs->set_quirk_bytes)(self, a_key, a_value);
+    } else if (v->vtable_name == NULL) {
+      break;
+    }
+    v++;
+  }
+
+  return wuffs_base__make_status(wuffs_base__error__bad_vtable);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
 wuffs_base__hasher_u32__set_quirk_u64(
     wuffs_base__hasher_u32* self,
     uint32_t a_key,
@@ -20882,6 +21448,38 @@ wuffs_base__hasher_u64__set_quirk(
 
 WUFFS_BASE__GENERATED_C_CODE
 WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_base__hasher_u64__set_quirk_bytes(
+    wuffs_base__hasher_u64* self,
+    uint32_t a_key,
+    wuffs_base__slice_u8 a_value) {
+  if (!self) {
+    return wuffs_base__make_status(wuffs_base__error__bad_receiver);
+  }
+  if (self->private_impl.magic != WUFFS_BASE__MAGIC) {
+    return wuffs_base__make_status(
+        (self->private_impl.magic == WUFFS_BASE__DISABLED)
+            ? wuffs_base__error__disabled_by_previous_error
+            : wuffs_base__error__initialize_not_called);
+  }
+
+  const wuffs_base__vtable* v = &self->private_impl.first_vtable;
+  int i;
+  for (i = 0; i < 63; i++) {
+    if (v->vtable_name == wuffs_base__hasher_u64__vtable_name) {
+      const wuffs_base__hasher_u64__func_ptrs* func_ptrs =
+          (const wuffs_base__hasher_u64__func_ptrs*)(v->function_pointers);
+      return (*func_ptrs->set_quirk_bytes)(self, a_key, a_value);
+    } else if (v->vtable_name == NULL) {
+      break;
+    }
+    v++;
+  }
+
+  return wuffs_base__make_status(wuffs_base__error__bad_vtable);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
 wuffs_base__hasher_u64__set_quirk_u64(
     wuffs_base__hasher_u64* self,
     uint32_t a_key,
@@ -21079,6 +21677,38 @@ wuffs_base__hasher_bitvec256__set_quirk(
       const wuffs_base__hasher_bitvec256__func_ptrs* func_ptrs =
           (const wuffs_base__hasher_bitvec256__func_ptrs*)(v->function_pointers);
       return (*func_ptrs->set_quirk)(self, a_key, a_value);
+    } else if (v->vtable_name == NULL) {
+      break;
+    }
+    v++;
+  }
+
+  return wuffs_base__make_status(wuffs_base__error__bad_vtable);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_base__hasher_bitvec256__set_quirk_bytes(
+    wuffs_base__hasher_bitvec256* self,
+    uint32_t a_key,
+    wuffs_base__slice_u8 a_value) {
+  if (!self) {
+    return wuffs_base__make_status(wuffs_base__error__bad_receiver);
+  }
+  if (self->private_impl.magic != WUFFS_BASE__MAGIC) {
+    return wuffs_base__make_status(
+        (self->private_impl.magic == WUFFS_BASE__DISABLED)
+            ? wuffs_base__error__disabled_by_previous_error
+            : wuffs_base__error__initialize_not_called);
+  }
+
+  const wuffs_base__vtable* v = &self->private_impl.first_vtable;
+  int i;
+  for (i = 0; i < 63; i++) {
+    if (v->vtable_name == wuffs_base__hasher_bitvec256__vtable_name) {
+      const wuffs_base__hasher_bitvec256__func_ptrs* func_ptrs =
+          (const wuffs_base__hasher_bitvec256__func_ptrs*)(v->function_pointers);
+      return (*func_ptrs->set_quirk_bytes)(self, a_key, a_value);
     } else if (v->vtable_name == NULL) {
       break;
     }
@@ -21513,6 +22143,38 @@ wuffs_base__image_decoder__set_quirk(
 
 WUFFS_BASE__GENERATED_C_CODE
 WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_base__image_decoder__set_quirk_bytes(
+    wuffs_base__image_decoder* self,
+    uint32_t a_key,
+    wuffs_base__slice_u8 a_value) {
+  if (!self) {
+    return wuffs_base__make_status(wuffs_base__error__bad_receiver);
+  }
+  if (self->private_impl.magic != WUFFS_BASE__MAGIC) {
+    return wuffs_base__make_status(
+        (self->private_impl.magic == WUFFS_BASE__DISABLED)
+            ? wuffs_base__error__disabled_by_previous_error
+            : wuffs_base__error__initialize_not_called);
+  }
+
+  const wuffs_base__vtable* v = &self->private_impl.first_vtable;
+  int i;
+  for (i = 0; i < 63; i++) {
+    if (v->vtable_name == wuffs_base__image_decoder__vtable_name) {
+      const wuffs_base__image_decoder__func_ptrs* func_ptrs =
+          (const wuffs_base__image_decoder__func_ptrs*)(v->function_pointers);
+      return (*func_ptrs->set_quirk_bytes)(self, a_key, a_value);
+    } else if (v->vtable_name == NULL) {
+      break;
+    }
+    v++;
+  }
+
+  return wuffs_base__make_status(wuffs_base__error__bad_vtable);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
 wuffs_base__image_decoder__set_quirk_u64(
     wuffs_base__image_decoder* self,
     uint32_t a_key,
@@ -21755,6 +22417,38 @@ wuffs_base__io_transformer__set_quirk(
 
 WUFFS_BASE__GENERATED_C_CODE
 WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_base__io_transformer__set_quirk_bytes(
+    wuffs_base__io_transformer* self,
+    uint32_t a_key,
+    wuffs_base__slice_u8 a_value) {
+  if (!self) {
+    return wuffs_base__make_status(wuffs_base__error__bad_receiver);
+  }
+  if (self->private_impl.magic != WUFFS_BASE__MAGIC) {
+    return wuffs_base__make_status(
+        (self->private_impl.magic == WUFFS_BASE__DISABLED)
+            ? wuffs_base__error__disabled_by_previous_error
+            : wuffs_base__error__initialize_not_called);
+  }
+
+  const wuffs_base__vtable* v = &self->private_impl.first_vtable;
+  int i;
+  for (i = 0; i < 63; i++) {
+    if (v->vtable_name == wuffs_base__io_transformer__vtable_name) {
+      const wuffs_base__io_transformer__func_ptrs* func_ptrs =
+          (const wuffs_base__io_transformer__func_ptrs*)(v->function_pointers);
+      return (*func_ptrs->set_quirk_bytes)(self, a_key, a_value);
+    } else if (v->vtable_name == NULL) {
+      break;
+    }
+    v++;
+  }
+
+  return wuffs_base__make_status(wuffs_base__error__bad_vtable);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
 wuffs_base__io_transformer__set_quirk_u64(
     wuffs_base__io_transformer* self,
     uint32_t a_key,
@@ -21962,6 +22656,38 @@ wuffs_base__token_decoder__set_quirk(
       const wuffs_base__token_decoder__func_ptrs* func_ptrs =
           (const wuffs_base__token_decoder__func_ptrs*)(v->function_pointers);
       return (*func_ptrs->set_quirk)(self, a_key, a_value);
+    } else if (v->vtable_name == NULL) {
+      break;
+    }
+    v++;
+  }
+
+  return wuffs_base__make_status(wuffs_base__error__bad_vtable);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_base__token_decoder__set_quirk_bytes(
+    wuffs_base__token_decoder* self,
+    uint32_t a_key,
+    wuffs_base__slice_u8 a_value) {
+  if (!self) {
+    return wuffs_base__make_status(wuffs_base__error__bad_receiver);
+  }
+  if (self->private_impl.magic != WUFFS_BASE__MAGIC) {
+    return wuffs_base__make_status(
+        (self->private_impl.magic == WUFFS_BASE__DISABLED)
+            ? wuffs_base__error__disabled_by_previous_error
+            : wuffs_base__error__initialize_not_called);
+  }
+
+  const wuffs_base__vtable* v = &self->private_impl.first_vtable;
+  int i;
+  for (i = 0; i < 63; i++) {
+    if (v->vtable_name == wuffs_base__token_decoder__vtable_name) {
+      const wuffs_base__token_decoder__func_ptrs* func_ptrs =
+          (const wuffs_base__token_decoder__func_ptrs*)(v->function_pointers);
+      return (*func_ptrs->set_quirk_bytes)(self, a_key, a_value);
     } else if (v->vtable_name == NULL) {
       break;
     }
@@ -37131,6 +37857,9 @@ wuffs_adler32__hasher__func_ptrs_for__wuffs_base__hasher_u32 = {
       uint64_t))(&wuffs_adler32__hasher__set_quirk),
   (wuffs_base__status(*)(void*,
       uint32_t,
+      wuffs_base__slice_u8))(&wuffs_adler32__hasher__set_quirk_bytes),
+  (wuffs_base__status(*)(void*,
+      uint32_t,
       uint64_t))(&wuffs_adler32__hasher__set_quirk_u64),
   (wuffs_base__empty_struct(*)(void*,
       wuffs_base__slice_u8))(&wuffs_adler32__hasher__update),
@@ -37279,6 +38008,27 @@ wuffs_adler32__hasher__set_quirk_u64(
     wuffs_adler32__hasher* self,
     uint32_t a_key,
     uint64_t a_value) {
+  if (!self) {
+    return wuffs_base__make_status(wuffs_base__error__bad_receiver);
+  }
+  if (self->private_impl.magic != WUFFS_BASE__MAGIC) {
+    return wuffs_base__make_status(
+        (self->private_impl.magic == WUFFS_BASE__DISABLED)
+        ? wuffs_base__error__disabled_by_previous_error
+        : wuffs_base__error__initialize_not_called);
+  }
+
+  return wuffs_base__make_status(wuffs_base__error__unsupported_option);
+}
+
+// -------- func adler32.hasher.set_quirk_bytes
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_adler32__hasher__set_quirk_bytes(
+    wuffs_adler32__hasher* self,
+    uint32_t a_key,
+    wuffs_base__slice_u8 a_value) {
   if (!self) {
     return wuffs_base__make_status(wuffs_base__error__bad_receiver);
   }
@@ -37782,6 +38532,9 @@ wuffs_bmp__decoder__func_ptrs_for__wuffs_base__image_decoder = {
       uint64_t))(&wuffs_bmp__decoder__set_quirk),
   (wuffs_base__status(*)(void*,
       uint32_t,
+      wuffs_base__slice_u8))(&wuffs_bmp__decoder__set_quirk_bytes),
+  (wuffs_base__status(*)(void*,
+      uint32_t,
       uint64_t))(&wuffs_bmp__decoder__set_quirk_u64),
   (wuffs_base__empty_struct(*)(void*,
       uint32_t,
@@ -37932,6 +38685,27 @@ wuffs_bmp__decoder__set_quirk_u64(
     wuffs_bmp__decoder* self,
     uint32_t a_key,
     uint64_t a_value) {
+  if (!self) {
+    return wuffs_base__make_status(wuffs_base__error__bad_receiver);
+  }
+  if (self->private_impl.magic != WUFFS_BASE__MAGIC) {
+    return wuffs_base__make_status(
+        (self->private_impl.magic == WUFFS_BASE__DISABLED)
+        ? wuffs_base__error__disabled_by_previous_error
+        : wuffs_base__error__initialize_not_called);
+  }
+
+  return wuffs_base__make_status(wuffs_base__error__unsupported_option);
+}
+
+// -------- func bmp.decoder.set_quirk_bytes
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_bmp__decoder__set_quirk_bytes(
+    wuffs_bmp__decoder* self,
+    uint32_t a_key,
+    wuffs_base__slice_u8 a_value) {
   if (!self) {
     return wuffs_base__make_status(wuffs_base__error__bad_receiver);
   }
@@ -40601,6 +41375,9 @@ wuffs_bzip2__decoder__func_ptrs_for__wuffs_base__io_transformer = {
       uint64_t))(&wuffs_bzip2__decoder__set_quirk),
   (wuffs_base__status(*)(void*,
       uint32_t,
+      wuffs_base__slice_u8))(&wuffs_bzip2__decoder__set_quirk_bytes),
+  (wuffs_base__status(*)(void*,
+      uint32_t,
       uint64_t))(&wuffs_bzip2__decoder__set_quirk_u64),
   (wuffs_base__status(*)(void*,
       wuffs_base__io_buffer*,
@@ -40765,6 +41542,27 @@ wuffs_bzip2__decoder__set_quirk_u64(
     self->private_impl.f_ignore_checksum = (a_value > 0u);
     return wuffs_base__make_status(NULL);
   }
+  return wuffs_base__make_status(wuffs_base__error__unsupported_option);
+}
+
+// -------- func bzip2.decoder.set_quirk_bytes
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_bzip2__decoder__set_quirk_bytes(
+    wuffs_bzip2__decoder* self,
+    uint32_t a_key,
+    wuffs_base__slice_u8 a_value) {
+  if (!self) {
+    return wuffs_base__make_status(wuffs_base__error__bad_receiver);
+  }
+  if (self->private_impl.magic != WUFFS_BASE__MAGIC) {
+    return wuffs_base__make_status(
+        (self->private_impl.magic == WUFFS_BASE__DISABLED)
+        ? wuffs_base__error__disabled_by_previous_error
+        : wuffs_base__error__initialize_not_called);
+  }
+
   return wuffs_base__make_status(wuffs_base__error__unsupported_option);
 }
 
@@ -42210,6 +43008,9 @@ wuffs_cbor__decoder__func_ptrs_for__wuffs_base__token_decoder = {
       uint64_t))(&wuffs_cbor__decoder__set_quirk),
   (wuffs_base__status(*)(void*,
       uint32_t,
+      wuffs_base__slice_u8))(&wuffs_cbor__decoder__set_quirk_bytes),
+  (wuffs_base__status(*)(void*,
+      uint32_t,
       uint64_t))(&wuffs_cbor__decoder__set_quirk_u64),
   (wuffs_base__range_ii_u64(*)(const void*))(&wuffs_cbor__decoder__workbuf_len),
 };
@@ -42353,6 +43154,27 @@ wuffs_cbor__decoder__set_quirk_u64(
     wuffs_cbor__decoder* self,
     uint32_t a_key,
     uint64_t a_value) {
+  if (!self) {
+    return wuffs_base__make_status(wuffs_base__error__bad_receiver);
+  }
+  if (self->private_impl.magic != WUFFS_BASE__MAGIC) {
+    return wuffs_base__make_status(
+        (self->private_impl.magic == WUFFS_BASE__DISABLED)
+        ? wuffs_base__error__disabled_by_previous_error
+        : wuffs_base__error__initialize_not_called);
+  }
+
+  return wuffs_base__make_status(wuffs_base__error__unsupported_option);
+}
+
+// -------- func cbor.decoder.set_quirk_bytes
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_cbor__decoder__set_quirk_bytes(
+    wuffs_cbor__decoder* self,
+    uint32_t a_key,
+    wuffs_base__slice_u8 a_value) {
   if (!self) {
     return wuffs_base__make_status(wuffs_base__error__bad_receiver);
   }
@@ -43580,6 +44402,9 @@ wuffs_crc32__ieee_hasher__func_ptrs_for__wuffs_base__hasher_u32 = {
       uint64_t))(&wuffs_crc32__ieee_hasher__set_quirk),
   (wuffs_base__status(*)(void*,
       uint32_t,
+      wuffs_base__slice_u8))(&wuffs_crc32__ieee_hasher__set_quirk_bytes),
+  (wuffs_base__status(*)(void*,
+      uint32_t,
       uint64_t))(&wuffs_crc32__ieee_hasher__set_quirk_u64),
   (wuffs_base__empty_struct(*)(void*,
       wuffs_base__slice_u8))(&wuffs_crc32__ieee_hasher__update),
@@ -43728,6 +44553,27 @@ wuffs_crc32__ieee_hasher__set_quirk_u64(
     wuffs_crc32__ieee_hasher* self,
     uint32_t a_key,
     uint64_t a_value) {
+  if (!self) {
+    return wuffs_base__make_status(wuffs_base__error__bad_receiver);
+  }
+  if (self->private_impl.magic != WUFFS_BASE__MAGIC) {
+    return wuffs_base__make_status(
+        (self->private_impl.magic == WUFFS_BASE__DISABLED)
+        ? wuffs_base__error__disabled_by_previous_error
+        : wuffs_base__error__initialize_not_called);
+  }
+
+  return wuffs_base__make_status(wuffs_base__error__unsupported_option);
+}
+
+// -------- func crc32.ieee_hasher.set_quirk_bytes
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_crc32__ieee_hasher__set_quirk_bytes(
+    wuffs_crc32__ieee_hasher* self,
+    uint32_t a_key,
+    wuffs_base__slice_u8 a_value) {
   if (!self) {
     return wuffs_base__make_status(wuffs_base__error__bad_receiver);
   }
@@ -44462,6 +45308,9 @@ wuffs_crc64__ecma_hasher__func_ptrs_for__wuffs_base__hasher_u64 = {
       uint64_t))(&wuffs_crc64__ecma_hasher__set_quirk),
   (wuffs_base__status(*)(void*,
       uint32_t,
+      wuffs_base__slice_u8))(&wuffs_crc64__ecma_hasher__set_quirk_bytes),
+  (wuffs_base__status(*)(void*,
+      uint32_t,
       uint64_t))(&wuffs_crc64__ecma_hasher__set_quirk_u64),
   (wuffs_base__empty_struct(*)(void*,
       wuffs_base__slice_u8))(&wuffs_crc64__ecma_hasher__update),
@@ -44610,6 +45459,27 @@ wuffs_crc64__ecma_hasher__set_quirk_u64(
     wuffs_crc64__ecma_hasher* self,
     uint32_t a_key,
     uint64_t a_value) {
+  if (!self) {
+    return wuffs_base__make_status(wuffs_base__error__bad_receiver);
+  }
+  if (self->private_impl.magic != WUFFS_BASE__MAGIC) {
+    return wuffs_base__make_status(
+        (self->private_impl.magic == WUFFS_BASE__DISABLED)
+        ? wuffs_base__error__disabled_by_previous_error
+        : wuffs_base__error__initialize_not_called);
+  }
+
+  return wuffs_base__make_status(wuffs_base__error__unsupported_option);
+}
+
+// -------- func crc64.ecma_hasher.set_quirk_bytes
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_crc64__ecma_hasher__set_quirk_bytes(
+    wuffs_crc64__ecma_hasher* self,
+    uint32_t a_key,
+    wuffs_base__slice_u8 a_value) {
   if (!self) {
     return wuffs_base__make_status(wuffs_base__error__bad_receiver);
   }
@@ -45059,6 +45929,9 @@ wuffs_deflate__decoder__func_ptrs_for__wuffs_base__io_transformer = {
       uint64_t))(&wuffs_deflate__decoder__set_quirk),
   (wuffs_base__status(*)(void*,
       uint32_t,
+      wuffs_base__slice_u8))(&wuffs_deflate__decoder__set_quirk_bytes),
+  (wuffs_base__status(*)(void*,
+      uint32_t,
       uint64_t))(&wuffs_deflate__decoder__set_quirk_u64),
   (wuffs_base__status(*)(void*,
       wuffs_base__io_buffer*,
@@ -45249,6 +46122,27 @@ wuffs_deflate__decoder__set_quirk_u64(
     wuffs_deflate__decoder* self,
     uint32_t a_key,
     uint64_t a_value) {
+  if (!self) {
+    return wuffs_base__make_status(wuffs_base__error__bad_receiver);
+  }
+  if (self->private_impl.magic != WUFFS_BASE__MAGIC) {
+    return wuffs_base__make_status(
+        (self->private_impl.magic == WUFFS_BASE__DISABLED)
+        ? wuffs_base__error__disabled_by_previous_error
+        : wuffs_base__error__initialize_not_called);
+  }
+
+  return wuffs_base__make_status(wuffs_base__error__unsupported_option);
+}
+
+// -------- func deflate.decoder.set_quirk_bytes
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_deflate__decoder__set_quirk_bytes(
+    wuffs_deflate__decoder* self,
+    uint32_t a_key,
+    wuffs_base__slice_u8 a_value) {
   if (!self) {
     return wuffs_base__make_status(wuffs_base__error__bad_receiver);
   }
@@ -47692,6 +48586,9 @@ wuffs_etc2__decoder__func_ptrs_for__wuffs_base__image_decoder = {
       uint64_t))(&wuffs_etc2__decoder__set_quirk),
   (wuffs_base__status(*)(void*,
       uint32_t,
+      wuffs_base__slice_u8))(&wuffs_etc2__decoder__set_quirk_bytes),
+  (wuffs_base__status(*)(void*,
+      uint32_t,
       uint64_t))(&wuffs_etc2__decoder__set_quirk_u64),
   (wuffs_base__empty_struct(*)(void*,
       uint32_t,
@@ -47844,6 +48741,27 @@ wuffs_etc2__decoder__set_quirk_u64(
     wuffs_etc2__decoder* self,
     uint32_t a_key,
     uint64_t a_value) {
+  if (!self) {
+    return wuffs_base__make_status(wuffs_base__error__bad_receiver);
+  }
+  if (self->private_impl.magic != WUFFS_BASE__MAGIC) {
+    return wuffs_base__make_status(
+        (self->private_impl.magic == WUFFS_BASE__DISABLED)
+        ? wuffs_base__error__disabled_by_previous_error
+        : wuffs_base__error__initialize_not_called);
+  }
+
+  return wuffs_base__make_status(wuffs_base__error__unsupported_option);
+}
+
+// -------- func etc2.decoder.set_quirk_bytes
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_etc2__decoder__set_quirk_bytes(
+    wuffs_etc2__decoder* self,
+    uint32_t a_key,
+    wuffs_base__slice_u8 a_value) {
   if (!self) {
     return wuffs_base__make_status(wuffs_base__error__bad_receiver);
   }
@@ -49747,6 +50665,9 @@ wuffs_gif__decoder__func_ptrs_for__wuffs_base__image_decoder = {
       uint64_t))(&wuffs_gif__decoder__set_quirk),
   (wuffs_base__status(*)(void*,
       uint32_t,
+      wuffs_base__slice_u8))(&wuffs_gif__decoder__set_quirk_bytes),
+  (wuffs_base__status(*)(void*,
+      uint32_t,
       uint64_t))(&wuffs_gif__decoder__set_quirk_u64),
   (wuffs_base__empty_struct(*)(void*,
       uint32_t,
@@ -49924,6 +50845,27 @@ wuffs_gif__decoder__set_quirk_u64(
       return wuffs_base__make_status(NULL);
     }
   }
+  return wuffs_base__make_status(wuffs_base__error__unsupported_option);
+}
+
+// -------- func gif.decoder.set_quirk_bytes
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_gif__decoder__set_quirk_bytes(
+    wuffs_gif__decoder* self,
+    uint32_t a_key,
+    wuffs_base__slice_u8 a_value) {
+  if (!self) {
+    return wuffs_base__make_status(wuffs_base__error__bad_receiver);
+  }
+  if (self->private_impl.magic != WUFFS_BASE__MAGIC) {
+    return wuffs_base__make_status(
+        (self->private_impl.magic == WUFFS_BASE__DISABLED)
+        ? wuffs_base__error__disabled_by_previous_error
+        : wuffs_base__error__initialize_not_called);
+  }
+
   return wuffs_base__make_status(wuffs_base__error__unsupported_option);
 }
 
@@ -52694,6 +53636,9 @@ wuffs_gzip__decoder__func_ptrs_for__wuffs_base__io_transformer = {
       uint64_t))(&wuffs_gzip__decoder__set_quirk),
   (wuffs_base__status(*)(void*,
       uint32_t,
+      wuffs_base__slice_u8))(&wuffs_gzip__decoder__set_quirk_bytes),
+  (wuffs_base__status(*)(void*,
+      uint32_t,
       uint64_t))(&wuffs_gzip__decoder__set_quirk_u64),
   (wuffs_base__status(*)(void*,
       wuffs_base__io_buffer*,
@@ -52872,6 +53817,27 @@ wuffs_gzip__decoder__set_quirk_u64(
     self->private_impl.f_ignore_checksum = (a_value > 0u);
     return wuffs_base__make_status(NULL);
   }
+  return wuffs_base__make_status(wuffs_base__error__unsupported_option);
+}
+
+// -------- func gzip.decoder.set_quirk_bytes
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_gzip__decoder__set_quirk_bytes(
+    wuffs_gzip__decoder* self,
+    uint32_t a_key,
+    wuffs_base__slice_u8 a_value) {
+  if (!self) {
+    return wuffs_base__make_status(wuffs_base__error__bad_receiver);
+  }
+  if (self->private_impl.magic != WUFFS_BASE__MAGIC) {
+    return wuffs_base__make_status(
+        (self->private_impl.magic == WUFFS_BASE__DISABLED)
+        ? wuffs_base__error__disabled_by_previous_error
+        : wuffs_base__error__initialize_not_called);
+  }
+
   return wuffs_base__make_status(wuffs_base__error__unsupported_option);
 }
 
@@ -53695,6 +54661,9 @@ wuffs_handsum__decoder__func_ptrs_for__wuffs_base__image_decoder = {
       uint64_t))(&wuffs_handsum__decoder__set_quirk),
   (wuffs_base__status(*)(void*,
       uint32_t,
+      wuffs_base__slice_u8))(&wuffs_handsum__decoder__set_quirk_bytes),
+  (wuffs_base__status(*)(void*,
+      uint32_t,
       uint64_t))(&wuffs_handsum__decoder__set_quirk_u64),
   (wuffs_base__empty_struct(*)(void*,
       uint32_t,
@@ -53845,6 +54814,27 @@ wuffs_handsum__decoder__set_quirk_u64(
     wuffs_handsum__decoder* self,
     uint32_t a_key,
     uint64_t a_value) {
+  if (!self) {
+    return wuffs_base__make_status(wuffs_base__error__bad_receiver);
+  }
+  if (self->private_impl.magic != WUFFS_BASE__MAGIC) {
+    return wuffs_base__make_status(
+        (self->private_impl.magic == WUFFS_BASE__DISABLED)
+        ? wuffs_base__error__disabled_by_previous_error
+        : wuffs_base__error__initialize_not_called);
+  }
+
+  return wuffs_base__make_status(wuffs_base__error__unsupported_option);
+}
+
+// -------- func handsum.decoder.set_quirk_bytes
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_handsum__decoder__set_quirk_bytes(
+    wuffs_handsum__decoder* self,
+    uint32_t a_key,
+    wuffs_base__slice_u8 a_value) {
   if (!self) {
     return wuffs_base__make_status(wuffs_base__error__bad_receiver);
   }
@@ -55945,6 +56935,9 @@ wuffs_jpeg__decoder__func_ptrs_for__wuffs_base__image_decoder = {
       uint64_t))(&wuffs_jpeg__decoder__set_quirk),
   (wuffs_base__status(*)(void*,
       uint32_t,
+      wuffs_base__slice_u8))(&wuffs_jpeg__decoder__set_quirk_bytes),
+  (wuffs_base__status(*)(void*,
+      uint32_t,
       uint64_t))(&wuffs_jpeg__decoder__set_quirk_u64),
   (wuffs_base__empty_struct(*)(void*,
       uint32_t,
@@ -57636,6 +58629,27 @@ wuffs_jpeg__decoder__set_quirk_u64(
     self->private_impl.f_reject_progressive_jpegs = (a_value != 0u);
     return wuffs_base__make_status(NULL);
   }
+  return wuffs_base__make_status(wuffs_base__error__unsupported_option);
+}
+
+// -------- func jpeg.decoder.set_quirk_bytes
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_jpeg__decoder__set_quirk_bytes(
+    wuffs_jpeg__decoder* self,
+    uint32_t a_key,
+    wuffs_base__slice_u8 a_value) {
+  if (!self) {
+    return wuffs_base__make_status(wuffs_base__error__bad_receiver);
+  }
+  if (self->private_impl.magic != WUFFS_BASE__MAGIC) {
+    return wuffs_base__make_status(
+        (self->private_impl.magic == WUFFS_BASE__DISABLED)
+        ? wuffs_base__error__disabled_by_previous_error
+        : wuffs_base__error__initialize_not_called);
+  }
+
   return wuffs_base__make_status(wuffs_base__error__unsupported_option);
 }
 
@@ -62497,6 +63511,9 @@ wuffs_json__decoder__func_ptrs_for__wuffs_base__token_decoder = {
       uint64_t))(&wuffs_json__decoder__set_quirk),
   (wuffs_base__status(*)(void*,
       uint32_t,
+      wuffs_base__slice_u8))(&wuffs_json__decoder__set_quirk_bytes),
+  (wuffs_base__status(*)(void*,
+      uint32_t,
       uint64_t))(&wuffs_json__decoder__set_quirk_u64),
   (wuffs_base__range_ii_u64(*)(const void*))(&wuffs_json__decoder__workbuf_len),
 };
@@ -62667,6 +63684,27 @@ wuffs_json__decoder__set_quirk_u64(
       return wuffs_base__make_status(NULL);
     }
   }
+  return wuffs_base__make_status(wuffs_base__error__unsupported_option);
+}
+
+// -------- func json.decoder.set_quirk_bytes
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_json__decoder__set_quirk_bytes(
+    wuffs_json__decoder* self,
+    uint32_t a_key,
+    wuffs_base__slice_u8 a_value) {
+  if (!self) {
+    return wuffs_base__make_status(wuffs_base__error__bad_receiver);
+  }
+  if (self->private_impl.magic != WUFFS_BASE__MAGIC) {
+    return wuffs_base__make_status(
+        (self->private_impl.magic == WUFFS_BASE__DISABLED)
+        ? wuffs_base__error__disabled_by_previous_error
+        : wuffs_base__error__initialize_not_called);
+  }
+
   return wuffs_base__make_status(wuffs_base__error__unsupported_option);
 }
 
@@ -64596,6 +65634,9 @@ wuffs_lzma__decoder__func_ptrs_for__wuffs_base__io_transformer = {
   (wuffs_base__status(*)(void*,
       uint32_t,
       uint64_t))(&wuffs_lzma__decoder__set_quirk),
+  (wuffs_base__status(*)(void*,
+      uint32_t,
+      wuffs_base__slice_u8))(&wuffs_lzma__decoder__set_quirk_bytes),
   (wuffs_base__status(*)(void*,
       uint32_t,
       uint64_t))(&wuffs_lzma__decoder__set_quirk_u64),
@@ -66795,6 +67836,27 @@ wuffs_lzma__decoder__set_quirk_u64(
   return wuffs_base__make_status(wuffs_base__error__unsupported_option);
 }
 
+// -------- func lzma.decoder.set_quirk_bytes
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_lzma__decoder__set_quirk_bytes(
+    wuffs_lzma__decoder* self,
+    uint32_t a_key,
+    wuffs_base__slice_u8 a_value) {
+  if (!self) {
+    return wuffs_base__make_status(wuffs_base__error__bad_receiver);
+  }
+  if (self->private_impl.magic != WUFFS_BASE__MAGIC) {
+    return wuffs_base__make_status(
+        (self->private_impl.magic == WUFFS_BASE__DISABLED)
+        ? wuffs_base__error__disabled_by_previous_error
+        : wuffs_base__error__initialize_not_called);
+  }
+
+  return wuffs_base__make_status(wuffs_base__error__unsupported_option);
+}
+
 // -------- func lzma.decoder.dst_history_retain_length
 
 WUFFS_BASE__GENERATED_C_CODE
@@ -67822,6 +68884,9 @@ wuffs_lzip__decoder__func_ptrs_for__wuffs_base__io_transformer = {
       uint64_t))(&wuffs_lzip__decoder__set_quirk),
   (wuffs_base__status(*)(void*,
       uint32_t,
+      wuffs_base__slice_u8))(&wuffs_lzip__decoder__set_quirk_bytes),
+  (wuffs_base__status(*)(void*,
+      uint32_t,
       uint64_t))(&wuffs_lzip__decoder__set_quirk_u64),
   (wuffs_base__status(*)(void*,
       wuffs_base__io_buffer*,
@@ -68000,6 +69065,27 @@ wuffs_lzip__decoder__set_quirk_u64(
     self->private_impl.f_ignore_checksum = (a_value > 0u);
     return wuffs_base__make_status(NULL);
   }
+  return wuffs_base__make_status(wuffs_base__error__unsupported_option);
+}
+
+// -------- func lzip.decoder.set_quirk_bytes
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_lzip__decoder__set_quirk_bytes(
+    wuffs_lzip__decoder* self,
+    uint32_t a_key,
+    wuffs_base__slice_u8 a_value) {
+  if (!self) {
+    return wuffs_base__make_status(wuffs_base__error__bad_receiver);
+  }
+  if (self->private_impl.magic != WUFFS_BASE__MAGIC) {
+    return wuffs_base__make_status(
+        (self->private_impl.magic == WUFFS_BASE__DISABLED)
+        ? wuffs_base__error__disabled_by_previous_error
+        : wuffs_base__error__initialize_not_called);
+  }
+
   return wuffs_base__make_status(wuffs_base__error__unsupported_option);
 }
 
@@ -68432,6 +69518,9 @@ wuffs_lzw__decoder__func_ptrs_for__wuffs_base__io_transformer = {
       uint64_t))(&wuffs_lzw__decoder__set_quirk),
   (wuffs_base__status(*)(void*,
       uint32_t,
+      wuffs_base__slice_u8))(&wuffs_lzw__decoder__set_quirk_bytes),
+  (wuffs_base__status(*)(void*,
+      uint32_t,
       uint64_t))(&wuffs_lzw__decoder__set_quirk_u64),
   (wuffs_base__status(*)(void*,
       wuffs_base__io_buffer*,
@@ -68599,6 +69688,27 @@ wuffs_lzw__decoder__set_quirk_u64(
     self->private_impl.f_pending_literal_width_plus_one = ((uint32_t)(a_value));
     return wuffs_base__make_status(NULL);
   }
+  return wuffs_base__make_status(wuffs_base__error__unsupported_option);
+}
+
+// -------- func lzw.decoder.set_quirk_bytes
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_lzw__decoder__set_quirk_bytes(
+    wuffs_lzw__decoder* self,
+    uint32_t a_key,
+    wuffs_base__slice_u8 a_value) {
+  if (!self) {
+    return wuffs_base__make_status(wuffs_base__error__bad_receiver);
+  }
+  if (self->private_impl.magic != WUFFS_BASE__MAGIC) {
+    return wuffs_base__make_status(
+        (self->private_impl.magic == WUFFS_BASE__DISABLED)
+        ? wuffs_base__error__disabled_by_previous_error
+        : wuffs_base__error__initialize_not_called);
+  }
+
   return wuffs_base__make_status(wuffs_base__error__unsupported_option);
 }
 
@@ -69073,6 +70183,9 @@ wuffs_netpbm__decoder__func_ptrs_for__wuffs_base__image_decoder = {
       uint64_t))(&wuffs_netpbm__decoder__set_quirk),
   (wuffs_base__status(*)(void*,
       uint32_t,
+      wuffs_base__slice_u8))(&wuffs_netpbm__decoder__set_quirk_bytes),
+  (wuffs_base__status(*)(void*,
+      uint32_t,
       uint64_t))(&wuffs_netpbm__decoder__set_quirk_u64),
   (wuffs_base__empty_struct(*)(void*,
       uint32_t,
@@ -69223,6 +70336,27 @@ wuffs_netpbm__decoder__set_quirk_u64(
     wuffs_netpbm__decoder* self,
     uint32_t a_key,
     uint64_t a_value) {
+  if (!self) {
+    return wuffs_base__make_status(wuffs_base__error__bad_receiver);
+  }
+  if (self->private_impl.magic != WUFFS_BASE__MAGIC) {
+    return wuffs_base__make_status(
+        (self->private_impl.magic == WUFFS_BASE__DISABLED)
+        ? wuffs_base__error__disabled_by_previous_error
+        : wuffs_base__error__initialize_not_called);
+  }
+
+  return wuffs_base__make_status(wuffs_base__error__unsupported_option);
+}
+
+// -------- func netpbm.decoder.set_quirk_bytes
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_netpbm__decoder__set_quirk_bytes(
+    wuffs_netpbm__decoder* self,
+    uint32_t a_key,
+    wuffs_base__slice_u8 a_value) {
   if (!self) {
     return wuffs_base__make_status(wuffs_base__error__bad_receiver);
   }
@@ -70384,6 +71518,9 @@ wuffs_nie__decoder__func_ptrs_for__wuffs_base__image_decoder = {
       uint64_t))(&wuffs_nie__decoder__set_quirk),
   (wuffs_base__status(*)(void*,
       uint32_t,
+      wuffs_base__slice_u8))(&wuffs_nie__decoder__set_quirk_bytes),
+  (wuffs_base__status(*)(void*,
+      uint32_t,
       uint64_t))(&wuffs_nie__decoder__set_quirk_u64),
   (wuffs_base__empty_struct(*)(void*,
       uint32_t,
@@ -70534,6 +71671,27 @@ wuffs_nie__decoder__set_quirk_u64(
     wuffs_nie__decoder* self,
     uint32_t a_key,
     uint64_t a_value) {
+  if (!self) {
+    return wuffs_base__make_status(wuffs_base__error__bad_receiver);
+  }
+  if (self->private_impl.magic != WUFFS_BASE__MAGIC) {
+    return wuffs_base__make_status(
+        (self->private_impl.magic == WUFFS_BASE__DISABLED)
+        ? wuffs_base__error__disabled_by_previous_error
+        : wuffs_base__error__initialize_not_called);
+  }
+
+  return wuffs_base__make_status(wuffs_base__error__unsupported_option);
+}
+
+// -------- func nie.decoder.set_quirk_bytes
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_nie__decoder__set_quirk_bytes(
+    wuffs_nie__decoder* self,
+    uint32_t a_key,
+    wuffs_base__slice_u8 a_value) {
   if (!self) {
     return wuffs_base__make_status(wuffs_base__error__bad_receiver);
   }
@@ -71824,6 +72982,9 @@ wuffs_zlib__decoder__func_ptrs_for__wuffs_base__io_transformer = {
       uint64_t))(&wuffs_zlib__decoder__set_quirk),
   (wuffs_base__status(*)(void*,
       uint32_t,
+      wuffs_base__slice_u8))(&wuffs_zlib__decoder__set_quirk_bytes),
+  (wuffs_base__status(*)(void*,
+      uint32_t,
       uint64_t))(&wuffs_zlib__decoder__set_quirk_u64),
   (wuffs_base__status(*)(void*,
       wuffs_base__io_buffer*,
@@ -72068,6 +73229,27 @@ wuffs_zlib__decoder__set_quirk_u64(
       return wuffs_base__make_status(NULL);
     }
   }
+  return wuffs_base__make_status(wuffs_base__error__unsupported_option);
+}
+
+// -------- func zlib.decoder.set_quirk_bytes
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_zlib__decoder__set_quirk_bytes(
+    wuffs_zlib__decoder* self,
+    uint32_t a_key,
+    wuffs_base__slice_u8 a_value) {
+  if (!self) {
+    return wuffs_base__make_status(wuffs_base__error__bad_receiver);
+  }
+  if (self->private_impl.magic != WUFFS_BASE__MAGIC) {
+    return wuffs_base__make_status(
+        (self->private_impl.magic == WUFFS_BASE__DISABLED)
+        ? wuffs_base__error__disabled_by_previous_error
+        : wuffs_base__error__initialize_not_called);
+  }
+
   return wuffs_base__make_status(wuffs_base__error__unsupported_option);
 }
 
@@ -72842,6 +74024,9 @@ wuffs_png__decoder__func_ptrs_for__wuffs_base__image_decoder = {
   (wuffs_base__status(*)(void*,
       uint32_t,
       uint64_t))(&wuffs_png__decoder__set_quirk),
+  (wuffs_base__status(*)(void*,
+      uint32_t,
+      wuffs_base__slice_u8))(&wuffs_png__decoder__set_quirk_bytes),
   (wuffs_base__status(*)(void*,
       uint32_t,
       uint64_t))(&wuffs_png__decoder__set_quirk_u64),
@@ -74453,6 +75638,27 @@ wuffs_png__decoder__set_quirk_u64(
     wuffs_zlib__decoder__set_quirk_u64(&self->private_data.f_zlib, a_key, a_value);
     return wuffs_base__make_status(NULL);
   }
+  return wuffs_base__make_status(wuffs_base__error__unsupported_option);
+}
+
+// -------- func png.decoder.set_quirk_bytes
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_png__decoder__set_quirk_bytes(
+    wuffs_png__decoder* self,
+    uint32_t a_key,
+    wuffs_base__slice_u8 a_value) {
+  if (!self) {
+    return wuffs_base__make_status(wuffs_base__error__bad_receiver);
+  }
+  if (self->private_impl.magic != WUFFS_BASE__MAGIC) {
+    return wuffs_base__make_status(
+        (self->private_impl.magic == WUFFS_BASE__DISABLED)
+        ? wuffs_base__error__disabled_by_previous_error
+        : wuffs_base__error__initialize_not_called);
+  }
+
   return wuffs_base__make_status(wuffs_base__error__unsupported_option);
 }
 
@@ -79165,6 +80371,9 @@ wuffs_qoi__decoder__func_ptrs_for__wuffs_base__image_decoder = {
       uint64_t))(&wuffs_qoi__decoder__set_quirk),
   (wuffs_base__status(*)(void*,
       uint32_t,
+      wuffs_base__slice_u8))(&wuffs_qoi__decoder__set_quirk_bytes),
+  (wuffs_base__status(*)(void*,
+      uint32_t,
       uint64_t))(&wuffs_qoi__decoder__set_quirk_u64),
   (wuffs_base__empty_struct(*)(void*,
       uint32_t,
@@ -79315,6 +80524,27 @@ wuffs_qoi__decoder__set_quirk_u64(
     wuffs_qoi__decoder* self,
     uint32_t a_key,
     uint64_t a_value) {
+  if (!self) {
+    return wuffs_base__make_status(wuffs_base__error__bad_receiver);
+  }
+  if (self->private_impl.magic != WUFFS_BASE__MAGIC) {
+    return wuffs_base__make_status(
+        (self->private_impl.magic == WUFFS_BASE__DISABLED)
+        ? wuffs_base__error__disabled_by_previous_error
+        : wuffs_base__error__initialize_not_called);
+  }
+
+  return wuffs_base__make_status(wuffs_base__error__unsupported_option);
+}
+
+// -------- func qoi.decoder.set_quirk_bytes
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_qoi__decoder__set_quirk_bytes(
+    wuffs_qoi__decoder* self,
+    uint32_t a_key,
+    wuffs_base__slice_u8 a_value) {
   if (!self) {
     return wuffs_base__make_status(wuffs_base__error__bad_receiver);
   }
@@ -80456,6 +81686,9 @@ wuffs_sha256__hasher__func_ptrs_for__wuffs_base__hasher_bitvec256 = {
       uint64_t))(&wuffs_sha256__hasher__set_quirk),
   (wuffs_base__status(*)(void*,
       uint32_t,
+      wuffs_base__slice_u8))(&wuffs_sha256__hasher__set_quirk_bytes),
+  (wuffs_base__status(*)(void*,
+      uint32_t,
       uint64_t))(&wuffs_sha256__hasher__set_quirk_u64),
   (wuffs_base__empty_struct(*)(void*,
       wuffs_base__slice_u8))(&wuffs_sha256__hasher__update),
@@ -80602,6 +81835,27 @@ wuffs_sha256__hasher__set_quirk_u64(
     wuffs_sha256__hasher* self,
     uint32_t a_key,
     uint64_t a_value) {
+  if (!self) {
+    return wuffs_base__make_status(wuffs_base__error__bad_receiver);
+  }
+  if (self->private_impl.magic != WUFFS_BASE__MAGIC) {
+    return wuffs_base__make_status(
+        (self->private_impl.magic == WUFFS_BASE__DISABLED)
+        ? wuffs_base__error__disabled_by_previous_error
+        : wuffs_base__error__initialize_not_called);
+  }
+
+  return wuffs_base__make_status(wuffs_base__error__unsupported_option);
+}
+
+// -------- func sha256.hasher.set_quirk_bytes
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_sha256__hasher__set_quirk_bytes(
+    wuffs_sha256__hasher* self,
+    uint32_t a_key,
+    wuffs_base__slice_u8 a_value) {
   if (!self) {
     return wuffs_base__make_status(wuffs_base__error__bad_receiver);
   }
@@ -81132,6 +82386,9 @@ wuffs_targa__decoder__func_ptrs_for__wuffs_base__image_decoder = {
       uint64_t))(&wuffs_targa__decoder__set_quirk),
   (wuffs_base__status(*)(void*,
       uint32_t,
+      wuffs_base__slice_u8))(&wuffs_targa__decoder__set_quirk_bytes),
+  (wuffs_base__status(*)(void*,
+      uint32_t,
       uint64_t))(&wuffs_targa__decoder__set_quirk_u64),
   (wuffs_base__empty_struct(*)(void*,
       uint32_t,
@@ -81282,6 +82539,27 @@ wuffs_targa__decoder__set_quirk_u64(
     wuffs_targa__decoder* self,
     uint32_t a_key,
     uint64_t a_value) {
+  if (!self) {
+    return wuffs_base__make_status(wuffs_base__error__bad_receiver);
+  }
+  if (self->private_impl.magic != WUFFS_BASE__MAGIC) {
+    return wuffs_base__make_status(
+        (self->private_impl.magic == WUFFS_BASE__DISABLED)
+        ? wuffs_base__error__disabled_by_previous_error
+        : wuffs_base__error__initialize_not_called);
+  }
+
+  return wuffs_base__make_status(wuffs_base__error__unsupported_option);
+}
+
+// -------- func targa.decoder.set_quirk_bytes
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_targa__decoder__set_quirk_bytes(
+    wuffs_targa__decoder* self,
+    uint32_t a_key,
+    wuffs_base__slice_u8 a_value) {
   if (!self) {
     return wuffs_base__make_status(wuffs_base__error__bad_receiver);
   }
@@ -83010,6 +84288,9 @@ wuffs_thumbhash__decoder__func_ptrs_for__wuffs_base__image_decoder = {
       uint64_t))(&wuffs_thumbhash__decoder__set_quirk),
   (wuffs_base__status(*)(void*,
       uint32_t,
+      wuffs_base__slice_u8))(&wuffs_thumbhash__decoder__set_quirk_bytes),
+  (wuffs_base__status(*)(void*,
+      uint32_t,
       uint64_t))(&wuffs_thumbhash__decoder__set_quirk_u64),
   (wuffs_base__empty_struct(*)(void*,
       uint32_t,
@@ -83177,6 +84458,27 @@ wuffs_thumbhash__decoder__set_quirk_u64(
     self->private_impl.f_quirk_just_raw_thumbhash = (a_value > 0u);
     return wuffs_base__make_status(NULL);
   }
+  return wuffs_base__make_status(wuffs_base__error__unsupported_option);
+}
+
+// -------- func thumbhash.decoder.set_quirk_bytes
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_thumbhash__decoder__set_quirk_bytes(
+    wuffs_thumbhash__decoder* self,
+    uint32_t a_key,
+    wuffs_base__slice_u8 a_value) {
+  if (!self) {
+    return wuffs_base__make_status(wuffs_base__error__bad_receiver);
+  }
+  if (self->private_impl.magic != WUFFS_BASE__MAGIC) {
+    return wuffs_base__make_status(
+        (self->private_impl.magic == WUFFS_BASE__DISABLED)
+        ? wuffs_base__error__disabled_by_previous_error
+        : wuffs_base__error__initialize_not_called);
+  }
+
   return wuffs_base__make_status(wuffs_base__error__unsupported_option);
 }
 
@@ -85574,6 +86876,9 @@ wuffs_vp8__decoder__func_ptrs_for__wuffs_base__image_decoder = {
   (wuffs_base__status(*)(void*,
       uint32_t,
       uint64_t))(&wuffs_vp8__decoder__set_quirk),
+  (wuffs_base__status(*)(void*,
+      uint32_t,
+      wuffs_base__slice_u8))(&wuffs_vp8__decoder__set_quirk_bytes),
   (wuffs_base__status(*)(void*,
       uint32_t,
       uint64_t))(&wuffs_vp8__decoder__set_quirk_u64),
@@ -88718,6 +90023,27 @@ wuffs_vp8__decoder__set_quirk_u64(
   return wuffs_base__make_status(wuffs_base__error__unsupported_option);
 }
 
+// -------- func vp8.decoder.set_quirk_bytes
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_vp8__decoder__set_quirk_bytes(
+    wuffs_vp8__decoder* self,
+    uint32_t a_key,
+    wuffs_base__slice_u8 a_value) {
+  if (!self) {
+    return wuffs_base__make_status(wuffs_base__error__bad_receiver);
+  }
+  if (self->private_impl.magic != WUFFS_BASE__MAGIC) {
+    return wuffs_base__make_status(
+        (self->private_impl.magic == WUFFS_BASE__DISABLED)
+        ? wuffs_base__error__disabled_by_previous_error
+        : wuffs_base__error__initialize_not_called);
+  }
+
+  return wuffs_base__make_status(wuffs_base__error__unsupported_option);
+}
+
 // -------- func vp8.decoder.decode_image_config
 
 WUFFS_BASE__GENERATED_C_CODE
@@ -89608,6 +90934,9 @@ wuffs_wbmp__decoder__func_ptrs_for__wuffs_base__image_decoder = {
       uint64_t))(&wuffs_wbmp__decoder__set_quirk),
   (wuffs_base__status(*)(void*,
       uint32_t,
+      wuffs_base__slice_u8))(&wuffs_wbmp__decoder__set_quirk_bytes),
+  (wuffs_base__status(*)(void*,
+      uint32_t,
       uint64_t))(&wuffs_wbmp__decoder__set_quirk_u64),
   (wuffs_base__empty_struct(*)(void*,
       uint32_t,
@@ -89758,6 +91087,27 @@ wuffs_wbmp__decoder__set_quirk_u64(
     wuffs_wbmp__decoder* self,
     uint32_t a_key,
     uint64_t a_value) {
+  if (!self) {
+    return wuffs_base__make_status(wuffs_base__error__bad_receiver);
+  }
+  if (self->private_impl.magic != WUFFS_BASE__MAGIC) {
+    return wuffs_base__make_status(
+        (self->private_impl.magic == WUFFS_BASE__DISABLED)
+        ? wuffs_base__error__disabled_by_previous_error
+        : wuffs_base__error__initialize_not_called);
+  }
+
+  return wuffs_base__make_status(wuffs_base__error__unsupported_option);
+}
+
+// -------- func wbmp.decoder.set_quirk_bytes
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_wbmp__decoder__set_quirk_bytes(
+    wuffs_wbmp__decoder* self,
+    uint32_t a_key,
+    wuffs_base__slice_u8 a_value) {
   if (!self) {
     return wuffs_base__make_status(wuffs_base__error__bad_receiver);
   }
@@ -90848,6 +92198,9 @@ wuffs_webp__decoder__func_ptrs_for__wuffs_base__image_decoder = {
   (wuffs_base__status(*)(void*,
       uint32_t,
       uint64_t))(&wuffs_webp__decoder__set_quirk),
+  (wuffs_base__status(*)(void*,
+      uint32_t,
+      wuffs_base__slice_u8))(&wuffs_webp__decoder__set_quirk_bytes),
   (wuffs_base__status(*)(void*,
       uint32_t,
       uint64_t))(&wuffs_webp__decoder__set_quirk_u64),
@@ -94001,6 +95354,27 @@ wuffs_webp__decoder__set_quirk_u64(
   return wuffs_base__make_status(wuffs_base__error__unsupported_option);
 }
 
+// -------- func webp.decoder.set_quirk_bytes
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_webp__decoder__set_quirk_bytes(
+    wuffs_webp__decoder* self,
+    uint32_t a_key,
+    wuffs_base__slice_u8 a_value) {
+  if (!self) {
+    return wuffs_base__make_status(wuffs_base__error__bad_receiver);
+  }
+  if (self->private_impl.magic != WUFFS_BASE__MAGIC) {
+    return wuffs_base__make_status(
+        (self->private_impl.magic == WUFFS_BASE__DISABLED)
+        ? wuffs_base__error__disabled_by_previous_error
+        : wuffs_base__error__initialize_not_called);
+  }
+
+  return wuffs_base__make_status(wuffs_base__error__unsupported_option);
+}
+
 // -------- func webp.decoder.decode_image_config
 
 WUFFS_BASE__GENERATED_C_CODE
@@ -95520,6 +96894,9 @@ wuffs_xxhash32__hasher__func_ptrs_for__wuffs_base__hasher_u32 = {
       uint64_t))(&wuffs_xxhash32__hasher__set_quirk),
   (wuffs_base__status(*)(void*,
       uint32_t,
+      wuffs_base__slice_u8))(&wuffs_xxhash32__hasher__set_quirk_bytes),
+  (wuffs_base__status(*)(void*,
+      uint32_t,
       uint64_t))(&wuffs_xxhash32__hasher__set_quirk_u64),
   (wuffs_base__empty_struct(*)(void*,
       wuffs_base__slice_u8))(&wuffs_xxhash32__hasher__update),
@@ -95666,6 +97043,27 @@ wuffs_xxhash32__hasher__set_quirk_u64(
     wuffs_xxhash32__hasher* self,
     uint32_t a_key,
     uint64_t a_value) {
+  if (!self) {
+    return wuffs_base__make_status(wuffs_base__error__bad_receiver);
+  }
+  if (self->private_impl.magic != WUFFS_BASE__MAGIC) {
+    return wuffs_base__make_status(
+        (self->private_impl.magic == WUFFS_BASE__DISABLED)
+        ? wuffs_base__error__disabled_by_previous_error
+        : wuffs_base__error__initialize_not_called);
+  }
+
+  return wuffs_base__make_status(wuffs_base__error__unsupported_option);
+}
+
+// -------- func xxhash32.hasher.set_quirk_bytes
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_xxhash32__hasher__set_quirk_bytes(
+    wuffs_xxhash32__hasher* self,
+    uint32_t a_key,
+    wuffs_base__slice_u8 a_value) {
   if (!self) {
     return wuffs_base__make_status(wuffs_base__error__bad_receiver);
   }
@@ -95980,6 +97378,9 @@ wuffs_xxhash64__hasher__func_ptrs_for__wuffs_base__hasher_u64 = {
       uint64_t))(&wuffs_xxhash64__hasher__set_quirk),
   (wuffs_base__status(*)(void*,
       uint32_t,
+      wuffs_base__slice_u8))(&wuffs_xxhash64__hasher__set_quirk_bytes),
+  (wuffs_base__status(*)(void*,
+      uint32_t,
       uint64_t))(&wuffs_xxhash64__hasher__set_quirk_u64),
   (wuffs_base__empty_struct(*)(void*,
       wuffs_base__slice_u8))(&wuffs_xxhash64__hasher__update),
@@ -96126,6 +97527,27 @@ wuffs_xxhash64__hasher__set_quirk_u64(
     wuffs_xxhash64__hasher* self,
     uint32_t a_key,
     uint64_t a_value) {
+  if (!self) {
+    return wuffs_base__make_status(wuffs_base__error__bad_receiver);
+  }
+  if (self->private_impl.magic != WUFFS_BASE__MAGIC) {
+    return wuffs_base__make_status(
+        (self->private_impl.magic == WUFFS_BASE__DISABLED)
+        ? wuffs_base__error__disabled_by_previous_error
+        : wuffs_base__error__initialize_not_called);
+  }
+
+  return wuffs_base__make_status(wuffs_base__error__unsupported_option);
+}
+
+// -------- func xxhash64.hasher.set_quirk_bytes
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_xxhash64__hasher__set_quirk_bytes(
+    wuffs_xxhash64__hasher* self,
+    uint32_t a_key,
+    wuffs_base__slice_u8 a_value) {
   if (!self) {
     return wuffs_base__make_status(wuffs_base__error__bad_receiver);
   }
@@ -96635,6 +98057,9 @@ wuffs_xz__decoder__func_ptrs_for__wuffs_base__io_transformer = {
   (wuffs_base__status(*)(void*,
       uint32_t,
       uint64_t))(&wuffs_xz__decoder__set_quirk),
+  (wuffs_base__status(*)(void*,
+      uint32_t,
+      wuffs_base__slice_u8))(&wuffs_xz__decoder__set_quirk_bytes),
   (wuffs_base__status(*)(void*,
       uint32_t,
       uint64_t))(&wuffs_xz__decoder__set_quirk_u64),
@@ -97333,6 +98758,27 @@ wuffs_xz__decoder__set_quirk_u64(
     self->private_impl.f_standalone_format = (a_value > 0u);
     return wuffs_base__make_status(NULL);
   }
+  return wuffs_base__make_status(wuffs_base__error__unsupported_option);
+}
+
+// -------- func xz.decoder.set_quirk_bytes
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_xz__decoder__set_quirk_bytes(
+    wuffs_xz__decoder* self,
+    uint32_t a_key,
+    wuffs_base__slice_u8 a_value) {
+  if (!self) {
+    return wuffs_base__make_status(wuffs_base__error__bad_receiver);
+  }
+  if (self->private_impl.magic != WUFFS_BASE__MAGIC) {
+    return wuffs_base__make_status(
+        (self->private_impl.magic == WUFFS_BASE__DISABLED)
+        ? wuffs_base__error__disabled_by_previous_error
+        : wuffs_base__error__initialize_not_called);
+  }
+
   return wuffs_base__make_status(wuffs_base__error__unsupported_option);
 }
 

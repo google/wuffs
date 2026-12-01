@@ -32,6 +32,10 @@ pub func ecma_hasher.set_quirk_u64!(key: base.u32, value: base.u64) base.status 
     return base."#unsupported option"
 }
 
+pub func ecma_hasher.set_quirk_bytes!(key: base.u32, value: roslice base.u8) base.status {
+    return base."#unsupported option"
+}
+
 pub func ecma_hasher.update!(x: roslice base.u8) {
     if this.state == 0 {
         choose up = [
