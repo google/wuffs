@@ -87,6 +87,14 @@ func TestFormatBytes(tt *testing.T) {
 		// Simple compound literal.
 		src:  "T x = {0};",
 		want: "T x = {0};\n",
+	}, {
+		// Slash-star comment after a multi-line slash-star comment.
+		src:  "a /*\nx */ b /* c */\nd\n",
+		want: "a /*\nx */ b /* c */\nd\n",
+	}, {
+		// Back-tick string after a multi-line back-tick string.
+		src:  "{\nx := `a\nb` + `c {`\nf(\n1)\n}\n",
+		want: "{\n  x := `a\nb` + `c {`\n  f(\n      1)\n}\n",
 	}}
 
 	for i, tc := range testCases {
