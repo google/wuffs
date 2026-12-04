@@ -55012,7 +55012,7 @@ wuffs_handsum__decoder__do_decode_image_config(
           self->private_impl.f_width,
           self->private_impl.f_height,
           3u,
-          true);
+          (self->private_impl.f_color < 3u));
     }
     self->private_impl.f_call_sequence = 32u;
 

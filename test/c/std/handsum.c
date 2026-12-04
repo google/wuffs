@@ -178,6 +178,55 @@ test_wuffs_handsum_decode_frame_config() {
   return NULL;
 }
 
+const char*  //
+test_wuffs_handsum_decode_image_config() {
+  CHECK_FOCUS(__func__);
+
+  struct {
+    const char* filename;
+    bool opaque;
+  } test_cases[] = {
+      {.filename = "test/data/bricks-gray.c1q4.handsum", .opaque = true},
+      {.filename = "test/data/49.c3q4.handsum", .opaque = true},
+      {.filename = "test/data/49.c4q2.handsum", .opaque = false},
+      {.filename = "test/data/49.c4q4.handsum", .opaque = false},
+  };
+
+  for (size_t tc = 0; tc < WUFFS_TESTLIB_ARRAY_SIZE(test_cases); tc++) {
+    wuffs_base__io_buffer src = ((wuffs_base__io_buffer){
+        .data = g_src_slice_u8,
+    });
+    CHECK_STRING(read_file(&src, test_cases[tc].filename));
+
+    wuffs_handsum__decoder dec;
+    CHECK_STATUS("initialize",
+                 wuffs_handsum__decoder__initialize(
+                     &dec, sizeof dec, WUFFS_VERSION,
+                     WUFFS_INITIALIZE__LEAVE_INTERNAL_BUFFERS_UNINITIALIZED));
+
+    wuffs_base__image_config ic = ((wuffs_base__image_config){});
+    CHECK_STATUS("decode_image_config",
+                 wuffs_handsum__decoder__decode_image_config(&dec, &ic, &src));
+    bool have = wuffs_base__image_config__first_frame_is_opaque(&ic);
+    if (have != test_cases[tc].opaque) {
+      RETURN_FAIL("tc=%zu: first_frame_is_opaque: have %s, want %s", tc,
+                  have ? "true" : "false",
+                  test_cases[tc].opaque ? "true" : "false");
+    }
+
+    wuffs_base__frame_config fc = ((wuffs_base__frame_config){});
+    CHECK_STATUS("decode_frame_config",
+                 wuffs_handsum__decoder__decode_frame_config(&dec, &fc, &src));
+    have = wuffs_base__frame_config__opaque_within_bounds(&fc);
+    if (have != test_cases[tc].opaque) {
+      RETURN_FAIL("tc=%zu: opaque_within_bounds: have %s, want %s", tc,
+                  have ? "true" : "false",
+                  test_cases[tc].opaque ? "true" : "false");
+    }
+  }
+  return NULL;
+}
+
 // ---------------- Mimic Tests
 
 #ifdef WUFFS_MIMIC
@@ -203,6 +252,7 @@ test_wuffs_handsum_decode_frame_config() {
 proc g_tests[] = {
 
     test_wuffs_handsum_decode_frame_config,
+    test_wuffs_handsum_decode_image_config,
     test_wuffs_handsum_decode_interface_c1q1,
     test_wuffs_handsum_decode_interface_c1q3,
     test_wuffs_handsum_decode_interface_c3q2,
