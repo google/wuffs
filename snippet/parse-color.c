@@ -79,10 +79,13 @@ parse_color(const char* s_ptr, size_t s_len) {
   // Canonicalize ASCII to lower case.
   char buf[16];
   for (size_t i = 0; i < s_len; i++) {
-    if (((int8_t)(s_ptr[i])) < 0) {
+    char c = s_ptr[i];
+    if (((int8_t)(c)) < 0) {
       return -1;
+    } else if (('A' <= c) && (c <= 'Z')) {
+      c |= 0x20;
     }
-    buf[i] = s_ptr[i] | 0x20;
+    buf[i] = c;
   }
 
   // Map well known names to Material Design "500 shade" colors.

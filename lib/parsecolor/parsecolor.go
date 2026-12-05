@@ -42,10 +42,13 @@ func Parse(s string) (nrgba color.NRGBA, ok bool) {
 
 	buf := [16]byte{}
 	for i := range s {
-		if s[i] >= 0x80 {
+		c := s[i]
+		if c >= 0x80 {
 			return color.NRGBA{}, false
+		} else if ('A' <= c) && (c <= 'Z') {
+			c |= 0x20
 		}
-		buf[i] = s[i] | 0x20
+		buf[i] = c
 	}
 
 	if !startsWithHash {
