@@ -581,6 +581,32 @@ test_wuffs_png_decode_frame_config() {
 }
 
 const char*  //
+test_wuffs_png_decode_ignore_animation() {
+  CHECK_FOCUS(__func__);
+  wuffs_png__decoder dec;
+
+  for (int q = 0; q < 4; q++) {
+    CHECK_STATUS("initialize",
+                 wuffs_png__decoder__initialize(
+                     &dec, sizeof dec, WUFFS_VERSION,
+                     WUFFS_INITIALIZE__LEAVE_INTERNAL_BUFFERS_UNINITIALIZED));
+    wuffs_png__decoder__set_quirk_u64(&dec, WUFFS_BASE__QUIRK_IGNORE_ANIMATION,
+                                      q);
+
+    // See the commentary in
+    // test/data/artificial-png/apng-skip-idat.png.make-artificial.txt
+    wuffs_base__color_u32_argb_premul want_final_pixel =
+        q ? 0xFFFF0000 : 0xFF00FFFF;
+
+    CHECK_STRING(do_test__wuffs_base__image_decoder(
+        wuffs_png__decoder__upcast_as__wuffs_base__image_decoder(&dec),
+        "test/data/artificial-png/apng-skip-idat.png", 3, 2, want_final_pixel,
+        NULL));
+  }
+  return NULL;
+}
+
+const char*  //
 test_wuffs_png_decode_metadata_chrm_gama_srgb() {
   CHECK_FOCUS(__func__);
   wuffs_png__decoder dec;
@@ -1339,6 +1365,7 @@ proc g_tests[] = {
     test_wuffs_png_decode_filters_golden,
     test_wuffs_png_decode_filters_round_trip,
     test_wuffs_png_decode_frame_config,
+    test_wuffs_png_decode_ignore_animation,
     test_wuffs_png_decode_interface,
     test_wuffs_png_decode_metadata_chrm_gama_srgb,
     test_wuffs_png_decode_metadata_exif,

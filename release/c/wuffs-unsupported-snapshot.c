@@ -15140,6 +15140,7 @@ struct wuffs_png__decoder__struct {
     bool f_report_metadata_iccp;
     bool f_report_metadata_kvp;
     bool f_report_metadata_srgb;
+    bool f_ignore_animation;
     bool f_ignore_checksum;
     uint8_t f_depth;
     uint8_t f_color_type;
@@ -75611,8 +75612,14 @@ wuffs_png__decoder__get_quirk_u64(
     return 0;
   }
 
-  if ((a_key == 2u) && self->private_impl.f_ignore_checksum) {
-    return 1u;
+  if (a_key == 1u) {
+    if (self->private_impl.f_ignore_animation) {
+      return 1u;
+    }
+  } else if (a_key == 2u) {
+    if (self->private_impl.f_ignore_checksum) {
+      return 1u;
+    }
   }
   return 0u;
 }
@@ -75635,7 +75642,10 @@ wuffs_png__decoder__set_quirk_u64(
         : wuffs_base__error__initialize_not_called);
   }
 
-  if (a_key == 2u) {
+  if (a_key == 1u) {
+    self->private_impl.f_ignore_animation = (a_value > 0u);
+    return wuffs_base__make_status(NULL);
+  } else if (a_key == 2u) {
     self->private_impl.f_ignore_checksum = (a_value > 0u);
     wuffs_zlib__decoder__set_quirk_u64(&self->private_data.f_zlib, a_key, a_value);
     return wuffs_base__make_status(NULL);
@@ -75918,7 +75928,7 @@ wuffs_png__decoder__do_decode_image_config(
           break;
         }
         self->private_impl.f_seen_idat = true;
-      } else if (self->private_impl.f_chunk_type == 1413571686u) {
+      } else if ((self->private_impl.f_chunk_type == 1413571686u) &&  ! self->private_impl.f_ignore_animation) {
         if (self->private_impl.f_seen_idat && self->private_impl.f_seen_fctl) {
           break;
         }
@@ -76476,22 +76486,24 @@ wuffs_png__decoder__decode_other_chunk(
       }
     } else if ( ! a_framy) {
       if (self->private_impl.f_chunk_type == 1280598881u) {
-        if (self->private_impl.f_seen_actl) {
-          status = wuffs_base__make_status(wuffs_png__error__bad_chunk);
-          goto exit;
+        if ( ! self->private_impl.f_ignore_animation) {
+          if (self->private_impl.f_seen_actl) {
+            status = wuffs_base__make_status(wuffs_png__error__bad_chunk);
+            goto exit;
+          }
+          if (a_src) {
+            a_src->meta.ri = ((size_t)(iop_a_src - a_src->data.ptr));
+          }
+          WUFFS_BASE__COROUTINE_SUSPENSION_POINT(3);
+          status = wuffs_png__decoder__decode_actl(self, a_src);
+          if (a_src) {
+            iop_a_src = a_src->data.ptr + a_src->meta.ri;
+          }
+          if (status.repr) {
+            goto suspend;
+          }
+          self->private_impl.f_seen_actl = true;
         }
-        if (a_src) {
-          a_src->meta.ri = ((size_t)(iop_a_src - a_src->data.ptr));
-        }
-        WUFFS_BASE__COROUTINE_SUSPENSION_POINT(3);
-        status = wuffs_png__decoder__decode_actl(self, a_src);
-        if (a_src) {
-          iop_a_src = a_src->data.ptr + a_src->meta.ri;
-        }
-        if (status.repr) {
-          goto suspend;
-        }
-        self->private_impl.f_seen_actl = true;
       } else if (self->private_impl.f_chunk_type == 1297238115u) {
         if (self->private_impl.f_report_metadata_chrm) {
           if (self->private_impl.f_seen_chrm) {
@@ -76531,22 +76543,24 @@ wuffs_png__decoder__decode_other_chunk(
           self->private_impl.f_seen_cicp = true;
         }
       } else if (self->private_impl.f_chunk_type == 1280598886u) {
-        if (self->private_impl.f_seen_fctl) {
-          status = wuffs_base__make_status(wuffs_png__error__bad_chunk);
-          goto exit;
+        if ( ! self->private_impl.f_ignore_animation) {
+          if (self->private_impl.f_seen_fctl) {
+            status = wuffs_base__make_status(wuffs_png__error__bad_chunk);
+            goto exit;
+          }
+          if (a_src) {
+            a_src->meta.ri = ((size_t)(iop_a_src - a_src->data.ptr));
+          }
+          WUFFS_BASE__COROUTINE_SUSPENSION_POINT(6);
+          status = wuffs_png__decoder__decode_fctl(self, a_src);
+          if (a_src) {
+            iop_a_src = a_src->data.ptr + a_src->meta.ri;
+          }
+          if (status.repr) {
+            goto suspend;
+          }
+          self->private_impl.f_seen_fctl = true;
         }
-        if (a_src) {
-          a_src->meta.ri = ((size_t)(iop_a_src - a_src->data.ptr));
-        }
-        WUFFS_BASE__COROUTINE_SUSPENSION_POINT(6);
-        status = wuffs_png__decoder__decode_fctl(self, a_src);
-        if (a_src) {
-          iop_a_src = a_src->data.ptr + a_src->meta.ri;
-        }
-        if (status.repr) {
-          goto suspend;
-        }
-        self->private_impl.f_seen_fctl = true;
       } else if (self->private_impl.f_chunk_type == 1095582055u) {
         if (self->private_impl.f_report_metadata_gama) {
           if (self->private_impl.f_seen_gama) {
@@ -78299,6 +78313,7 @@ wuffs_png__decoder__do_decode_frame_config(
           self->private_impl.f_call_sequence = 96u;
           status = wuffs_base__make_status(wuffs_base__note__end_of_data);
           goto ok;
+        } else if (self->private_impl.f_ignore_animation) {
         } else if (self->private_impl.f_chunk_type == 1413571686u) {
           status = wuffs_base__make_status(wuffs_png__error__bad_chunk);
           goto exit;
@@ -78439,7 +78454,7 @@ wuffs_png__decoder__skip_frame(
         self->private_impl.f_chunk_type_array[1u] = 68u;
         self->private_impl.f_chunk_type_array[2u] = 65u;
         self->private_impl.f_chunk_type_array[3u] = 84u;
-      } else if (self->private_impl.f_chunk_type == 1413571686u) {
+      } else if ((self->private_impl.f_chunk_type == 1413571686u) &&  ! self->private_impl.f_ignore_animation) {
         if (self->private_impl.f_chunk_type_array[0u] == 73u) {
           status = wuffs_base__make_status(wuffs_png__error__bad_chunk);
           goto exit;
@@ -78504,7 +78519,7 @@ wuffs_png__decoder__skip_frame(
         continue;
       } else if (self->private_impl.f_chunk_type_array[0u] != 0u) {
         break;
-      } else if (self->private_impl.f_chunk_type == 1280598886u) {
+      } else if ((self->private_impl.f_chunk_type == 1280598886u) &&  ! self->private_impl.f_ignore_animation) {
         status = wuffs_base__make_status(wuffs_png__error__bad_chunk);
         goto exit;
       }
@@ -78686,6 +78701,7 @@ wuffs_png__decoder__do_decode_frame(
           wuffs_crc32__ieee_hasher__update_u32(&self->private_data.f_crc32, wuffs_base__make_slice_u8(self->private_impl.f_chunk_type_array, 4));
         }
         break;
+      } else if (self->private_impl.f_ignore_animation) {
       } else if (self->private_impl.f_chunk_type == 1413571686u) {
         self->private_impl.f_chunk_type_array[0u] = 102u;
         self->private_impl.f_chunk_type_array[1u] = 100u;

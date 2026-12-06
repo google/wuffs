@@ -3,6 +3,20 @@
 # This APNG image has its first fcTL chunk after the IDAT chunks, so that the
 # IDAT data (the "default image") is not displayed. See
 # https://wiki.mozilla.org/APNG_Specification
+#
+# It is mostly like (but not exactly like, regarding the number of fdAT chunks)
+# table 4 "If the static image is not part of the animation", in contrast to
+# table 3 "If the static image is also the first frame", of
+# https://www.w3.org/TR/png-3/#4Concepts.APNGSequence
+#
+# In this file's case, the fallback static image (a red gradient; the IDAT
+# chunk) is deliberately (and unusually) different from the animated image's
+# first frame (a cyan gradient; the first fcTL chunk and its fdAT chunks).
+#
+# A decoder that speaks PNG 3rd edition should produce a cyan first frame. One
+# that speaks PNG 2nd edition only (with no extensions) should produce red.
+#
+# Wuffs produces cyan by default but red if QUIRK_IGNORE_ANIMATION is enabled.
 
 make png
 

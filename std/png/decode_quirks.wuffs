@@ -1,0 +1,37 @@
+// Copyright 2026 The Wuffs Authors.
+//
+// Licensed under the Apache License, Version 2.0 <LICENSE-APACHE or
+// https://www.apache.org/licenses/LICENSE-2.0> or the MIT license
+// <LICENSE-MIT or https://opensource.org/licenses/MIT>, at your
+// option. This file may not be copied, modified, or distributed
+// except according to those terms.
+//
+// SPDX-License-Identifier: Apache-2.0 OR MIT
+
+// --------
+
+// The base.QUIRK_IGNORE_ANIMATION key is defined in the base package, not this
+// package. Still, here's some documentation on how this package responds to
+// that (key, value) quirk pair.
+//
+// When the quirk value is non-zero, the decoder will ignore any animation-
+// related chunks (acTL, fcTL, fdAT) introduced in the PNG specification 3rd
+// edition, just like it ignores any other unrecognized ancillary chunk. This
+// makes Wuffs' decoder behave more like other PNG 2nd edition decoders.
+//
+// When the quirk value is zero, the default, Wuffs' decoder will honor all
+// three animation-related chunks, like other PNG 3rd edition decoders.
+//
+// In particular, given a malformed PNG with bad fcTL or fdAT chunk data, a PNG
+// 3rd edition decoder will report an error but a PNG 2nd edition decoder will
+// report no error.
+//
+// Furthermore, it is valid for animated PNG images to set their fallback still
+// image (what the spec calls a static image) to be different from the first
+// animation frame. Even for well-formed PNG input, 2nd and 3rd edition
+// decoders (or older and newer versions of the same library) can legitimately
+// produce different output for "decode the first frame (whether the only frame
+// of a still PNG or the first frame of an animated PNG)".
+//
+// Some example images are at
+// https://github.com/google/wuffs/issues/300

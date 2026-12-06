@@ -39,7 +39,8 @@ pub struct decoder? implements base.image_decoder(
         report_metadata_kvp  : base.bool,
         report_metadata_srgb : base.bool,
 
-        ignore_checksum : base.bool,
+        ignore_animation : base.bool,
+        ignore_checksum  : base.bool,
 
         depth           : base.u8[..= 16],
         color_type      : base.u8[..= 6],
@@ -164,14 +165,23 @@ pub func decoder.set_quirk!(key: base.u32, value: base.u64) base.status {
 }
 
 pub func decoder.get_quirk_u64(key: base.u32) base.u64 {
-    if (args.key == base.QUIRK_IGNORE_CHECKSUM) and this.ignore_checksum {
-        return 1
+    if args.key == base.QUIRK_IGNORE_ANIMATION {
+        if this.ignore_animation {
+            return 1
+        }
+    } else if args.key == base.QUIRK_IGNORE_CHECKSUM {
+        if this.ignore_checksum {
+            return 1
+        }
     }
     return 0
 }
 
 pub func decoder.set_quirk_u64!(key: base.u32, value: base.u64) base.status {
-    if args.key == base.QUIRK_IGNORE_CHECKSUM {
+    if args.key == base.QUIRK_IGNORE_ANIMATION {
+        this.ignore_animation = args.value > 0
+        return ok
+    } else if args.key == base.QUIRK_IGNORE_CHECKSUM {
         this.ignore_checksum = args.value > 0
         this.zlib.set_quirk_u64!(key: args.key, value: args.value)
         return ok
@@ -274,7 +284,7 @@ pri func decoder.do_decode_image_config?(dst: nptr base.image_config, src: base.
                 break
             }
             this.seen_idat = true
-        } else if this.chunk_type == 'fdAT'le {
+        } else if (this.chunk_type == 'fdAT'le) and (not this.ignore_animation ) {
             if this.seen_idat and this.seen_fctl {
                 break
             }
@@ -585,11 +595,13 @@ pri func decoder.decode_other_chunk?(src: base.io_reader, framy: base.bool) {
 
     } else if not args.framy {
         if this.chunk_type == 'acTL'le {
-            if this.seen_actl {
-                return "#bad chunk"
+            if not this.ignore_animation {
+                if this.seen_actl {
+                    return "#bad chunk"
+                }
+                this.decode_actl?(src: args.src)
+                this.seen_actl = true
             }
-            this.decode_actl?(src: args.src)
-            this.seen_actl = true
 
         } else if this.chunk_type == 'cHRM'le {
             if this.report_metadata_chrm {
@@ -610,11 +622,13 @@ pri func decoder.decode_other_chunk?(src: base.io_reader, framy: base.bool) {
             }
 
         } else if this.chunk_type == 'fcTL'le {
-            if this.seen_fctl {
-                return "#bad chunk"
+            if not this.ignore_animation {
+                if this.seen_fctl {
+                    return "#bad chunk"
+                }
+                this.decode_fctl?(src: args.src)
+                this.seen_fctl = true
             }
-            this.decode_fctl?(src: args.src)
-            this.seen_fctl = true
 
         } else if this.chunk_type == 'gAMA'le {
             if this.report_metadata_gama {
@@ -1053,6 +1067,8 @@ pri func decoder.do_decode_frame_config?(dst: nptr base.frame_config, src: base.
                 }
                 this.call_sequence = 0x60
                 return base."@end of data"
+            } else if this.ignore_animation {
+                // No-op.
             } else if this.chunk_type == 'fdAT'le {
                 return "#bad chunk"
             } else if this.chunk_type == 'fcTL'le {
@@ -1118,7 +1134,7 @@ pri func decoder.skip_frame?(src: base.io_reader) {
             this.chunk_type_array[2] = 'A'
             this.chunk_type_array[3] = 'T'
 
-        } else if this.chunk_type == 'fdAT'le {
+        } else if (this.chunk_type == 'fdAT'le) and (not this.ignore_animation) {
             if this.chunk_type_array[0] == 'I' {
                 return "#bad chunk"
             }
@@ -1145,7 +1161,7 @@ pri func decoder.skip_frame?(src: base.io_reader) {
         } else if this.chunk_type_array[0] <> 0 {
             break
 
-        } else if this.chunk_type == 'fcTL'le {
+        } else if (this.chunk_type == 'fcTL'le) and (not this.ignore_animation) {
             return "#bad chunk"
         }
 
@@ -1204,6 +1220,9 @@ pri func decoder.do_decode_frame?(dst: ptr base.pixel_buffer, src: base.io_reade
                 this.crc32.update_u32!(x: this.chunk_type_array[..])
             }
             break
+
+        } else if this.ignore_animation {
+            // No-op.
 
         } else if this.chunk_type == 'fdAT'le {
             this.chunk_type_array[0] = 'f'
