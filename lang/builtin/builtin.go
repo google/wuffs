@@ -173,9 +173,10 @@ var Consts = [...]struct {
 
 	// ----
 
-	{t.IDU32, "1", "QUIRK_IGNORE_CHECKSUM"},
-	{t.IDU32, "2", "QUIRK_QUALITY"},
-	{t.IDU32, "3", "QUIRK_SOURCE_LENGTH"},
+	{t.IDU32, "1", "QUIRK_IGNORE_ANIMATION"},
+	{t.IDU32, "2", "QUIRK_IGNORE_CHECKSUM"},
+	{t.IDU32, "3", "QUIRK_QUALITY"},
+	{t.IDU32, "4", "QUIRK_SOURCE_LENGTH"},
 
 	// ----
 
