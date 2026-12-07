@@ -16980,6 +16980,387 @@ struct wuffs_thumbhash__decoder__struct {
 
 #endif  // !defined(WUFFS_CONFIG__MODULES) || defined(WUFFS_CONFIG__MODULE__THUMBHASH) || defined(WUFFS_NONMONOLITHIC)
 
+#if !defined(WUFFS_CONFIG__MODULES) || defined(WUFFS_CONFIG__MODULE__TURTLE) || defined(WUFFS_NONMONOLITHIC)
+
+// ---------------- Status Codes
+
+extern const char wuffs_turtle__error__bad_utf_8[];
+extern const char wuffs_turtle__error__bad_backslash_escape[];
+extern const char wuffs_turtle__error__bad_input[];
+extern const char wuffs_turtle__error__unsupported_recursion_depth[];
+
+// ---------------- Public Consts
+
+#define WUFFS_TURTLE__DECODER_WORKBUF_LEN_MAX_INCL_WORST_CASE 0u
+
+#define WUFFS_TURTLE__DECODER_DEPTH_MAX_INCL 1024u
+
+#define WUFFS_TURTLE__DECODER_DST_TOKEN_BUFFER_LENGTH_MIN_INCL 1u
+
+#define WUFFS_TURTLE__DECODER_SRC_IO_BUFFER_LENGTH_MIN_INCL 16u
+
+#define WUFFS_TURTLE__TOKEN_VALUE_MAJOR 1692018u
+
+#define WUFFS_TURTLE__TOKEN_VALUE_MINOR__IRI 1u
+
+#define WUFFS_TURTLE__TOKEN_VALUE_MINOR__PNAME 2u
+
+#define WUFFS_TURTLE__TOKEN_VALUE_MINOR__PREFIX_NAME 3u
+
+#define WUFFS_TURTLE__TOKEN_VALUE_MINOR__BLANK_NODE_LABEL 4u
+
+#define WUFFS_TURTLE__TOKEN_VALUE_MINOR__STRING 5u
+
+#define WUFFS_TURTLE__TOKEN_VALUE_MINOR__LANGTAG 6u
+
+#define WUFFS_TURTLE__TOKEN_VALUE_MINOR__INTEGER 7u
+
+#define WUFFS_TURTLE__TOKEN_VALUE_MINOR__DECIMAL 8u
+
+#define WUFFS_TURTLE__TOKEN_VALUE_MINOR__DOUBLE 9u
+
+#define WUFFS_TURTLE__TOKEN_VALUE_MINOR__BOOLEAN 10u
+
+#define WUFFS_TURTLE__TOKEN_VALUE_MINOR__DIRECTIVE_PREFIX 16u
+
+#define WUFFS_TURTLE__TOKEN_VALUE_MINOR__DIRECTIVE_BASE 17u
+
+#define WUFFS_TURTLE__TOKEN_VALUE_MINOR__VERB_A 18u
+
+#define WUFFS_TURTLE__TOKEN_VALUE_MINOR__DOT 19u
+
+#define WUFFS_TURTLE__TOKEN_VALUE_MINOR__SEMICOLON 20u
+
+#define WUFFS_TURTLE__TOKEN_VALUE_MINOR__COMMA 21u
+
+#define WUFFS_TURTLE__TOKEN_VALUE_MINOR__OPEN_BNODE 22u
+
+#define WUFFS_TURTLE__TOKEN_VALUE_MINOR__CLOSE_BNODE 23u
+
+#define WUFFS_TURTLE__TOKEN_VALUE_MINOR__OPEN_COLLECTION 24u
+
+#define WUFFS_TURTLE__TOKEN_VALUE_MINOR__CLOSE_COLLECTION 25u
+
+#define WUFFS_TURTLE__TOKEN_VALUE_MINOR__DATATYPE 26u
+
+#define WUFFS_TURTLE__TOKEN_VALUE_MINOR__ANON_NAME 27u
+
+// ---------------- Struct Declarations
+
+typedef struct wuffs_turtle__decoder__struct wuffs_turtle__decoder;
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+// ---------------- Public Initializer Prototypes
+
+// For any given "wuffs_foo__bar* self", "wuffs_foo__bar__initialize(self,
+// etc)" should be called before any other "wuffs_foo__bar__xxx(self, etc)".
+//
+// Pass sizeof(*self) and WUFFS_VERSION for sizeof_star_self and wuffs_version.
+// Pass 0 (or some combination of WUFFS_INITIALIZE__XXX) for options.
+
+wuffs_base__status WUFFS_BASE__WARN_UNUSED_RESULT
+wuffs_turtle__decoder__initialize(
+    wuffs_turtle__decoder* self,
+    size_t sizeof_star_self,
+    uint64_t wuffs_version,
+    uint32_t options);
+
+size_t
+sizeof__wuffs_turtle__decoder(void);
+
+// ---------------- Allocs
+
+// These functions allocate and initialize Wuffs structs. They return NULL if
+// memory allocation fails. If they return non-NULL, there is no need to call
+// wuffs_foo__bar__initialize, but the caller is responsible for eventually
+// calling free on the returned pointer. That pointer is effectively a C++
+// std::unique_ptr<T, wuffs_unique_ptr_deleter>.
+
+wuffs_turtle__decoder*
+wuffs_turtle__decoder__alloc(void);
+
+static inline wuffs_base__token_decoder*
+wuffs_turtle__decoder__alloc_as__wuffs_base__token_decoder(void) {
+  return (wuffs_base__token_decoder*)(wuffs_turtle__decoder__alloc());
+}
+
+// ---------------- Upcasts
+
+static inline wuffs_base__token_decoder*
+wuffs_turtle__decoder__upcast_as__wuffs_base__token_decoder(
+    wuffs_turtle__decoder* p) {
+  return (wuffs_base__token_decoder*)p;
+}
+
+// ---------------- Public Function Prototypes
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC uint64_t
+wuffs_turtle__decoder__get_quirk(
+    const wuffs_turtle__decoder* self,
+    uint32_t a_key);
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_turtle__decoder__set_quirk(
+    wuffs_turtle__decoder* self,
+    uint32_t a_key,
+    uint64_t a_value);
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC uint64_t
+wuffs_turtle__decoder__get_quirk_u64(
+    const wuffs_turtle__decoder* self,
+    uint32_t a_key);
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_turtle__decoder__set_quirk_u64(
+    wuffs_turtle__decoder* self,
+    uint32_t a_key,
+    uint64_t a_value);
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_turtle__decoder__set_quirk_bytes(
+    wuffs_turtle__decoder* self,
+    uint32_t a_key,
+    wuffs_base__slice_u8 a_value);
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__range_ii_u64
+wuffs_turtle__decoder__workbuf_len(
+    const wuffs_turtle__decoder* self);
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_turtle__decoder__decode_tokens(
+    wuffs_turtle__decoder* self,
+    wuffs_base__token_buffer* a_dst,
+    wuffs_base__io_buffer* a_src,
+    wuffs_base__slice_u8 a_workbuf);
+
+#ifdef __cplusplus
+}  // extern "C"
+#endif
+
+// ---------------- Struct Definitions
+
+// These structs' fields, and the sizeof them, are private implementation
+// details that aren't guaranteed to be stable across Wuffs versions.
+//
+// See https://en.wikipedia.org/wiki/Opaque_pointer#C
+
+#if defined(__cplusplus) || defined(WUFFS_IMPLEMENTATION)
+
+struct wuffs_turtle__decoder__struct {
+  // Do not access the private_impl's or private_data's fields directly. There
+  // is no API/ABI compatibility or safety guarantee if you do so. Instead, use
+  // the wuffs_foo__bar__baz functions.
+  //
+  // It is a struct, not a struct*, so that the outermost wuffs_foo__bar struct
+  // can be stack allocated when WUFFS_IMPLEMENTATION is defined.
+
+  struct {
+    uint32_t magic;
+    uint32_t active_coroutine;
+    wuffs_base__vtable vtable_for__wuffs_base__token_decoder;
+    wuffs_base__vtable null_vtable;
+
+    bool f_end_of_data;
+    bool f_started;
+    bool f_directive_at;
+    uint32_t f_state;
+    uint32_t f_depth;
+    uint32_t f_frame_kind[1025];
+    uint32_t f_frame_state[1025];
+    uint32_t f_name_kind;
+    uint32_t f_number_kind;
+
+    uint32_t p_emit_text;
+    uint32_t p_emit_punctuation;
+    uint32_t p_emit_text_fixed;
+    uint32_t p_decode_leading;
+    uint32_t p_emit_filler;
+    uint32_t p_skip_filler;
+    uint32_t p_decode_iri;
+    uint32_t p_decode_langtag;
+    uint32_t p_decode_string;
+    uint32_t p_decode_name;
+    uint32_t p_decode_number;
+    uint32_t p_open_frame;
+    uint32_t p_close_frame;
+    uint32_t p_decode_tokens;
+  } private_impl;
+
+  struct {
+    struct {
+      uint32_t v_length;
+      uint32_t v_n;
+    } s_skip_filler;
+    struct {
+      uint32_t v_length;
+      uint32_t v_n;
+    } s_decode_iri;
+    struct {
+      uint32_t v_length;
+      uint32_t v_count;
+      bool v_after_hyphen;
+      bool v_seen_hyphen;
+    } s_decode_langtag;
+    struct {
+      uint8_t v_quote;
+      uint32_t v_length;
+      uint32_t v_n;
+      bool v_long;
+      uint32_t v_quote_run;
+    } s_decode_string;
+    struct {
+      uint32_t v_actual_minor;
+      uint32_t v_length;
+      uint32_t v_n;
+      bool v_blank;
+      bool v_local;
+      bool v_seen_colon;
+      uint32_t v_prefix_count;
+      uint32_t v_local_count;
+      bool v_last_dot;
+    } s_decode_name;
+    struct {
+      uint32_t v_length;
+      uint32_t v_minor;
+      uint32_t v_digits;
+      uint32_t v_fraction_digits;
+      uint32_t v_exponent_digits;
+    } s_decode_number;
+    struct {
+      uint32_t v_closed_kind;
+    } s_close_frame;
+    struct {
+      uint64_t v_directive;
+      uint32_t v_directive_length;
+      uint32_t v_boolean_length;
+    } s_decode_tokens;
+  } private_data;
+
+#ifdef __cplusplus
+#if defined(WUFFS_BASE__HAVE_UNIQUE_PTR)
+  using unique_ptr = std::unique_ptr<wuffs_turtle__decoder, wuffs_unique_ptr_deleter>;
+
+  // On failure, the alloc_etc functions return nullptr. They don't throw.
+
+  static inline unique_ptr
+  alloc() {
+    return unique_ptr(wuffs_turtle__decoder__alloc());
+  }
+
+  static inline wuffs_base__token_decoder::unique_ptr
+  alloc_as__wuffs_base__token_decoder() {
+    return wuffs_base__token_decoder::unique_ptr(
+        wuffs_turtle__decoder__alloc_as__wuffs_base__token_decoder());
+  }
+#endif  // defined(WUFFS_BASE__HAVE_UNIQUE_PTR)
+
+#if defined(WUFFS_BASE__HAVE_EQ_DELETE) && !defined(WUFFS_IMPLEMENTATION)
+  // Disallow constructing or copying an object via standard C++ mechanisms,
+  // e.g. the "new" operator, as this struct is intentionally opaque. Its total
+  // size and field layout is not part of the public, stable, memory-safe API.
+  // Use malloc or memcpy and the sizeof__wuffs_foo__bar function instead, and
+  // call wuffs_foo__bar__baz methods (which all take a "this"-like pointer as
+  // their first argument) rather than tweaking bar.private_impl.qux fields.
+  //
+  // In C, we can just leave wuffs_foo__bar as an incomplete type (unless
+  // WUFFS_IMPLEMENTATION is #define'd). In C++, we define a complete type in
+  // order to provide convenience methods. These forward on "this", so that you
+  // can write "bar->baz(etc)" instead of "wuffs_foo__bar__baz(bar, etc)".
+  wuffs_turtle__decoder__struct() = delete;
+  wuffs_turtle__decoder__struct(const wuffs_turtle__decoder__struct&) = delete;
+  wuffs_turtle__decoder__struct& operator=(
+      const wuffs_turtle__decoder__struct&) = delete;
+#endif  // defined(WUFFS_BASE__HAVE_EQ_DELETE) && !defined(WUFFS_IMPLEMENTATION)
+
+#if !defined(WUFFS_IMPLEMENTATION)
+  // As above, the size of the struct is not part of the public API, and unless
+  // WUFFS_IMPLEMENTATION is #define'd, this struct type T should be heap
+  // allocated, not stack allocated. Its size is not intended to be known at
+  // compile time, but it is unfortunately divulged as a side effect of
+  // defining C++ convenience methods. Use "sizeof__T()", calling the function,
+  // instead of "sizeof T", invoking the operator. To make the two values
+  // different, so that passing the latter will be rejected by the initialize
+  // function, we add an arbitrary amount of dead weight.
+  uint8_t dead_weight[123000000];  // 123 MB.
+#endif  // !defined(WUFFS_IMPLEMENTATION)
+
+  inline wuffs_base__status WUFFS_BASE__WARN_UNUSED_RESULT
+  initialize(
+      size_t sizeof_star_self,
+      uint64_t wuffs_version,
+      uint32_t options) {
+    return wuffs_turtle__decoder__initialize(
+        this, sizeof_star_self, wuffs_version, options);
+  }
+
+  inline wuffs_base__token_decoder*
+  upcast_as__wuffs_base__token_decoder() {
+    return (wuffs_base__token_decoder*)this;
+  }
+
+  inline uint64_t
+  get_quirk(
+      uint32_t a_key) const {
+    return wuffs_turtle__decoder__get_quirk(this, a_key);
+  }
+
+  inline wuffs_base__status
+  set_quirk(
+      uint32_t a_key,
+      uint64_t a_value) {
+    return wuffs_turtle__decoder__set_quirk(this, a_key, a_value);
+  }
+
+  inline uint64_t
+  get_quirk_u64(
+      uint32_t a_key) const {
+    return wuffs_turtle__decoder__get_quirk_u64(this, a_key);
+  }
+
+  inline wuffs_base__status
+  set_quirk_u64(
+      uint32_t a_key,
+      uint64_t a_value) {
+    return wuffs_turtle__decoder__set_quirk_u64(this, a_key, a_value);
+  }
+
+  inline wuffs_base__status
+  set_quirk_bytes(
+      uint32_t a_key,
+      wuffs_base__slice_u8 a_value) {
+    return wuffs_turtle__decoder__set_quirk_bytes(this, a_key, a_value);
+  }
+
+  inline wuffs_base__range_ii_u64
+  workbuf_len() const {
+    return wuffs_turtle__decoder__workbuf_len(this);
+  }
+
+  inline wuffs_base__status
+  decode_tokens(
+      wuffs_base__token_buffer* a_dst,
+      wuffs_base__io_buffer* a_src,
+      wuffs_base__slice_u8 a_workbuf) {
+    return wuffs_turtle__decoder__decode_tokens(this, a_dst, a_src, a_workbuf);
+  }
+
+#endif  // __cplusplus
+};  // struct wuffs_turtle__decoder__struct
+
+#endif  // defined(__cplusplus) || defined(WUFFS_IMPLEMENTATION)
+
+#endif  // !defined(WUFFS_CONFIG__MODULES) || defined(WUFFS_CONFIG__MODULE__TURTLE) || defined(WUFFS_NONMONOLITHIC)
+
 #if !defined(WUFFS_CONFIG__MODULES) || defined(WUFFS_CONFIG__MODULE__VP8) || defined(WUFFS_NONMONOLITHIC)
 
 // ---------------- Status Codes
@@ -85630,6 +86011,4450 @@ wuffs_thumbhash__decoder__workbuf_len(
 }
 
 #endif  // !defined(WUFFS_CONFIG__MODULES) || defined(WUFFS_CONFIG__MODULE__THUMBHASH)
+
+#if !defined(WUFFS_CONFIG__MODULES) || defined(WUFFS_CONFIG__MODULE__TURTLE)
+
+// ---------------- Status Codes Implementations
+
+const char wuffs_turtle__error__bad_utf_8[] = "#turtle: bad UTF-8";
+const char wuffs_turtle__error__bad_backslash_escape[] = "#turtle: bad backslash-escape";
+const char wuffs_turtle__error__bad_input[] = "#turtle: bad input";
+const char wuffs_turtle__error__unsupported_recursion_depth[] = "#turtle: unsupported recursion depth";
+const char wuffs_turtle__error__internal_error_inconsistent_i_o[] = "#turtle: internal error: inconsistent I/O";
+
+// ---------------- Private Consts
+
+#define WUFFS_TURTLE__FRAME_ROOT 0u
+
+#define WUFFS_TURTLE__FRAME_BNODE 1u
+
+#define WUFFS_TURTLE__FRAME_COLLECTION 2u
+
+#define WUFFS_TURTLE__STATE_STATEMENT 0u
+
+#define WUFFS_TURTLE__STATE_PREDICATE 1u
+
+#define WUFFS_TURTLE__STATE_PREDICATE_OR_END 2u
+
+#define WUFFS_TURTLE__STATE_OBJECT 3u
+
+#define WUFFS_TURTLE__STATE_OBJECT_OR_COLLECTION_END 4u
+
+#define WUFFS_TURTLE__STATE_AFTER_OBJECT 5u
+
+#define WUFFS_TURTLE__STATE_BNODE_INITIAL 6u
+
+#define WUFFS_TURTLE__STATE_AFTER_BNODE_SUBJECT 7u
+
+#define WUFFS_TURTLE__STATE_PREFIX_NAME 8u
+
+#define WUFFS_TURTLE__STATE_PREFIX_IRI 9u
+
+#define WUFFS_TURTLE__STATE_BASE_IRI 10u
+
+#define WUFFS_TURTLE__STATE_DIRECTIVE_DOT 11u
+
+#define WUFFS_TURTLE__STATE_ANON_NAME 12u
+
+#define WUFFS_TURTLE__STATE_ANON_NAME_SEMICOLON 13u
+
+#define WUFFS_TURTLE__NAME_INVALID 0u
+
+#define WUFFS_TURTLE__NAME_PNAME 1u
+
+#define WUFFS_TURTLE__NAME_A 2u
+
+#define WUFFS_TURTLE__NAME_TRUE 3u
+
+#define WUFFS_TURTLE__NAME_FALSE 4u
+
+// ---------------- Private Initializer Prototypes
+
+// ---------------- Private Function Prototypes
+
+WUFFS_BASE__GENERATED_C_CODE
+static wuffs_base__status
+wuffs_turtle__decoder__emit_text(
+    wuffs_turtle__decoder* self,
+    wuffs_base__token_buffer* a_dst,
+    uint32_t a_value_minor,
+    uint32_t a_continued,
+    uint32_t a_length);
+
+WUFFS_BASE__GENERATED_C_CODE
+static wuffs_base__status
+wuffs_turtle__decoder__emit_punctuation(
+    wuffs_turtle__decoder* self,
+    wuffs_base__token_buffer* a_dst,
+    wuffs_base__io_buffer* a_src,
+    uint32_t a_value_minor,
+    uint32_t a_length);
+
+WUFFS_BASE__GENERATED_C_CODE
+static wuffs_base__status
+wuffs_turtle__decoder__emit_text_fixed(
+    wuffs_turtle__decoder* self,
+    wuffs_base__token_buffer* a_dst,
+    wuffs_base__io_buffer* a_src,
+    uint32_t a_value_minor,
+    uint32_t a_length);
+
+WUFFS_BASE__GENERATED_C_CODE
+static wuffs_base__status
+wuffs_turtle__decoder__decode_leading(
+    wuffs_turtle__decoder* self,
+    wuffs_base__token_buffer* a_dst,
+    wuffs_base__io_buffer* a_src);
+
+WUFFS_BASE__GENERATED_C_CODE
+static wuffs_base__status
+wuffs_turtle__decoder__emit_filler(
+    wuffs_turtle__decoder* self,
+    wuffs_base__token_buffer* a_dst,
+    uint32_t a_continued,
+    uint32_t a_length);
+
+WUFFS_BASE__GENERATED_C_CODE
+static wuffs_base__status
+wuffs_turtle__decoder__skip_filler(
+    wuffs_turtle__decoder* self,
+    wuffs_base__token_buffer* a_dst,
+    wuffs_base__io_buffer* a_src);
+
+WUFFS_BASE__GENERATED_C_CODE
+static uint64_t
+wuffs_turtle__decoder__peek_utf8(
+    wuffs_turtle__decoder* self,
+    wuffs_base__io_buffer* a_src);
+
+WUFFS_BASE__GENERATED_C_CODE
+static bool
+wuffs_turtle__decoder__is_name_start(
+    wuffs_turtle__decoder* self,
+    wuffs_base__io_buffer* a_src);
+
+WUFFS_BASE__GENERATED_C_CODE
+static uint64_t
+wuffs_turtle__decoder__peek_directive(
+    wuffs_turtle__decoder* self,
+    wuffs_base__io_buffer* a_src);
+
+WUFFS_BASE__GENERATED_C_CODE
+static bool
+wuffs_turtle__decoder__peek_a(
+    wuffs_turtle__decoder* self,
+    wuffs_base__io_buffer* a_src);
+
+WUFFS_BASE__GENERATED_C_CODE
+static uint32_t
+wuffs_turtle__decoder__peek_boolean(
+    wuffs_turtle__decoder* self,
+    wuffs_base__io_buffer* a_src);
+
+WUFFS_BASE__GENERATED_C_CODE
+static uint32_t
+wuffs_turtle__decoder__hex_value(
+    const wuffs_turtle__decoder* self,
+    uint32_t a_c);
+
+WUFFS_BASE__GENERATED_C_CODE
+static uint32_t
+wuffs_turtle__decoder__peek_uchar(
+    wuffs_turtle__decoder* self,
+    wuffs_base__io_buffer* a_src);
+
+WUFFS_BASE__GENERATED_C_CODE
+static wuffs_base__status
+wuffs_turtle__decoder__decode_iri(
+    wuffs_turtle__decoder* self,
+    wuffs_base__token_buffer* a_dst,
+    wuffs_base__io_buffer* a_src);
+
+WUFFS_BASE__GENERATED_C_CODE
+static wuffs_base__status
+wuffs_turtle__decoder__decode_langtag(
+    wuffs_turtle__decoder* self,
+    wuffs_base__token_buffer* a_dst,
+    wuffs_base__io_buffer* a_src);
+
+WUFFS_BASE__GENERATED_C_CODE
+static wuffs_base__status
+wuffs_turtle__decoder__decode_string(
+    wuffs_turtle__decoder* self,
+    wuffs_base__token_buffer* a_dst,
+    wuffs_base__io_buffer* a_src);
+
+WUFFS_BASE__GENERATED_C_CODE
+static bool
+wuffs_turtle__decoder__is_pn_base(
+    const wuffs_turtle__decoder* self,
+    uint32_t a_cp);
+
+WUFFS_BASE__GENERATED_C_CODE
+static bool
+wuffs_turtle__decoder__is_pn_chars_u(
+    const wuffs_turtle__decoder* self,
+    uint32_t a_cp);
+
+WUFFS_BASE__GENERATED_C_CODE
+static bool
+wuffs_turtle__decoder__is_pn_chars(
+    const wuffs_turtle__decoder* self,
+    uint32_t a_cp);
+
+WUFFS_BASE__GENERATED_C_CODE
+static bool
+wuffs_turtle__decoder__dot_continues(
+    wuffs_turtle__decoder* self,
+    wuffs_base__io_buffer* a_src,
+    bool a_local,
+    bool a_blank);
+
+WUFFS_BASE__GENERATED_C_CODE
+static bool
+wuffs_turtle__decoder__is_local_escape(
+    const wuffs_turtle__decoder* self,
+    uint8_t a_c);
+
+WUFFS_BASE__GENERATED_C_CODE
+static wuffs_base__status
+wuffs_turtle__decoder__decode_name(
+    wuffs_turtle__decoder* self,
+    wuffs_base__token_buffer* a_dst,
+    wuffs_base__io_buffer* a_src,
+    uint32_t a_mode);
+
+WUFFS_BASE__GENERATED_C_CODE
+static wuffs_base__status
+wuffs_turtle__decoder__decode_number(
+    wuffs_turtle__decoder* self,
+    wuffs_base__token_buffer* a_dst,
+    wuffs_base__io_buffer* a_src);
+
+WUFFS_BASE__GENERATED_C_CODE
+static wuffs_base__empty_struct
+wuffs_turtle__decoder__finish_object(
+    wuffs_turtle__decoder* self);
+
+WUFFS_BASE__GENERATED_C_CODE
+static wuffs_base__empty_struct
+wuffs_turtle__decoder__finish_leaf(
+    wuffs_turtle__decoder* self);
+
+WUFFS_BASE__GENERATED_C_CODE
+static wuffs_base__status
+wuffs_turtle__decoder__open_frame(
+    wuffs_turtle__decoder* self,
+    wuffs_base__token_buffer* a_dst,
+    wuffs_base__io_buffer* a_src,
+    uint32_t a_kind);
+
+WUFFS_BASE__GENERATED_C_CODE
+static wuffs_base__status
+wuffs_turtle__decoder__close_frame(
+    wuffs_turtle__decoder* self,
+    wuffs_base__token_buffer* a_dst,
+    wuffs_base__io_buffer* a_src);
+
+// ---------------- VTables
+
+const wuffs_base__token_decoder__func_ptrs
+wuffs_turtle__decoder__func_ptrs_for__wuffs_base__token_decoder = {
+  (wuffs_base__status(*)(void*,
+      wuffs_base__token_buffer*,
+      wuffs_base__io_buffer*,
+      wuffs_base__slice_u8))(&wuffs_turtle__decoder__decode_tokens),
+  (uint64_t(*)(const void*,
+      uint32_t))(&wuffs_turtle__decoder__get_quirk),
+  (uint64_t(*)(const void*,
+      uint32_t))(&wuffs_turtle__decoder__get_quirk_u64),
+  (wuffs_base__status(*)(void*,
+      uint32_t,
+      uint64_t))(&wuffs_turtle__decoder__set_quirk),
+  (wuffs_base__status(*)(void*,
+      uint32_t,
+      wuffs_base__slice_u8))(&wuffs_turtle__decoder__set_quirk_bytes),
+  (wuffs_base__status(*)(void*,
+      uint32_t,
+      uint64_t))(&wuffs_turtle__decoder__set_quirk_u64),
+  (wuffs_base__range_ii_u64(*)(const void*))(&wuffs_turtle__decoder__workbuf_len),
+};
+
+// ---------------- Initializer Implementations
+
+wuffs_base__status WUFFS_BASE__WARN_UNUSED_RESULT
+wuffs_turtle__decoder__initialize(
+    wuffs_turtle__decoder* self,
+    size_t sizeof_star_self,
+    uint64_t wuffs_version,
+    uint32_t options){
+  if (!self) {
+    return wuffs_base__make_status(wuffs_base__error__bad_receiver);
+  }
+  if (sizeof(*self) != sizeof_star_self) {
+    return wuffs_base__make_status(wuffs_base__error__bad_sizeof_receiver);
+  }
+  if (((wuffs_version >> 32) != WUFFS_VERSION_MAJOR) ||
+      (((wuffs_version >> 16) & 0xFFFF) > WUFFS_VERSION_MINOR)) {
+    return wuffs_base__make_status(wuffs_base__error__bad_wuffs_version);
+  }
+
+  if ((options & WUFFS_INITIALIZE__ALREADY_ZEROED) != 0) {
+    // The whole point of this if-check is to detect an uninitialized *self.
+    // We disable the warning on GCC. Clang-5.0 does not have this warning.
+#if !defined(__clang__) && defined(__GNUC__)
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wmaybe-uninitialized"
+#endif
+    if (self->private_impl.magic != 0) {
+      return wuffs_base__make_status(wuffs_base__error__initialize_falsely_claimed_already_zeroed);
+    }
+#if !defined(__clang__) && defined(__GNUC__)
+#pragma GCC diagnostic pop
+#endif
+  } else {
+    if ((options & WUFFS_INITIALIZE__LEAVE_INTERNAL_BUFFERS_UNINITIALIZED) == 0) {
+      memset(self, 0, sizeof(*self));
+      options |= WUFFS_INITIALIZE__ALREADY_ZEROED;
+    } else {
+      memset(&(self->private_impl), 0, sizeof(self->private_impl));
+    }
+  }
+
+  self->private_impl.magic = WUFFS_BASE__MAGIC;
+  self->private_impl.vtable_for__wuffs_base__token_decoder.vtable_name =
+      wuffs_base__token_decoder__vtable_name;
+  self->private_impl.vtable_for__wuffs_base__token_decoder.function_pointers =
+      (const void*)(&wuffs_turtle__decoder__func_ptrs_for__wuffs_base__token_decoder);
+  return wuffs_base__make_status(NULL);
+}
+
+wuffs_turtle__decoder*
+wuffs_turtle__decoder__alloc(void) {
+  wuffs_turtle__decoder* x =
+      (wuffs_turtle__decoder*)(calloc(1, sizeof(wuffs_turtle__decoder)));
+  if (!x) {
+    return NULL;
+  }
+  if (wuffs_turtle__decoder__initialize(
+      x, sizeof(wuffs_turtle__decoder), WUFFS_VERSION, WUFFS_INITIALIZE__ALREADY_ZEROED).repr) {
+    free(x);
+    return NULL;
+  }
+  return x;
+}
+
+size_t
+sizeof__wuffs_turtle__decoder(void) {
+  return sizeof(wuffs_turtle__decoder);
+}
+
+// ---------------- Function Implementations
+
+// -------- func turtle.decoder.emit_text
+
+WUFFS_BASE__GENERATED_C_CODE
+static wuffs_base__status
+wuffs_turtle__decoder__emit_text(
+    wuffs_turtle__decoder* self,
+    wuffs_base__token_buffer* a_dst,
+    uint32_t a_value_minor,
+    uint32_t a_continued,
+    uint32_t a_length) {
+  wuffs_base__status status = wuffs_base__make_status(NULL);
+
+  wuffs_base__token* iop_a_dst = NULL;
+  wuffs_base__token* io0_a_dst WUFFS_BASE__POTENTIALLY_UNUSED = NULL;
+  wuffs_base__token* io1_a_dst WUFFS_BASE__POTENTIALLY_UNUSED = NULL;
+  wuffs_base__token* io2_a_dst WUFFS_BASE__POTENTIALLY_UNUSED = NULL;
+  if (a_dst && a_dst->data.ptr) {
+    io0_a_dst = a_dst->data.ptr;
+    io1_a_dst = io0_a_dst + a_dst->meta.wi;
+    iop_a_dst = io1_a_dst;
+    io2_a_dst = io0_a_dst + a_dst->data.len;
+    if (a_dst->meta.closed) {
+      io2_a_dst = iop_a_dst;
+    }
+  }
+
+  uint32_t coro_susp_point = self->private_impl.p_emit_text;
+  switch (coro_susp_point) {
+    WUFFS_BASE__COROUTINE_SUSPENSION_POINT_0;
+
+    while (((uint64_t)(io2_a_dst - iop_a_dst)) <= 0u) {
+      status = wuffs_base__make_status(wuffs_base__suspension__short_write);
+      WUFFS_BASE__COROUTINE_SUSPENSION_POINT_MAYBE_SUSPEND(1);
+    }
+    *iop_a_dst++ = wuffs_base__make_token(
+        (((uint64_t)(1692018u)) << WUFFS_BASE__TOKEN__VALUE_MAJOR__SHIFT) |
+        (((uint64_t)(a_value_minor)) << WUFFS_BASE__TOKEN__VALUE_MINOR__SHIFT) |
+        (((uint64_t)(a_continued)) << WUFFS_BASE__TOKEN__CONTINUED__SHIFT) |
+        (((uint64_t)(a_length)) << WUFFS_BASE__TOKEN__LENGTH__SHIFT));
+
+    ok:
+    self->private_impl.p_emit_text = 0;
+    goto exit;
+  }
+
+  goto suspend;
+  suspend:
+  self->private_impl.p_emit_text = wuffs_base__status__is_suspension(&status) ? coro_susp_point : 0;
+
+  goto exit;
+  exit:
+  if (a_dst && a_dst->data.ptr) {
+    a_dst->meta.wi = ((size_t)(iop_a_dst - a_dst->data.ptr));
+  }
+
+  return status;
+}
+
+// -------- func turtle.decoder.emit_punctuation
+
+WUFFS_BASE__GENERATED_C_CODE
+static wuffs_base__status
+wuffs_turtle__decoder__emit_punctuation(
+    wuffs_turtle__decoder* self,
+    wuffs_base__token_buffer* a_dst,
+    wuffs_base__io_buffer* a_src,
+    uint32_t a_value_minor,
+    uint32_t a_length) {
+  wuffs_base__status status = wuffs_base__make_status(NULL);
+
+  wuffs_base__token* iop_a_dst = NULL;
+  wuffs_base__token* io0_a_dst WUFFS_BASE__POTENTIALLY_UNUSED = NULL;
+  wuffs_base__token* io1_a_dst WUFFS_BASE__POTENTIALLY_UNUSED = NULL;
+  wuffs_base__token* io2_a_dst WUFFS_BASE__POTENTIALLY_UNUSED = NULL;
+  if (a_dst && a_dst->data.ptr) {
+    io0_a_dst = a_dst->data.ptr;
+    io1_a_dst = io0_a_dst + a_dst->meta.wi;
+    iop_a_dst = io1_a_dst;
+    io2_a_dst = io0_a_dst + a_dst->data.len;
+    if (a_dst->meta.closed) {
+      io2_a_dst = iop_a_dst;
+    }
+  }
+  const uint8_t* iop_a_src = NULL;
+  const uint8_t* io0_a_src WUFFS_BASE__POTENTIALLY_UNUSED = NULL;
+  const uint8_t* io1_a_src WUFFS_BASE__POTENTIALLY_UNUSED = NULL;
+  const uint8_t* io2_a_src WUFFS_BASE__POTENTIALLY_UNUSED = NULL;
+  if (a_src && a_src->data.ptr) {
+    io0_a_src = a_src->data.ptr;
+    io1_a_src = io0_a_src + a_src->meta.ri;
+    iop_a_src = io1_a_src;
+    io2_a_src = io0_a_src + a_src->meta.wi;
+  }
+
+  uint32_t coro_susp_point = self->private_impl.p_emit_punctuation;
+  switch (coro_susp_point) {
+    WUFFS_BASE__COROUTINE_SUSPENSION_POINT_0;
+
+    while ((((uint64_t)(io2_a_dst - iop_a_dst)) <= 0u) || (((uint64_t)(io2_a_src - iop_a_src)) < ((uint64_t)(a_length)))) {
+      if (((uint64_t)(io2_a_dst - iop_a_dst)) <= 0u) {
+        status = wuffs_base__make_status(wuffs_base__suspension__short_write);
+        WUFFS_BASE__COROUTINE_SUSPENSION_POINT_MAYBE_SUSPEND(1);
+      } else if (a_src && a_src->meta.closed) {
+        status = wuffs_base__make_status(wuffs_turtle__error__bad_input);
+        goto exit;
+      } else {
+        status = wuffs_base__make_status(wuffs_base__suspension__short_read);
+        WUFFS_BASE__COROUTINE_SUSPENSION_POINT_MAYBE_SUSPEND(2);
+      }
+    }
+    iop_a_src += a_length;
+    *iop_a_dst++ = wuffs_base__make_token(
+        (((uint64_t)(1692018u)) << WUFFS_BASE__TOKEN__VALUE_MAJOR__SHIFT) |
+        (((uint64_t)(a_value_minor)) << WUFFS_BASE__TOKEN__VALUE_MINOR__SHIFT) |
+        (((uint64_t)(a_length)) << WUFFS_BASE__TOKEN__LENGTH__SHIFT));
+
+    ok:
+    self->private_impl.p_emit_punctuation = 0;
+    goto exit;
+  }
+
+  goto suspend;
+  suspend:
+  self->private_impl.p_emit_punctuation = wuffs_base__status__is_suspension(&status) ? coro_susp_point : 0;
+
+  goto exit;
+  exit:
+  if (a_dst && a_dst->data.ptr) {
+    a_dst->meta.wi = ((size_t)(iop_a_dst - a_dst->data.ptr));
+  }
+  if (a_src && a_src->data.ptr) {
+    a_src->meta.ri = ((size_t)(iop_a_src - a_src->data.ptr));
+  }
+
+  return status;
+}
+
+// -------- func turtle.decoder.emit_text_fixed
+
+WUFFS_BASE__GENERATED_C_CODE
+static wuffs_base__status
+wuffs_turtle__decoder__emit_text_fixed(
+    wuffs_turtle__decoder* self,
+    wuffs_base__token_buffer* a_dst,
+    wuffs_base__io_buffer* a_src,
+    uint32_t a_value_minor,
+    uint32_t a_length) {
+  wuffs_base__status status = wuffs_base__make_status(NULL);
+
+  wuffs_base__token* iop_a_dst = NULL;
+  wuffs_base__token* io0_a_dst WUFFS_BASE__POTENTIALLY_UNUSED = NULL;
+  wuffs_base__token* io1_a_dst WUFFS_BASE__POTENTIALLY_UNUSED = NULL;
+  wuffs_base__token* io2_a_dst WUFFS_BASE__POTENTIALLY_UNUSED = NULL;
+  if (a_dst && a_dst->data.ptr) {
+    io0_a_dst = a_dst->data.ptr;
+    io1_a_dst = io0_a_dst + a_dst->meta.wi;
+    iop_a_dst = io1_a_dst;
+    io2_a_dst = io0_a_dst + a_dst->data.len;
+    if (a_dst->meta.closed) {
+      io2_a_dst = iop_a_dst;
+    }
+  }
+  const uint8_t* iop_a_src = NULL;
+  const uint8_t* io0_a_src WUFFS_BASE__POTENTIALLY_UNUSED = NULL;
+  const uint8_t* io1_a_src WUFFS_BASE__POTENTIALLY_UNUSED = NULL;
+  const uint8_t* io2_a_src WUFFS_BASE__POTENTIALLY_UNUSED = NULL;
+  if (a_src && a_src->data.ptr) {
+    io0_a_src = a_src->data.ptr;
+    io1_a_src = io0_a_src + a_src->meta.ri;
+    iop_a_src = io1_a_src;
+    io2_a_src = io0_a_src + a_src->meta.wi;
+  }
+
+  uint32_t coro_susp_point = self->private_impl.p_emit_text_fixed;
+  switch (coro_susp_point) {
+    WUFFS_BASE__COROUTINE_SUSPENSION_POINT_0;
+
+    while ((((uint64_t)(io2_a_dst - iop_a_dst)) <= 0u) || (((uint64_t)(io2_a_src - iop_a_src)) < ((uint64_t)(a_length)))) {
+      if (((uint64_t)(io2_a_dst - iop_a_dst)) <= 0u) {
+        status = wuffs_base__make_status(wuffs_base__suspension__short_write);
+        WUFFS_BASE__COROUTINE_SUSPENSION_POINT_MAYBE_SUSPEND(1);
+      } else if (a_src && a_src->meta.closed) {
+        status = wuffs_base__make_status(wuffs_turtle__error__bad_input);
+        goto exit;
+      } else {
+        status = wuffs_base__make_status(wuffs_base__suspension__short_read);
+        WUFFS_BASE__COROUTINE_SUSPENSION_POINT_MAYBE_SUSPEND(2);
+      }
+    }
+    iop_a_src += a_length;
+    *iop_a_dst++ = wuffs_base__make_token(
+        (((uint64_t)(1692018u)) << WUFFS_BASE__TOKEN__VALUE_MAJOR__SHIFT) |
+        (((uint64_t)(a_value_minor)) << WUFFS_BASE__TOKEN__VALUE_MINOR__SHIFT) |
+        (((uint64_t)(a_length)) << WUFFS_BASE__TOKEN__LENGTH__SHIFT));
+
+    ok:
+    self->private_impl.p_emit_text_fixed = 0;
+    goto exit;
+  }
+
+  goto suspend;
+  suspend:
+  self->private_impl.p_emit_text_fixed = wuffs_base__status__is_suspension(&status) ? coro_susp_point : 0;
+
+  goto exit;
+  exit:
+  if (a_dst && a_dst->data.ptr) {
+    a_dst->meta.wi = ((size_t)(iop_a_dst - a_dst->data.ptr));
+  }
+  if (a_src && a_src->data.ptr) {
+    a_src->meta.ri = ((size_t)(iop_a_src - a_src->data.ptr));
+  }
+
+  return status;
+}
+
+// -------- func turtle.decoder.decode_leading
+
+WUFFS_BASE__GENERATED_C_CODE
+static wuffs_base__status
+wuffs_turtle__decoder__decode_leading(
+    wuffs_turtle__decoder* self,
+    wuffs_base__token_buffer* a_dst,
+    wuffs_base__io_buffer* a_src) {
+  wuffs_base__status status = wuffs_base__make_status(NULL);
+
+  const uint8_t* iop_a_src = NULL;
+  const uint8_t* io0_a_src WUFFS_BASE__POTENTIALLY_UNUSED = NULL;
+  const uint8_t* io1_a_src WUFFS_BASE__POTENTIALLY_UNUSED = NULL;
+  const uint8_t* io2_a_src WUFFS_BASE__POTENTIALLY_UNUSED = NULL;
+  if (a_src && a_src->data.ptr) {
+    io0_a_src = a_src->data.ptr;
+    io1_a_src = io0_a_src + a_src->meta.ri;
+    iop_a_src = io1_a_src;
+    io2_a_src = io0_a_src + a_src->meta.wi;
+  }
+
+  uint32_t coro_susp_point = self->private_impl.p_decode_leading;
+  switch (coro_susp_point) {
+    WUFFS_BASE__COROUTINE_SUSPENSION_POINT_0;
+
+    while (((uint64_t)(io2_a_src - iop_a_src)) <= 0u) {
+      if (a_src && a_src->meta.closed) {
+        status = wuffs_base__make_status(NULL);
+        goto ok;
+      }
+      status = wuffs_base__make_status(wuffs_base__suspension__short_read);
+      WUFFS_BASE__COROUTINE_SUSPENSION_POINT_MAYBE_SUSPEND(1);
+    }
+    if (wuffs_base__peek_u8be__no_bounds_check(iop_a_src) != 239u) {
+      status = wuffs_base__make_status(NULL);
+      goto ok;
+    }
+    while (((uint64_t)(io2_a_src - iop_a_src)) < 3u) {
+      if (a_src && a_src->meta.closed) {
+        status = wuffs_base__make_status(NULL);
+        goto ok;
+      }
+      status = wuffs_base__make_status(wuffs_base__suspension__short_read);
+      WUFFS_BASE__COROUTINE_SUSPENSION_POINT_MAYBE_SUSPEND(2);
+    }
+    if (((uint32_t)(wuffs_base__peek_u24le__no_bounds_check(iop_a_src))) == 12565487u) {
+      iop_a_src += 3u;
+      WUFFS_BASE__COROUTINE_SUSPENSION_POINT(3);
+      status = wuffs_turtle__decoder__emit_filler(self, a_dst, 0u, 3u);
+      if (status.repr) {
+        goto suspend;
+      }
+    }
+
+    ok:
+    self->private_impl.p_decode_leading = 0;
+    goto exit;
+  }
+
+  goto suspend;
+  suspend:
+  self->private_impl.p_decode_leading = wuffs_base__status__is_suspension(&status) ? coro_susp_point : 0;
+
+  goto exit;
+  exit:
+  if (a_src && a_src->data.ptr) {
+    a_src->meta.ri = ((size_t)(iop_a_src - a_src->data.ptr));
+  }
+
+  return status;
+}
+
+// -------- func turtle.decoder.emit_filler
+
+WUFFS_BASE__GENERATED_C_CODE
+static wuffs_base__status
+wuffs_turtle__decoder__emit_filler(
+    wuffs_turtle__decoder* self,
+    wuffs_base__token_buffer* a_dst,
+    uint32_t a_continued,
+    uint32_t a_length) {
+  wuffs_base__status status = wuffs_base__make_status(NULL);
+
+  wuffs_base__token* iop_a_dst = NULL;
+  wuffs_base__token* io0_a_dst WUFFS_BASE__POTENTIALLY_UNUSED = NULL;
+  wuffs_base__token* io1_a_dst WUFFS_BASE__POTENTIALLY_UNUSED = NULL;
+  wuffs_base__token* io2_a_dst WUFFS_BASE__POTENTIALLY_UNUSED = NULL;
+  if (a_dst && a_dst->data.ptr) {
+    io0_a_dst = a_dst->data.ptr;
+    io1_a_dst = io0_a_dst + a_dst->meta.wi;
+    iop_a_dst = io1_a_dst;
+    io2_a_dst = io0_a_dst + a_dst->data.len;
+    if (a_dst->meta.closed) {
+      io2_a_dst = iop_a_dst;
+    }
+  }
+
+  uint32_t coro_susp_point = self->private_impl.p_emit_filler;
+  switch (coro_susp_point) {
+    WUFFS_BASE__COROUTINE_SUSPENSION_POINT_0;
+
+    while (((uint64_t)(io2_a_dst - iop_a_dst)) <= 0u) {
+      status = wuffs_base__make_status(wuffs_base__suspension__short_write);
+      WUFFS_BASE__COROUTINE_SUSPENSION_POINT_MAYBE_SUSPEND(1);
+    }
+    *iop_a_dst++ = wuffs_base__make_token(
+        (((uint64_t)(0u)) << WUFFS_BASE__TOKEN__VALUE_MINOR__SHIFT) |
+        (((uint64_t)(a_continued)) << WUFFS_BASE__TOKEN__CONTINUED__SHIFT) |
+        (((uint64_t)(a_length)) << WUFFS_BASE__TOKEN__LENGTH__SHIFT));
+
+    ok:
+    self->private_impl.p_emit_filler = 0;
+    goto exit;
+  }
+
+  goto suspend;
+  suspend:
+  self->private_impl.p_emit_filler = wuffs_base__status__is_suspension(&status) ? coro_susp_point : 0;
+
+  goto exit;
+  exit:
+  if (a_dst && a_dst->data.ptr) {
+    a_dst->meta.wi = ((size_t)(iop_a_dst - a_dst->data.ptr));
+  }
+
+  return status;
+}
+
+// -------- func turtle.decoder.skip_filler
+
+WUFFS_BASE__GENERATED_C_CODE
+static wuffs_base__status
+wuffs_turtle__decoder__skip_filler(
+    wuffs_turtle__decoder* self,
+    wuffs_base__token_buffer* a_dst,
+    wuffs_base__io_buffer* a_src) {
+  wuffs_base__status status = wuffs_base__make_status(NULL);
+
+  uint8_t v_c8 = 0;
+  uint32_t v_length = 0;
+  uint64_t v_utf8 = 0;
+  uint32_t v_n = 0;
+
+  const uint8_t* iop_a_src = NULL;
+  const uint8_t* io0_a_src WUFFS_BASE__POTENTIALLY_UNUSED = NULL;
+  const uint8_t* io1_a_src WUFFS_BASE__POTENTIALLY_UNUSED = NULL;
+  const uint8_t* io2_a_src WUFFS_BASE__POTENTIALLY_UNUSED = NULL;
+  if (a_src && a_src->data.ptr) {
+    io0_a_src = a_src->data.ptr;
+    io1_a_src = io0_a_src + a_src->meta.ri;
+    iop_a_src = io1_a_src;
+    io2_a_src = io0_a_src + a_src->meta.wi;
+  }
+
+  uint32_t coro_susp_point = self->private_impl.p_skip_filler;
+  if (coro_susp_point) {
+    v_length = self->private_data.s_skip_filler.v_length;
+    v_n = self->private_data.s_skip_filler.v_n;
+  }
+  switch (coro_susp_point) {
+    WUFFS_BASE__COROUTINE_SUSPENSION_POINT_0;
+
+    label__outer__continue:;
+    while (true) {
+      v_length = 0u;
+      while (((uint64_t)(io2_a_src - iop_a_src)) > 0u) {
+        v_c8 = wuffs_base__peek_u8be__no_bounds_check(iop_a_src);
+        if ((v_c8 != 32u) &&
+            (v_c8 != 9u) &&
+            (v_c8 != 13u) &&
+            (v_c8 != 10u)) {
+          break;
+        }
+        if (((uint64_t)(io2_a_src - iop_a_src)) < 1u) {
+          status = wuffs_base__make_status(wuffs_turtle__error__internal_error_inconsistent_i_o);
+          goto exit;
+        }
+        iop_a_src += 1u;
+        if (v_length >= 65535u) {
+          WUFFS_BASE__COROUTINE_SUSPENSION_POINT(1);
+          status = wuffs_turtle__decoder__emit_filler(self, a_dst, 1u, v_length);
+          if (status.repr) {
+            goto suspend;
+          }
+          v_length = 0u;
+        }
+        if (v_length >= 65535u) {
+          status = wuffs_base__make_status(wuffs_turtle__error__internal_error_inconsistent_i_o);
+          goto exit;
+        }
+        v_length += 1u;
+      }
+      if (v_length > 0u) {
+        WUFFS_BASE__COROUTINE_SUSPENSION_POINT(2);
+        status = wuffs_turtle__decoder__emit_filler(self, a_dst, 0u, v_length);
+        if (status.repr) {
+          goto suspend;
+        }
+      }
+      if (((uint64_t)(io2_a_src - iop_a_src)) <= 0u) {
+        status = wuffs_base__make_status(NULL);
+        goto ok;
+      }
+      if (wuffs_base__peek_u8be__no_bounds_check(iop_a_src) != 35u) {
+        status = wuffs_base__make_status(NULL);
+        goto ok;
+      }
+      v_length = 0u;
+      if (((uint64_t)(io2_a_src - iop_a_src)) < 1u) {
+        status = wuffs_base__make_status(wuffs_turtle__error__internal_error_inconsistent_i_o);
+        goto exit;
+      }
+      iop_a_src += 1u;
+      v_length = 1u;
+      while (true) {
+        if (((uint64_t)(io2_a_src - iop_a_src)) <= 0u) {
+          if (v_length > 0u) {
+            WUFFS_BASE__COROUTINE_SUSPENSION_POINT(3);
+            status = wuffs_turtle__decoder__emit_filler(self, a_dst, 1u, v_length);
+            if (status.repr) {
+              goto suspend;
+            }
+            v_length = 0u;
+          }
+          if (a_src && a_src->meta.closed) {
+            WUFFS_BASE__COROUTINE_SUSPENSION_POINT(4);
+            status = wuffs_turtle__decoder__emit_filler(self, a_dst, 0u, 0u);
+            if (status.repr) {
+              goto suspend;
+            }
+            status = wuffs_base__make_status(NULL);
+            goto ok;
+          }
+          status = wuffs_base__make_status(wuffs_base__suspension__short_read);
+          WUFFS_BASE__COROUTINE_SUSPENSION_POINT_MAYBE_SUSPEND(5);
+          continue;
+        }
+        v_c8 = wuffs_base__peek_u8be__no_bounds_check(iop_a_src);
+        if ((v_c8 == 13u) || (v_c8 == 10u)) {
+          WUFFS_BASE__COROUTINE_SUSPENSION_POINT(6);
+          status = wuffs_turtle__decoder__emit_filler(self, a_dst, 0u, v_length);
+          if (status.repr) {
+            goto suspend;
+          }
+          goto label__outer__continue;
+        }
+        if (v_c8 == 0u) {
+          status = wuffs_base__make_status(wuffs_turtle__error__bad_input);
+          goto exit;
+        }
+        if (v_c8 < 128u) {
+          v_n = 1u;
+        } else {
+          if (a_src) {
+            a_src->meta.ri = ((size_t)(iop_a_src - a_src->data.ptr));
+          }
+          v_utf8 = wuffs_turtle__decoder__peek_utf8(self, a_src);
+          if (a_src) {
+            iop_a_src = a_src->data.ptr + a_src->meta.ri;
+          }
+          if ((v_utf8 >> 32u) == 0u) {
+            if ((((uint64_t)(io2_a_src - iop_a_src)) < 4u) &&  ! (a_src && a_src->meta.closed)) {
+              if (v_length > 0u) {
+                WUFFS_BASE__COROUTINE_SUSPENSION_POINT(7);
+                status = wuffs_turtle__decoder__emit_filler(self, a_dst, 1u, v_length);
+                if (status.repr) {
+                  goto suspend;
+                }
+                v_length = 0u;
+              }
+              status = wuffs_base__make_status(wuffs_base__suspension__short_read);
+              WUFFS_BASE__COROUTINE_SUSPENSION_POINT_MAYBE_SUSPEND(8);
+              continue;
+            }
+            status = wuffs_base__make_status(wuffs_turtle__error__bad_utf_8);
+            goto exit;
+          }
+          v_n = ((uint32_t)((v_utf8 >> 32u)));
+        }
+        if (v_length > (65535u - v_n)) {
+          WUFFS_BASE__COROUTINE_SUSPENSION_POINT(9);
+          status = wuffs_turtle__decoder__emit_filler(self, a_dst, 1u, v_length);
+          if (status.repr) {
+            goto suspend;
+          }
+          v_length = 0u;
+        }
+        if (((uint64_t)(io2_a_src - iop_a_src)) < ((uint64_t)(v_n))) {
+          status = wuffs_base__make_status(wuffs_turtle__error__internal_error_inconsistent_i_o);
+          goto exit;
+        }
+        iop_a_src += v_n;
+        if (v_length > (65535u - v_n)) {
+          status = wuffs_base__make_status(wuffs_turtle__error__internal_error_inconsistent_i_o);
+          goto exit;
+        }
+        v_length = ((v_length + v_n) & 65535u);
+      }
+    }
+
+    ok:
+    self->private_impl.p_skip_filler = 0;
+    goto exit;
+  }
+
+  goto suspend;
+  suspend:
+  self->private_impl.p_skip_filler = wuffs_base__status__is_suspension(&status) ? coro_susp_point : 0;
+  self->private_data.s_skip_filler.v_length = v_length;
+  self->private_data.s_skip_filler.v_n = v_n;
+
+  goto exit;
+  exit:
+  if (a_src && a_src->data.ptr) {
+    a_src->meta.ri = ((size_t)(iop_a_src - a_src->data.ptr));
+  }
+
+  return status;
+}
+
+// -------- func turtle.decoder.peek_utf8
+
+WUFFS_BASE__GENERATED_C_CODE
+static uint64_t
+wuffs_turtle__decoder__peek_utf8(
+    wuffs_turtle__decoder* self,
+    wuffs_base__io_buffer* a_src) {
+  uint32_t v_c0 = 0;
+  uint32_t v_c1 = 0;
+  uint32_t v_c2 = 0;
+  uint32_t v_c3 = 0;
+  uint32_t v_cp = 0;
+  uint32_t v_x16 = 0;
+  uint32_t v_x32 = 0;
+
+  const uint8_t* iop_a_src = NULL;
+  const uint8_t* io0_a_src WUFFS_BASE__POTENTIALLY_UNUSED = NULL;
+  const uint8_t* io1_a_src WUFFS_BASE__POTENTIALLY_UNUSED = NULL;
+  const uint8_t* io2_a_src WUFFS_BASE__POTENTIALLY_UNUSED = NULL;
+  if (a_src && a_src->data.ptr) {
+    io0_a_src = a_src->data.ptr;
+    io1_a_src = io0_a_src + a_src->meta.ri;
+    iop_a_src = io1_a_src;
+    io2_a_src = io0_a_src + a_src->meta.wi;
+  }
+
+  if (((uint64_t)(io2_a_src - iop_a_src)) <= 0u) {
+    if (a_src && a_src->data.ptr) {
+      a_src->meta.ri = ((size_t)(iop_a_src - a_src->data.ptr));
+    }
+    return 0u;
+  }
+  v_c0 = ((uint32_t)(wuffs_base__peek_u8be__no_bounds_check(iop_a_src)));
+  if (v_c0 < 128u) {
+    if (a_src && a_src->data.ptr) {
+      a_src->meta.ri = ((size_t)(iop_a_src - a_src->data.ptr));
+    }
+    return (4294967296u | ((uint64_t)(v_c0)));
+  } else if ((v_c0 >= 194u) && (v_c0 <= 223u)) {
+    if (((uint64_t)(io2_a_src - iop_a_src)) < 2u) {
+      if (a_src && a_src->data.ptr) {
+        a_src->meta.ri = ((size_t)(iop_a_src - a_src->data.ptr));
+      }
+      return 0u;
+    }
+    v_x16 = ((uint32_t)(wuffs_base__peek_u16le__no_bounds_check(iop_a_src)));
+    v_c1 = ((v_x16 >> 8u) & 255u);
+    if ((v_c1 & 192u) != 128u) {
+      if (a_src && a_src->data.ptr) {
+        a_src->meta.ri = ((size_t)(iop_a_src - a_src->data.ptr));
+      }
+      return 0u;
+    }
+    v_cp = (((v_c0 & 31u) << 6u) | (v_c1 & 63u));
+    if (a_src && a_src->data.ptr) {
+      a_src->meta.ri = ((size_t)(iop_a_src - a_src->data.ptr));
+    }
+    return (8589934592u | ((uint64_t)(v_cp)));
+  } else if ((v_c0 >= 224u) && (v_c0 <= 239u)) {
+    if (((uint64_t)(io2_a_src - iop_a_src)) < 3u) {
+      if (a_src && a_src->data.ptr) {
+        a_src->meta.ri = ((size_t)(iop_a_src - a_src->data.ptr));
+      }
+      return 0u;
+    }
+    v_x32 = ((uint32_t)(wuffs_base__peek_u24le__no_bounds_check(iop_a_src)));
+    v_c1 = ((v_x32 >> 8u) & 255u);
+    v_c2 = ((v_x32 >> 16u) & 255u);
+    if (((v_c1 & 192u) != 128u) || ((v_c2 & 192u) != 128u)) {
+      if (a_src && a_src->data.ptr) {
+        a_src->meta.ri = ((size_t)(iop_a_src - a_src->data.ptr));
+      }
+      return 0u;
+    }
+    v_cp = (((v_c0 & 15u) << 12u) | ((v_c1 & 63u) << 6u) | (v_c2 & 63u));
+    if ((v_cp < 2048u) || ((v_cp >= 55296u) && (v_cp <= 57343u))) {
+      if (a_src && a_src->data.ptr) {
+        a_src->meta.ri = ((size_t)(iop_a_src - a_src->data.ptr));
+      }
+      return 0u;
+    }
+    if (a_src && a_src->data.ptr) {
+      a_src->meta.ri = ((size_t)(iop_a_src - a_src->data.ptr));
+    }
+    return (12884901888u | ((uint64_t)(v_cp)));
+  } else if ((v_c0 >= 240u) && (v_c0 <= 244u)) {
+    if (((uint64_t)(io2_a_src - iop_a_src)) < 4u) {
+      if (a_src && a_src->data.ptr) {
+        a_src->meta.ri = ((size_t)(iop_a_src - a_src->data.ptr));
+      }
+      return 0u;
+    }
+    v_x32 = wuffs_base__peek_u32le__no_bounds_check(iop_a_src);
+    v_c1 = ((v_x32 >> 8u) & 255u);
+    v_c2 = ((v_x32 >> 16u) & 255u);
+    v_c3 = ((v_x32 >> 24u) & 255u);
+    if (((v_c1 & 192u) != 128u) || ((v_c2 & 192u) != 128u) || ((v_c3 & 192u) != 128u)) {
+      if (a_src && a_src->data.ptr) {
+        a_src->meta.ri = ((size_t)(iop_a_src - a_src->data.ptr));
+      }
+      return 0u;
+    }
+    v_cp = (((v_c0 & 7u) << 18u) |
+        ((v_c1 & 63u) << 12u) |
+        ((v_c2 & 63u) << 6u) |
+        (v_c3 & 63u));
+    if ((v_cp < 65536u) || (v_cp > 1114111u)) {
+      if (a_src && a_src->data.ptr) {
+        a_src->meta.ri = ((size_t)(iop_a_src - a_src->data.ptr));
+      }
+      return 0u;
+    }
+    if (a_src && a_src->data.ptr) {
+      a_src->meta.ri = ((size_t)(iop_a_src - a_src->data.ptr));
+    }
+    return (17179869184u | ((uint64_t)(v_cp)));
+  }
+  if (a_src && a_src->data.ptr) {
+    a_src->meta.ri = ((size_t)(iop_a_src - a_src->data.ptr));
+  }
+  return 0u;
+}
+
+// -------- func turtle.decoder.is_name_start
+
+WUFFS_BASE__GENERATED_C_CODE
+static bool
+wuffs_turtle__decoder__is_name_start(
+    wuffs_turtle__decoder* self,
+    wuffs_base__io_buffer* a_src) {
+  uint8_t v_c8 = 0;
+
+  const uint8_t* iop_a_src = NULL;
+  const uint8_t* io0_a_src WUFFS_BASE__POTENTIALLY_UNUSED = NULL;
+  const uint8_t* io1_a_src WUFFS_BASE__POTENTIALLY_UNUSED = NULL;
+  const uint8_t* io2_a_src WUFFS_BASE__POTENTIALLY_UNUSED = NULL;
+  if (a_src && a_src->data.ptr) {
+    io0_a_src = a_src->data.ptr;
+    io1_a_src = io0_a_src + a_src->meta.ri;
+    iop_a_src = io1_a_src;
+    io2_a_src = io0_a_src + a_src->meta.wi;
+  }
+
+  if (((uint64_t)(io2_a_src - iop_a_src)) <= 0u) {
+    if (a_src && a_src->data.ptr) {
+      a_src->meta.ri = ((size_t)(iop_a_src - a_src->data.ptr));
+    }
+    return false;
+  }
+  v_c8 = wuffs_base__peek_u8be__no_bounds_check(iop_a_src);
+  if (a_src && a_src->data.ptr) {
+    a_src->meta.ri = ((size_t)(iop_a_src - a_src->data.ptr));
+  }
+  return (((v_c8 >= 65u) && (v_c8 <= 90u)) ||
+      ((v_c8 >= 97u) && (v_c8 <= 122u)) ||
+      (v_c8 == 95u) ||
+      (v_c8 == 58u) ||
+      (v_c8 >= 128u));
+}
+
+// -------- func turtle.decoder.peek_directive
+
+WUFFS_BASE__GENERATED_C_CODE
+static uint64_t
+wuffs_turtle__decoder__peek_directive(
+    wuffs_turtle__decoder* self,
+    wuffs_base__io_buffer* a_src) {
+  uint64_t v_x = 0;
+  uint8_t v_c8 = 0;
+  uint32_t v_minor = 0;
+  uint32_t v_length = 0;
+
+  const uint8_t* iop_a_src = NULL;
+  const uint8_t* io0_a_src WUFFS_BASE__POTENTIALLY_UNUSED = NULL;
+  const uint8_t* io1_a_src WUFFS_BASE__POTENTIALLY_UNUSED = NULL;
+  const uint8_t* io2_a_src WUFFS_BASE__POTENTIALLY_UNUSED = NULL;
+  if (a_src && a_src->data.ptr) {
+    io0_a_src = a_src->data.ptr;
+    io1_a_src = io0_a_src + a_src->meta.ri;
+    iop_a_src = io1_a_src;
+    io2_a_src = io0_a_src + a_src->meta.wi;
+  }
+
+  if (((uint64_t)(io2_a_src - iop_a_src)) < 8u) {
+    if (a_src && a_src->data.ptr) {
+      a_src->meta.ri = ((size_t)(iop_a_src - a_src->data.ptr));
+    }
+    return 0u;
+  }
+  v_x = wuffs_base__peek_u64le__no_bounds_check(iop_a_src);
+  v_minor = 0u;
+  v_length = 0u;
+  if ((v_x & 72057594037927935u) == 33892885714858048u) {
+    v_minor = 16u;
+    v_length = 7u;
+    v_c8 = iop_a_src[7u];
+  } else if (((v_x & 281474976710655u) | 35322350018592u) == 132394084823664u) {
+    v_minor = 16u;
+    v_length = 6u;
+    v_c8 = iop_a_src[6u];
+  } else if ((v_x & 1099511627775u) == 435727458880u) {
+    v_minor = 17u;
+    v_length = 5u;
+    v_c8 = iop_a_src[5u];
+  } else if (((v_x & 4294967295u) | 538976288u) == 1702060386u) {
+    v_minor = 17u;
+    v_length = 4u;
+    v_c8 = iop_a_src[4u];
+  } else {
+    if (a_src && a_src->data.ptr) {
+      a_src->meta.ri = ((size_t)(iop_a_src - a_src->data.ptr));
+    }
+    return 0u;
+  }
+  if ((v_c8 != 32u) &&
+      (v_c8 != 9u) &&
+      (v_c8 != 13u) &&
+      (v_c8 != 10u)) {
+    if (a_src && a_src->data.ptr) {
+      a_src->meta.ri = ((size_t)(iop_a_src - a_src->data.ptr));
+    }
+    return 0u;
+  }
+  if (a_src && a_src->data.ptr) {
+    a_src->meta.ri = ((size_t)(iop_a_src - a_src->data.ptr));
+  }
+  return ((((uint64_t)(v_length)) << 32u) | ((uint64_t)(v_minor)));
+}
+
+// -------- func turtle.decoder.peek_a
+
+WUFFS_BASE__GENERATED_C_CODE
+static bool
+wuffs_turtle__decoder__peek_a(
+    wuffs_turtle__decoder* self,
+    wuffs_base__io_buffer* a_src) {
+  uint8_t v_c8 = 0;
+
+  const uint8_t* iop_a_src = NULL;
+  const uint8_t* io0_a_src WUFFS_BASE__POTENTIALLY_UNUSED = NULL;
+  const uint8_t* io1_a_src WUFFS_BASE__POTENTIALLY_UNUSED = NULL;
+  const uint8_t* io2_a_src WUFFS_BASE__POTENTIALLY_UNUSED = NULL;
+  if (a_src && a_src->data.ptr) {
+    io0_a_src = a_src->data.ptr;
+    io1_a_src = io0_a_src + a_src->meta.ri;
+    iop_a_src = io1_a_src;
+    io2_a_src = io0_a_src + a_src->meta.wi;
+  }
+
+  if (((uint64_t)(io2_a_src - iop_a_src)) <= 0u) {
+    if (a_src && a_src->data.ptr) {
+      a_src->meta.ri = ((size_t)(iop_a_src - a_src->data.ptr));
+    }
+    return false;
+  }
+  if (wuffs_base__peek_u8be__no_bounds_check(iop_a_src) != 97u) {
+    if (a_src && a_src->data.ptr) {
+      a_src->meta.ri = ((size_t)(iop_a_src - a_src->data.ptr));
+    }
+    return false;
+  }
+  if (((uint64_t)(io2_a_src - iop_a_src)) < 2u) {
+    if (a_src && a_src->data.ptr) {
+      a_src->meta.ri = ((size_t)(iop_a_src - a_src->data.ptr));
+    }
+    return (a_src && a_src->meta.closed);
+  }
+  v_c8 = iop_a_src[1u];
+  if (a_src && a_src->data.ptr) {
+    a_src->meta.ri = ((size_t)(iop_a_src - a_src->data.ptr));
+  }
+  return ((v_c8 == 32u) ||
+      (v_c8 == 9u) ||
+      (v_c8 == 13u) ||
+      (v_c8 == 10u) ||
+      (v_c8 == 60u) ||
+      (v_c8 == 34u) ||
+      (v_c8 == 39u) ||
+      (v_c8 == 91u) ||
+      (v_c8 == 40u) ||
+      (v_c8 == 35u));
+}
+
+// -------- func turtle.decoder.peek_boolean
+
+WUFFS_BASE__GENERATED_C_CODE
+static uint32_t
+wuffs_turtle__decoder__peek_boolean(
+    wuffs_turtle__decoder* self,
+    wuffs_base__io_buffer* a_src) {
+  uint8_t v_c8 = 0;
+  uint8_t v_c1 = 0;
+  uint32_t v_n = 0;
+
+  const uint8_t* iop_a_src = NULL;
+  const uint8_t* io0_a_src WUFFS_BASE__POTENTIALLY_UNUSED = NULL;
+  const uint8_t* io1_a_src WUFFS_BASE__POTENTIALLY_UNUSED = NULL;
+  const uint8_t* io2_a_src WUFFS_BASE__POTENTIALLY_UNUSED = NULL;
+  if (a_src && a_src->data.ptr) {
+    io0_a_src = a_src->data.ptr;
+    io1_a_src = io0_a_src + a_src->meta.ri;
+    iop_a_src = io1_a_src;
+    io2_a_src = io0_a_src + a_src->meta.wi;
+  }
+
+  if (((uint64_t)(io2_a_src - iop_a_src)) < 4u) {
+    if (a_src && a_src->data.ptr) {
+      a_src->meta.ri = ((size_t)(iop_a_src - a_src->data.ptr));
+    }
+    return 0u;
+  }
+  v_n = 0u;
+  if (wuffs_base__peek_u32le__no_bounds_check(iop_a_src) == 1702195828u) {
+    v_n = 4u;
+  } else if (wuffs_base__peek_u32le__no_bounds_check(iop_a_src) == 1936482662u) {
+    if (((uint64_t)(io2_a_src - iop_a_src)) < 5u) {
+      if (a_src && a_src->data.ptr) {
+        a_src->meta.ri = ((size_t)(iop_a_src - a_src->data.ptr));
+      }
+      return 0u;
+    }
+    if (iop_a_src[4u] != 101u) {
+      if (a_src && a_src->data.ptr) {
+        a_src->meta.ri = ((size_t)(iop_a_src - a_src->data.ptr));
+      }
+      return 0u;
+    }
+    v_n = 5u;
+  } else {
+    if (a_src && a_src->data.ptr) {
+      a_src->meta.ri = ((size_t)(iop_a_src - a_src->data.ptr));
+    }
+    return 0u;
+  }
+  if (((uint64_t)(io2_a_src - iop_a_src)) <= ((uint64_t)(v_n))) {
+    if (a_src && a_src->meta.closed) {
+      if (a_src && a_src->data.ptr) {
+        a_src->meta.ri = ((size_t)(iop_a_src - a_src->data.ptr));
+      }
+      return v_n;
+    }
+    if (a_src && a_src->data.ptr) {
+      a_src->meta.ri = ((size_t)(iop_a_src - a_src->data.ptr));
+    }
+    return 0u;
+  }
+  if (v_n == 4u) {
+    if (((uint64_t)(io2_a_src - iop_a_src)) < 5u) {
+      if (a_src && a_src->data.ptr) {
+        a_src->meta.ri = ((size_t)(iop_a_src - a_src->data.ptr));
+      }
+      return 0u;
+    }
+    v_c8 = iop_a_src[4u];
+  } else {
+    if (((uint64_t)(io2_a_src - iop_a_src)) < 6u) {
+      if (a_src && a_src->data.ptr) {
+        a_src->meta.ri = ((size_t)(iop_a_src - a_src->data.ptr));
+      }
+      return 0u;
+    }
+    v_c8 = iop_a_src[5u];
+  }
+  if (v_c8 == 46u) {
+    if (((uint64_t)(io2_a_src - iop_a_src)) < (((uint64_t)(v_n)) + 2u)) {
+      if (a_src && a_src->meta.closed) {
+        if (a_src && a_src->data.ptr) {
+          a_src->meta.ri = ((size_t)(iop_a_src - a_src->data.ptr));
+        }
+        return v_n;
+      }
+      if (a_src && a_src->data.ptr) {
+        a_src->meta.ri = ((size_t)(iop_a_src - a_src->data.ptr));
+      }
+      return 0u;
+    }
+    if (v_n == 4u) {
+      if (((uint64_t)(io2_a_src - iop_a_src)) < 6u) {
+        if (a_src && a_src->data.ptr) {
+          a_src->meta.ri = ((size_t)(iop_a_src - a_src->data.ptr));
+        }
+        return 0u;
+      }
+      v_c1 = iop_a_src[5u];
+    } else {
+      if (((uint64_t)(io2_a_src - iop_a_src)) < 7u) {
+        if (a_src && a_src->data.ptr) {
+          a_src->meta.ri = ((size_t)(iop_a_src - a_src->data.ptr));
+        }
+        return 0u;
+      }
+      v_c1 = iop_a_src[6u];
+    }
+    if ((v_c1 >= 128u) ||
+        ((v_c1 >= 65u) && (v_c1 <= 90u)) ||
+        ((v_c1 >= 97u) && (v_c1 <= 122u)) ||
+        ((v_c1 >= 48u) && (v_c1 <= 57u)) ||
+        (v_c1 == 95u) ||
+        (v_c1 == 45u) ||
+        (v_c1 == 46u) ||
+        (v_c1 == 58u) ||
+        (v_c1 == 37u) ||
+        (v_c1 == 92u)) {
+      if (a_src && a_src->data.ptr) {
+        a_src->meta.ri = ((size_t)(iop_a_src - a_src->data.ptr));
+      }
+      return 0u;
+    }
+    if (a_src && a_src->data.ptr) {
+      a_src->meta.ri = ((size_t)(iop_a_src - a_src->data.ptr));
+    }
+    return v_n;
+  }
+  if ((v_c8 == 32u) ||
+      (v_c8 == 9u) ||
+      (v_c8 == 13u) ||
+      (v_c8 == 10u) ||
+      (v_c8 == 59u) ||
+      (v_c8 == 44u) ||
+      (v_c8 == 93u) ||
+      (v_c8 == 41u) ||
+      (v_c8 == 35u)) {
+    if (a_src && a_src->data.ptr) {
+      a_src->meta.ri = ((size_t)(iop_a_src - a_src->data.ptr));
+    }
+    return v_n;
+  }
+  if (a_src && a_src->data.ptr) {
+    a_src->meta.ri = ((size_t)(iop_a_src - a_src->data.ptr));
+  }
+  return 0u;
+}
+
+// -------- func turtle.decoder.hex_value
+
+WUFFS_BASE__GENERATED_C_CODE
+static uint32_t
+wuffs_turtle__decoder__hex_value(
+    const wuffs_turtle__decoder* self,
+    uint32_t a_c) {
+  if ((a_c >= 48u) && (a_c <= 57u)) {
+    return (a_c - 48u);
+  } else if ((a_c >= 65u) && (a_c <= 70u)) {
+    return ((a_c - 65u) + 10u);
+  } else if ((a_c >= 97u) && (a_c <= 102u)) {
+    return ((a_c - 97u) + 10u);
+  }
+  return 4294967295u;
+}
+
+// -------- func turtle.decoder.peek_uchar
+
+WUFFS_BASE__GENERATED_C_CODE
+static uint32_t
+wuffs_turtle__decoder__peek_uchar(
+    wuffs_turtle__decoder* self,
+    wuffs_base__io_buffer* a_src) {
+  uint8_t v_kind = 0;
+  uint32_t v_i = 0;
+  uint32_t v_n = 0;
+  uint32_t v_h = 0;
+  uint64_t v_x = 0;
+  uint64_t v_cp = 0;
+
+  const uint8_t* iop_a_src = NULL;
+  const uint8_t* io0_a_src WUFFS_BASE__POTENTIALLY_UNUSED = NULL;
+  const uint8_t* io1_a_src WUFFS_BASE__POTENTIALLY_UNUSED = NULL;
+  const uint8_t* io2_a_src WUFFS_BASE__POTENTIALLY_UNUSED = NULL;
+  if (a_src && a_src->data.ptr) {
+    io0_a_src = a_src->data.ptr;
+    io1_a_src = io0_a_src + a_src->meta.ri;
+    iop_a_src = io1_a_src;
+    io2_a_src = io0_a_src + a_src->meta.wi;
+  }
+
+  if (((uint64_t)(io2_a_src - iop_a_src)) < 2u) {
+    if (a_src && a_src->data.ptr) {
+      a_src->meta.ri = ((size_t)(iop_a_src - a_src->data.ptr));
+    }
+    return 0u;
+  }
+  if (wuffs_base__peek_u8be__no_bounds_check(iop_a_src) != 92u) {
+    if (a_src && a_src->data.ptr) {
+      a_src->meta.ri = ((size_t)(iop_a_src - a_src->data.ptr));
+    }
+    return 0u;
+  }
+  v_kind = iop_a_src[1u];
+  if (v_kind == 117u) {
+    v_n = 6u;
+    if (((uint64_t)(io2_a_src - iop_a_src)) < 6u) {
+      if (a_src && a_src->data.ptr) {
+        a_src->meta.ri = ((size_t)(iop_a_src - a_src->data.ptr));
+      }
+      return 0u;
+    }
+    v_x = (((uint64_t)(wuffs_base__peek_u48le__no_bounds_check(iop_a_src))) >> 16u);
+    v_i = 4u;
+  } else if (v_kind == 85u) {
+    v_n = 10u;
+    if (((uint64_t)(io2_a_src - iop_a_src)) < 10u) {
+      if (a_src && a_src->data.ptr) {
+        a_src->meta.ri = ((size_t)(iop_a_src - a_src->data.ptr));
+      }
+      return 0u;
+    }
+    v_x = wuffs_base__peek_u64le__no_bounds_check(iop_a_src + 2u);
+    v_i = 8u;
+  } else {
+    if (a_src && a_src->data.ptr) {
+      a_src->meta.ri = ((size_t)(iop_a_src - a_src->data.ptr));
+    }
+    return 0u;
+  }
+  v_cp = 0u;
+  while (v_i > 0u) {
+    v_h = wuffs_turtle__decoder__hex_value(self, ((uint32_t)((v_x & 255u))));
+    if (v_h > 15u) {
+      if (a_src && a_src->data.ptr) {
+        a_src->meta.ri = ((size_t)(iop_a_src - a_src->data.ptr));
+      }
+      return 0u;
+    }
+    v_cp = (((v_cp << 4u) | ((uint64_t)(v_h))) & 4294967295u);
+    v_x >>= 8u;
+    v_i -= 1u;
+  }
+  if ((v_cp > 1114111u) || ((v_cp >= 55296u) && (v_cp <= 57343u))) {
+    if (a_src && a_src->data.ptr) {
+      a_src->meta.ri = ((size_t)(iop_a_src - a_src->data.ptr));
+    }
+    return 0u;
+  }
+  if (a_src && a_src->data.ptr) {
+    a_src->meta.ri = ((size_t)(iop_a_src - a_src->data.ptr));
+  }
+  return v_n;
+}
+
+// -------- func turtle.decoder.decode_iri
+
+WUFFS_BASE__GENERATED_C_CODE
+static wuffs_base__status
+wuffs_turtle__decoder__decode_iri(
+    wuffs_turtle__decoder* self,
+    wuffs_base__token_buffer* a_dst,
+    wuffs_base__io_buffer* a_src) {
+  wuffs_base__status status = wuffs_base__make_status(NULL);
+
+  uint8_t v_c8 = 0;
+  uint32_t v_length = 0;
+  uint32_t v_n = 0;
+  uint64_t v_utf8 = 0;
+
+  const uint8_t* iop_a_src = NULL;
+  const uint8_t* io0_a_src WUFFS_BASE__POTENTIALLY_UNUSED = NULL;
+  const uint8_t* io1_a_src WUFFS_BASE__POTENTIALLY_UNUSED = NULL;
+  const uint8_t* io2_a_src WUFFS_BASE__POTENTIALLY_UNUSED = NULL;
+  if (a_src && a_src->data.ptr) {
+    io0_a_src = a_src->data.ptr;
+    io1_a_src = io0_a_src + a_src->meta.ri;
+    iop_a_src = io1_a_src;
+    io2_a_src = io0_a_src + a_src->meta.wi;
+  }
+
+  uint32_t coro_susp_point = self->private_impl.p_decode_iri;
+  if (coro_susp_point) {
+    v_length = self->private_data.s_decode_iri.v_length;
+    v_n = self->private_data.s_decode_iri.v_n;
+  }
+  switch (coro_susp_point) {
+    WUFFS_BASE__COROUTINE_SUSPENSION_POINT_0;
+
+    v_length = 0u;
+    while ((((uint64_t)(io2_a_src - iop_a_src)) <= 0u) &&  ! (a_src && a_src->meta.closed)) {
+      status = wuffs_base__make_status(wuffs_base__suspension__short_read);
+      WUFFS_BASE__COROUTINE_SUSPENSION_POINT_MAYBE_SUSPEND(1);
+    }
+    if (((uint64_t)(io2_a_src - iop_a_src)) <= 0u) {
+      status = wuffs_base__make_status(wuffs_turtle__error__bad_input);
+      goto exit;
+    }
+    if (wuffs_base__peek_u8be__no_bounds_check(iop_a_src) != 60u) {
+      status = wuffs_base__make_status(wuffs_turtle__error__bad_input);
+      goto exit;
+    }
+    if (((uint64_t)(io2_a_src - iop_a_src)) < 1u) {
+      status = wuffs_base__make_status(wuffs_turtle__error__internal_error_inconsistent_i_o);
+      goto exit;
+    }
+    iop_a_src += 1u;
+    v_length = 1u;
+    while (true) {
+      if (((uint64_t)(io2_a_src - iop_a_src)) <= 0u) {
+        if (v_length > 0u) {
+          WUFFS_BASE__COROUTINE_SUSPENSION_POINT(2);
+          status = wuffs_turtle__decoder__emit_text(self,
+              a_dst,
+              1u,
+              1u,
+              v_length);
+          if (status.repr) {
+            goto suspend;
+          }
+          v_length = 0u;
+        }
+        if (a_src && a_src->meta.closed) {
+          status = wuffs_base__make_status(wuffs_turtle__error__bad_input);
+          goto exit;
+        }
+        status = wuffs_base__make_status(wuffs_base__suspension__short_read);
+        WUFFS_BASE__COROUTINE_SUSPENSION_POINT_MAYBE_SUSPEND(3);
+        continue;
+      }
+      v_c8 = wuffs_base__peek_u8be__no_bounds_check(iop_a_src);
+      if (v_c8 == 62u) {
+        if (((uint64_t)(io2_a_src - iop_a_src)) < 1u) {
+          status = wuffs_base__make_status(wuffs_turtle__error__internal_error_inconsistent_i_o);
+          goto exit;
+        }
+        iop_a_src += 1u;
+        if (v_length >= 65535u) {
+          WUFFS_BASE__COROUTINE_SUSPENSION_POINT(4);
+          status = wuffs_turtle__decoder__emit_text(self,
+              a_dst,
+              1u,
+              1u,
+              v_length);
+          if (status.repr) {
+            goto suspend;
+          }
+          v_length = 0u;
+        }
+        if (v_length >= 65535u) {
+          status = wuffs_base__make_status(wuffs_turtle__error__internal_error_inconsistent_i_o);
+          goto exit;
+        }
+        v_length += 1u;
+        WUFFS_BASE__COROUTINE_SUSPENSION_POINT(5);
+        status = wuffs_turtle__decoder__emit_text(self,
+            a_dst,
+            1u,
+            0u,
+            v_length);
+        if (status.repr) {
+          goto suspend;
+        }
+        status = wuffs_base__make_status(NULL);
+        goto ok;
+      }
+      if ((v_c8 <= 32u) ||
+          (v_c8 == 60u) ||
+          (v_c8 == 34u) ||
+          (v_c8 == 123u) ||
+          (v_c8 == 125u) ||
+          (v_c8 == 124u) ||
+          (v_c8 == 94u) ||
+          (v_c8 == 96u)) {
+        status = wuffs_base__make_status(wuffs_turtle__error__bad_input);
+        goto exit;
+      }
+      if (v_c8 == 92u) {
+        if (a_src) {
+          a_src->meta.ri = ((size_t)(iop_a_src - a_src->data.ptr));
+        }
+        v_n = wuffs_turtle__decoder__peek_uchar(self, a_src);
+        if (a_src) {
+          iop_a_src = a_src->data.ptr + a_src->meta.ri;
+        }
+        if (v_n == 0u) {
+          if ((((uint64_t)(io2_a_src - iop_a_src)) < 10u) &&  ! (a_src && a_src->meta.closed)) {
+            if (v_length > 0u) {
+              WUFFS_BASE__COROUTINE_SUSPENSION_POINT(6);
+              status = wuffs_turtle__decoder__emit_text(self,
+                  a_dst,
+                  1u,
+                  1u,
+                  v_length);
+              if (status.repr) {
+                goto suspend;
+              }
+              v_length = 0u;
+            }
+            status = wuffs_base__make_status(wuffs_base__suspension__short_read);
+            WUFFS_BASE__COROUTINE_SUSPENSION_POINT_MAYBE_SUSPEND(7);
+            continue;
+          }
+          status = wuffs_base__make_status(wuffs_turtle__error__bad_backslash_escape);
+          goto exit;
+        }
+      } else if (v_c8 < 128u) {
+        v_n = 1u;
+      } else {
+        if (a_src) {
+          a_src->meta.ri = ((size_t)(iop_a_src - a_src->data.ptr));
+        }
+        v_utf8 = wuffs_turtle__decoder__peek_utf8(self, a_src);
+        if (a_src) {
+          iop_a_src = a_src->data.ptr + a_src->meta.ri;
+        }
+        v_n = ((uint32_t)((v_utf8 >> 32u)));
+        if (v_n == 0u) {
+          if ((((uint64_t)(io2_a_src - iop_a_src)) < 4u) &&  ! (a_src && a_src->meta.closed)) {
+            if (v_length > 0u) {
+              WUFFS_BASE__COROUTINE_SUSPENSION_POINT(8);
+              status = wuffs_turtle__decoder__emit_text(self,
+                  a_dst,
+                  1u,
+                  1u,
+                  v_length);
+              if (status.repr) {
+                goto suspend;
+              }
+              v_length = 0u;
+            }
+            status = wuffs_base__make_status(wuffs_base__suspension__short_read);
+            WUFFS_BASE__COROUTINE_SUSPENSION_POINT_MAYBE_SUSPEND(9);
+            continue;
+          }
+          status = wuffs_base__make_status(wuffs_turtle__error__bad_utf_8);
+          goto exit;
+        }
+      }
+      if (v_length > (65535u - v_n)) {
+        WUFFS_BASE__COROUTINE_SUSPENSION_POINT(10);
+        status = wuffs_turtle__decoder__emit_text(self,
+            a_dst,
+            1u,
+            1u,
+            v_length);
+        if (status.repr) {
+          goto suspend;
+        }
+        v_length = 0u;
+      }
+      if (((uint64_t)(io2_a_src - iop_a_src)) < ((uint64_t)(v_n))) {
+        status = wuffs_base__make_status(wuffs_turtle__error__internal_error_inconsistent_i_o);
+        goto exit;
+      }
+      iop_a_src += v_n;
+      if (v_length > (65535u - v_n)) {
+        status = wuffs_base__make_status(wuffs_turtle__error__internal_error_inconsistent_i_o);
+        goto exit;
+      }
+      v_length = ((v_length + v_n) & 65535u);
+    }
+
+    ok:
+    self->private_impl.p_decode_iri = 0;
+    goto exit;
+  }
+
+  goto suspend;
+  suspend:
+  self->private_impl.p_decode_iri = wuffs_base__status__is_suspension(&status) ? coro_susp_point : 0;
+  self->private_data.s_decode_iri.v_length = v_length;
+  self->private_data.s_decode_iri.v_n = v_n;
+
+  goto exit;
+  exit:
+  if (a_src && a_src->data.ptr) {
+    a_src->meta.ri = ((size_t)(iop_a_src - a_src->data.ptr));
+  }
+
+  return status;
+}
+
+// -------- func turtle.decoder.decode_langtag
+
+WUFFS_BASE__GENERATED_C_CODE
+static wuffs_base__status
+wuffs_turtle__decoder__decode_langtag(
+    wuffs_turtle__decoder* self,
+    wuffs_base__token_buffer* a_dst,
+    wuffs_base__io_buffer* a_src) {
+  wuffs_base__status status = wuffs_base__make_status(NULL);
+
+  uint8_t v_c8 = 0;
+  uint32_t v_length = 0;
+  uint32_t v_count = 0;
+  bool v_after_hyphen = false;
+  bool v_seen_hyphen = false;
+
+  const uint8_t* iop_a_src = NULL;
+  const uint8_t* io0_a_src WUFFS_BASE__POTENTIALLY_UNUSED = NULL;
+  const uint8_t* io1_a_src WUFFS_BASE__POTENTIALLY_UNUSED = NULL;
+  const uint8_t* io2_a_src WUFFS_BASE__POTENTIALLY_UNUSED = NULL;
+  if (a_src && a_src->data.ptr) {
+    io0_a_src = a_src->data.ptr;
+    io1_a_src = io0_a_src + a_src->meta.ri;
+    iop_a_src = io1_a_src;
+    io2_a_src = io0_a_src + a_src->meta.wi;
+  }
+
+  uint32_t coro_susp_point = self->private_impl.p_decode_langtag;
+  if (coro_susp_point) {
+    v_length = self->private_data.s_decode_langtag.v_length;
+    v_count = self->private_data.s_decode_langtag.v_count;
+    v_after_hyphen = self->private_data.s_decode_langtag.v_after_hyphen;
+    v_seen_hyphen = self->private_data.s_decode_langtag.v_seen_hyphen;
+  }
+  switch (coro_susp_point) {
+    WUFFS_BASE__COROUTINE_SUSPENSION_POINT_0;
+
+    v_length = 0u;
+    v_count = 0u;
+    v_after_hyphen = false;
+    v_seen_hyphen = false;
+    if (((uint64_t)(io2_a_src - iop_a_src)) <= 0u) {
+      status = wuffs_base__make_status(wuffs_turtle__error__bad_input);
+      goto exit;
+    }
+    if (wuffs_base__peek_u8be__no_bounds_check(iop_a_src) != 64u) {
+      status = wuffs_base__make_status(wuffs_turtle__error__bad_input);
+      goto exit;
+    }
+    if (((uint64_t)(io2_a_src - iop_a_src)) < 1u) {
+      status = wuffs_base__make_status(wuffs_turtle__error__internal_error_inconsistent_i_o);
+      goto exit;
+    }
+    iop_a_src += 1u;
+    v_length = 1u;
+    while (true) {
+      if (((uint64_t)(io2_a_src - iop_a_src)) <= 0u) {
+        if (v_length > 0u) {
+          WUFFS_BASE__COROUTINE_SUSPENSION_POINT(1);
+          status = wuffs_turtle__decoder__emit_text(self,
+              a_dst,
+              6u,
+              1u,
+              v_length);
+          if (status.repr) {
+            goto suspend;
+          }
+          v_length = 0u;
+        }
+        if ( ! (a_src && a_src->meta.closed)) {
+          status = wuffs_base__make_status(wuffs_base__suspension__short_read);
+          WUFFS_BASE__COROUTINE_SUSPENSION_POINT_MAYBE_SUSPEND(2);
+          continue;
+        }
+        if ((v_count == 0u) || v_after_hyphen) {
+          status = wuffs_base__make_status(wuffs_turtle__error__bad_input);
+          goto exit;
+        }
+        WUFFS_BASE__COROUTINE_SUSPENSION_POINT(3);
+        status = wuffs_turtle__decoder__emit_text(self,
+            a_dst,
+            6u,
+            0u,
+            0u);
+        if (status.repr) {
+          goto suspend;
+        }
+        status = wuffs_base__make_status(NULL);
+        goto ok;
+      }
+      v_c8 = wuffs_base__peek_u8be__no_bounds_check(iop_a_src);
+      if (((v_c8 >= 65u) && (v_c8 <= 90u)) || ((v_c8 >= 97u) && (v_c8 <= 122u))) {
+        v_after_hyphen = false;
+        v_count = 1u;
+      } else if (((v_c8 >= 48u) && (v_c8 <= 57u)) && (v_count > 0u) && v_seen_hyphen) {
+        v_after_hyphen = false;
+      } else if ((v_c8 == 45u) && (v_count > 0u) &&  ! v_after_hyphen) {
+        v_after_hyphen = true;
+        v_seen_hyphen = true;
+      } else {
+        if ((v_count == 0u) || v_after_hyphen) {
+          status = wuffs_base__make_status(wuffs_turtle__error__bad_input);
+          goto exit;
+        }
+        WUFFS_BASE__COROUTINE_SUSPENSION_POINT(4);
+        status = wuffs_turtle__decoder__emit_text(self,
+            a_dst,
+            6u,
+            0u,
+            v_length);
+        if (status.repr) {
+          goto suspend;
+        }
+        status = wuffs_base__make_status(NULL);
+        goto ok;
+      }
+      if (v_length >= 65535u) {
+        WUFFS_BASE__COROUTINE_SUSPENSION_POINT(5);
+        status = wuffs_turtle__decoder__emit_text(self,
+            a_dst,
+            6u,
+            1u,
+            v_length);
+        if (status.repr) {
+          goto suspend;
+        }
+        v_length = 0u;
+      }
+      if (((uint64_t)(io2_a_src - iop_a_src)) < 1u) {
+        status = wuffs_base__make_status(wuffs_turtle__error__internal_error_inconsistent_i_o);
+        goto exit;
+      }
+      iop_a_src += 1u;
+      if (v_length >= 65535u) {
+        status = wuffs_base__make_status(wuffs_turtle__error__internal_error_inconsistent_i_o);
+        goto exit;
+      }
+      v_length += 1u;
+    }
+
+    ok:
+    self->private_impl.p_decode_langtag = 0;
+    goto exit;
+  }
+
+  goto suspend;
+  suspend:
+  self->private_impl.p_decode_langtag = wuffs_base__status__is_suspension(&status) ? coro_susp_point : 0;
+  self->private_data.s_decode_langtag.v_length = v_length;
+  self->private_data.s_decode_langtag.v_count = v_count;
+  self->private_data.s_decode_langtag.v_after_hyphen = v_after_hyphen;
+  self->private_data.s_decode_langtag.v_seen_hyphen = v_seen_hyphen;
+
+  goto exit;
+  exit:
+  if (a_src && a_src->data.ptr) {
+    a_src->meta.ri = ((size_t)(iop_a_src - a_src->data.ptr));
+  }
+
+  return status;
+}
+
+// -------- func turtle.decoder.decode_string
+
+WUFFS_BASE__GENERATED_C_CODE
+static wuffs_base__status
+wuffs_turtle__decoder__decode_string(
+    wuffs_turtle__decoder* self,
+    wuffs_base__token_buffer* a_dst,
+    wuffs_base__io_buffer* a_src) {
+  wuffs_base__status status = wuffs_base__make_status(NULL);
+
+  uint8_t v_quote = 0;
+  uint8_t v_c8 = 0;
+  uint32_t v_length = 0;
+  uint32_t v_n = 0;
+  uint64_t v_utf8 = 0;
+  bool v_long = false;
+  uint32_t v_quote_run = 0;
+  uint8_t v_suffix_c = 0;
+
+  const uint8_t* iop_a_src = NULL;
+  const uint8_t* io0_a_src WUFFS_BASE__POTENTIALLY_UNUSED = NULL;
+  const uint8_t* io1_a_src WUFFS_BASE__POTENTIALLY_UNUSED = NULL;
+  const uint8_t* io2_a_src WUFFS_BASE__POTENTIALLY_UNUSED = NULL;
+  if (a_src && a_src->data.ptr) {
+    io0_a_src = a_src->data.ptr;
+    io1_a_src = io0_a_src + a_src->meta.ri;
+    iop_a_src = io1_a_src;
+    io2_a_src = io0_a_src + a_src->meta.wi;
+  }
+
+  uint32_t coro_susp_point = self->private_impl.p_decode_string;
+  if (coro_susp_point) {
+    v_quote = self->private_data.s_decode_string.v_quote;
+    v_length = self->private_data.s_decode_string.v_length;
+    v_n = self->private_data.s_decode_string.v_n;
+    v_long = self->private_data.s_decode_string.v_long;
+    v_quote_run = self->private_data.s_decode_string.v_quote_run;
+  }
+  switch (coro_susp_point) {
+    WUFFS_BASE__COROUTINE_SUSPENSION_POINT_0;
+
+    v_length = 0u;
+    v_long = false;
+    while (true) {
+      if (((uint64_t)(io2_a_src - iop_a_src)) <= 0u) {
+        if (a_src && a_src->meta.closed) {
+          status = wuffs_base__make_status(wuffs_turtle__error__bad_input);
+          goto exit;
+        }
+        status = wuffs_base__make_status(wuffs_base__suspension__short_read);
+        WUFFS_BASE__COROUTINE_SUSPENSION_POINT_MAYBE_SUSPEND(1);
+        continue;
+      }
+      v_quote = wuffs_base__peek_u8be__no_bounds_check(iop_a_src);
+      if ((v_quote != 34u) && (v_quote != 39u)) {
+        status = wuffs_base__make_status(wuffs_turtle__error__bad_input);
+        goto exit;
+      }
+      if (((uint64_t)(io2_a_src - iop_a_src)) >= 3u) {
+        if ((iop_a_src[1u] == v_quote) && (iop_a_src[2u] == v_quote)) {
+          v_long = true;
+          if (((uint64_t)(io2_a_src - iop_a_src)) < 3u) {
+            status = wuffs_base__make_status(wuffs_turtle__error__internal_error_inconsistent_i_o);
+            goto exit;
+          }
+          iop_a_src += 3u;
+          v_length = 3u;
+          break;
+        }
+        if (((uint64_t)(io2_a_src - iop_a_src)) < 1u) {
+          status = wuffs_base__make_status(wuffs_turtle__error__internal_error_inconsistent_i_o);
+          goto exit;
+        }
+        iop_a_src += 1u;
+        v_length = 1u;
+        break;
+      }
+      if (((uint64_t)(io2_a_src - iop_a_src)) >= 2u) {
+        if (iop_a_src[1u] != v_quote) {
+          if (((uint64_t)(io2_a_src - iop_a_src)) < 1u) {
+            status = wuffs_base__make_status(wuffs_turtle__error__internal_error_inconsistent_i_o);
+            goto exit;
+          }
+          iop_a_src += 1u;
+          v_length = 1u;
+          break;
+        }
+      }
+      if (a_src && a_src->meta.closed) {
+        if (((uint64_t)(io2_a_src - iop_a_src)) < 1u) {
+          status = wuffs_base__make_status(wuffs_turtle__error__internal_error_inconsistent_i_o);
+          goto exit;
+        }
+        iop_a_src += 1u;
+        v_length = 1u;
+        break;
+      }
+      status = wuffs_base__make_status(wuffs_base__suspension__short_read);
+      WUFFS_BASE__COROUTINE_SUSPENSION_POINT_MAYBE_SUSPEND(2);
+    }
+    while (true) {
+      if (((uint64_t)(io2_a_src - iop_a_src)) <= 0u) {
+        if (v_length > 0u) {
+          WUFFS_BASE__COROUTINE_SUSPENSION_POINT(3);
+          status = wuffs_turtle__decoder__emit_text(self,
+              a_dst,
+              5u,
+              1u,
+              v_length);
+          if (status.repr) {
+            goto suspend;
+          }
+          v_length = 0u;
+        }
+        if (a_src && a_src->meta.closed) {
+          status = wuffs_base__make_status(wuffs_turtle__error__bad_input);
+          goto exit;
+        }
+        status = wuffs_base__make_status(wuffs_base__suspension__short_read);
+        WUFFS_BASE__COROUTINE_SUSPENSION_POINT_MAYBE_SUSPEND(4);
+        continue;
+      }
+      v_c8 = wuffs_base__peek_u8be__no_bounds_check(iop_a_src);
+      if (v_long && (v_c8 == v_quote)) {
+        v_quote_run = 0u;
+        while (true) {
+          if (((uint64_t)(io2_a_src - iop_a_src)) <= 0u) {
+            if (a_src && a_src->meta.closed) {
+              break;
+            }
+            if (v_length > 0u) {
+              WUFFS_BASE__COROUTINE_SUSPENSION_POINT(5);
+              status = wuffs_turtle__decoder__emit_text(self,
+                  a_dst,
+                  5u,
+                  1u,
+                  v_length);
+              if (status.repr) {
+                goto suspend;
+              }
+              v_length = 0u;
+            }
+            status = wuffs_base__make_status(wuffs_base__suspension__short_read);
+            WUFFS_BASE__COROUTINE_SUSPENSION_POINT_MAYBE_SUSPEND(6);
+            continue;
+          }
+          if (wuffs_base__peek_u8be__no_bounds_check(iop_a_src) != v_quote) {
+            break;
+          }
+          if (v_quote_run >= 6u) {
+            status = wuffs_base__make_status(wuffs_turtle__error__bad_input);
+            goto exit;
+          }
+          if (v_length >= 65535u) {
+            WUFFS_BASE__COROUTINE_SUSPENSION_POINT(7);
+            status = wuffs_turtle__decoder__emit_text(self,
+                a_dst,
+                5u,
+                1u,
+                v_length);
+            if (status.repr) {
+              goto suspend;
+            }
+            v_length = 0u;
+          }
+          if (((uint64_t)(io2_a_src - iop_a_src)) < 1u) {
+            status = wuffs_base__make_status(wuffs_turtle__error__internal_error_inconsistent_i_o);
+            goto exit;
+          }
+          iop_a_src += 1u;
+          if (v_length >= 65535u) {
+            status = wuffs_base__make_status(wuffs_turtle__error__internal_error_inconsistent_i_o);
+            goto exit;
+          }
+          v_length += 1u;
+          v_quote_run += 1u;
+        }
+        if (v_quote_run >= 3u) {
+          if (v_quote_run > 5u) {
+            status = wuffs_base__make_status(wuffs_turtle__error__bad_input);
+            goto exit;
+          }
+          if ((v_quote_run > 3u) && (((uint64_t)(io2_a_src - iop_a_src)) > 0u)) {
+            v_suffix_c = wuffs_base__peek_u8be__no_bounds_check(iop_a_src);
+            if ((v_suffix_c == 64u) || (v_suffix_c == 94u)) {
+              status = wuffs_base__make_status(wuffs_turtle__error__bad_input);
+              goto exit;
+            }
+          }
+          WUFFS_BASE__COROUTINE_SUSPENSION_POINT(8);
+          status = wuffs_turtle__decoder__emit_text(self,
+              a_dst,
+              5u,
+              0u,
+              v_length);
+          if (status.repr) {
+            goto suspend;
+          }
+          break;
+        }
+        continue;
+      }
+      if ( ! v_long && (v_c8 == v_quote)) {
+        if (v_length >= 65535u) {
+          WUFFS_BASE__COROUTINE_SUSPENSION_POINT(9);
+          status = wuffs_turtle__decoder__emit_text(self,
+              a_dst,
+              5u,
+              1u,
+              v_length);
+          if (status.repr) {
+            goto suspend;
+          }
+          v_length = 0u;
+        }
+        if (((uint64_t)(io2_a_src - iop_a_src)) < 1u) {
+          status = wuffs_base__make_status(wuffs_turtle__error__internal_error_inconsistent_i_o);
+          goto exit;
+        }
+        iop_a_src += 1u;
+        if (v_length >= 65535u) {
+          status = wuffs_base__make_status(wuffs_turtle__error__internal_error_inconsistent_i_o);
+          goto exit;
+        }
+        v_length += 1u;
+        WUFFS_BASE__COROUTINE_SUSPENSION_POINT(10);
+        status = wuffs_turtle__decoder__emit_text(self,
+            a_dst,
+            5u,
+            0u,
+            v_length);
+        if (status.repr) {
+          goto suspend;
+        }
+        break;
+      }
+      if ( ! v_long && ((v_c8 == 13u) || (v_c8 == 10u))) {
+        status = wuffs_base__make_status(wuffs_turtle__error__bad_input);
+        goto exit;
+      }
+      if (v_c8 == 92u) {
+        while ((((uint64_t)(io2_a_src - iop_a_src)) < 2u) &&  ! (a_src && a_src->meta.closed)) {
+          if (v_length > 0u) {
+            WUFFS_BASE__COROUTINE_SUSPENSION_POINT(11);
+            status = wuffs_turtle__decoder__emit_text(self,
+                a_dst,
+                5u,
+                1u,
+                v_length);
+            if (status.repr) {
+              goto suspend;
+            }
+            v_length = 0u;
+          }
+          status = wuffs_base__make_status(wuffs_base__suspension__short_read);
+          WUFFS_BASE__COROUTINE_SUSPENSION_POINT_MAYBE_SUSPEND(12);
+        }
+        if (((uint64_t)(io2_a_src - iop_a_src)) < 2u) {
+          status = wuffs_base__make_status(wuffs_turtle__error__bad_backslash_escape);
+          goto exit;
+        }
+        v_c8 = iop_a_src[1u];
+        if ((v_c8 == 116u) ||
+            (v_c8 == 98u) ||
+            (v_c8 == 110u) ||
+            (v_c8 == 114u) ||
+            (v_c8 == 102u) ||
+            (v_c8 == 34u) ||
+            (v_c8 == 39u) ||
+            (v_c8 == 92u)) {
+          v_n = 2u;
+        } else if ((v_c8 == 117u) || (v_c8 == 85u)) {
+          if (a_src) {
+            a_src->meta.ri = ((size_t)(iop_a_src - a_src->data.ptr));
+          }
+          v_n = wuffs_turtle__decoder__peek_uchar(self, a_src);
+          if (a_src) {
+            iop_a_src = a_src->data.ptr + a_src->meta.ri;
+          }
+          if (v_n == 0u) {
+            if ((((uint64_t)(io2_a_src - iop_a_src)) < 10u) &&  ! (a_src && a_src->meta.closed)) {
+              if (v_length > 0u) {
+                WUFFS_BASE__COROUTINE_SUSPENSION_POINT(13);
+                status = wuffs_turtle__decoder__emit_text(self,
+                    a_dst,
+                    5u,
+                    1u,
+                    v_length);
+                if (status.repr) {
+                  goto suspend;
+                }
+                v_length = 0u;
+              }
+              status = wuffs_base__make_status(wuffs_base__suspension__short_read);
+              WUFFS_BASE__COROUTINE_SUSPENSION_POINT_MAYBE_SUSPEND(14);
+              continue;
+            }
+            status = wuffs_base__make_status(wuffs_turtle__error__bad_backslash_escape);
+            goto exit;
+          }
+        } else {
+          status = wuffs_base__make_status(wuffs_turtle__error__bad_backslash_escape);
+          goto exit;
+        }
+      } else if (v_c8 < 128u) {
+        v_n = 1u;
+      } else {
+        if (a_src) {
+          a_src->meta.ri = ((size_t)(iop_a_src - a_src->data.ptr));
+        }
+        v_utf8 = wuffs_turtle__decoder__peek_utf8(self, a_src);
+        if (a_src) {
+          iop_a_src = a_src->data.ptr + a_src->meta.ri;
+        }
+        v_n = ((uint32_t)((v_utf8 >> 32u)));
+        if (v_n == 0u) {
+          if ((((uint64_t)(io2_a_src - iop_a_src)) < 4u) &&  ! (a_src && a_src->meta.closed)) {
+            if (v_length > 0u) {
+              WUFFS_BASE__COROUTINE_SUSPENSION_POINT(15);
+              status = wuffs_turtle__decoder__emit_text(self,
+                  a_dst,
+                  5u,
+                  1u,
+                  v_length);
+              if (status.repr) {
+                goto suspend;
+              }
+              v_length = 0u;
+            }
+            status = wuffs_base__make_status(wuffs_base__suspension__short_read);
+            WUFFS_BASE__COROUTINE_SUSPENSION_POINT_MAYBE_SUSPEND(16);
+            continue;
+          }
+          status = wuffs_base__make_status(wuffs_turtle__error__bad_utf_8);
+          goto exit;
+        }
+      }
+      if (v_length > (65535u - v_n)) {
+        WUFFS_BASE__COROUTINE_SUSPENSION_POINT(17);
+        status = wuffs_turtle__decoder__emit_text(self,
+            a_dst,
+            5u,
+            1u,
+            v_length);
+        if (status.repr) {
+          goto suspend;
+        }
+        v_length = 0u;
+      }
+      if (((uint64_t)(io2_a_src - iop_a_src)) < ((uint64_t)(v_n))) {
+        status = wuffs_base__make_status(wuffs_turtle__error__internal_error_inconsistent_i_o);
+        goto exit;
+      }
+      iop_a_src += v_n;
+      if (v_length > (65535u - v_n)) {
+        status = wuffs_base__make_status(wuffs_turtle__error__internal_error_inconsistent_i_o);
+        goto exit;
+      }
+      v_length = ((v_length + v_n) & 65535u);
+    }
+    while ((((uint64_t)(io2_a_src - iop_a_src)) <= 0u) &&  ! (a_src && a_src->meta.closed)) {
+      status = wuffs_base__make_status(wuffs_base__suspension__short_read);
+      WUFFS_BASE__COROUTINE_SUSPENSION_POINT_MAYBE_SUSPEND(18);
+    }
+    if (((uint64_t)(io2_a_src - iop_a_src)) <= 0u) {
+      status = wuffs_base__make_status(NULL);
+      goto ok;
+    }
+    v_suffix_c = wuffs_base__peek_u8be__no_bounds_check(iop_a_src);
+    if (v_suffix_c == 64u) {
+      if (a_src) {
+        a_src->meta.ri = ((size_t)(iop_a_src - a_src->data.ptr));
+      }
+      WUFFS_BASE__COROUTINE_SUSPENSION_POINT(19);
+      status = wuffs_turtle__decoder__decode_langtag(self, a_dst, a_src);
+      if (a_src) {
+        iop_a_src = a_src->data.ptr + a_src->meta.ri;
+      }
+      if (status.repr) {
+        goto suspend;
+      }
+    } else if (v_suffix_c == 94u) {
+      if (a_src) {
+        a_src->meta.ri = ((size_t)(iop_a_src - a_src->data.ptr));
+      }
+      WUFFS_BASE__COROUTINE_SUSPENSION_POINT(20);
+      status = wuffs_turtle__decoder__emit_punctuation(self,
+          a_dst,
+          a_src,
+          26u,
+          2u);
+      if (a_src) {
+        iop_a_src = a_src->data.ptr + a_src->meta.ri;
+      }
+      if (status.repr) {
+        goto suspend;
+      }
+      while ((((uint64_t)(io2_a_src - iop_a_src)) <= 0u) &&  ! (a_src && a_src->meta.closed)) {
+        status = wuffs_base__make_status(wuffs_base__suspension__short_read);
+        WUFFS_BASE__COROUTINE_SUSPENSION_POINT_MAYBE_SUSPEND(21);
+      }
+      if (((uint64_t)(io2_a_src - iop_a_src)) <= 0u) {
+        status = wuffs_base__make_status(wuffs_turtle__error__bad_input);
+        goto exit;
+      }
+      if (wuffs_base__peek_u8be__no_bounds_check(iop_a_src) == 60u) {
+        if (a_src) {
+          a_src->meta.ri = ((size_t)(iop_a_src - a_src->data.ptr));
+        }
+        WUFFS_BASE__COROUTINE_SUSPENSION_POINT(22);
+        status = wuffs_turtle__decoder__decode_iri(self, a_dst, a_src);
+        if (a_src) {
+          iop_a_src = a_src->data.ptr + a_src->meta.ri;
+        }
+        if (status.repr) {
+          goto suspend;
+        }
+      } else {
+        if (a_src) {
+          a_src->meta.ri = ((size_t)(iop_a_src - a_src->data.ptr));
+        }
+        WUFFS_BASE__COROUTINE_SUSPENSION_POINT(23);
+        status = wuffs_turtle__decoder__decode_name(self, a_dst, a_src, 2u);
+        if (a_src) {
+          iop_a_src = a_src->data.ptr + a_src->meta.ri;
+        }
+        if (status.repr) {
+          goto suspend;
+        }
+        if (self->private_impl.f_name_kind != 1u) {
+          status = wuffs_base__make_status(wuffs_turtle__error__bad_input);
+          goto exit;
+        }
+      }
+    }
+
+    ok:
+    self->private_impl.p_decode_string = 0;
+    goto exit;
+  }
+
+  goto suspend;
+  suspend:
+  self->private_impl.p_decode_string = wuffs_base__status__is_suspension(&status) ? coro_susp_point : 0;
+  self->private_data.s_decode_string.v_quote = v_quote;
+  self->private_data.s_decode_string.v_length = v_length;
+  self->private_data.s_decode_string.v_n = v_n;
+  self->private_data.s_decode_string.v_long = v_long;
+  self->private_data.s_decode_string.v_quote_run = v_quote_run;
+
+  goto exit;
+  exit:
+  if (a_src && a_src->data.ptr) {
+    a_src->meta.ri = ((size_t)(iop_a_src - a_src->data.ptr));
+  }
+
+  return status;
+}
+
+// -------- func turtle.decoder.is_pn_base
+
+WUFFS_BASE__GENERATED_C_CODE
+static bool
+wuffs_turtle__decoder__is_pn_base(
+    const wuffs_turtle__decoder* self,
+    uint32_t a_cp) {
+  return (((a_cp >= 65u) && (a_cp <= 90u)) ||
+      ((a_cp >= 97u) && (a_cp <= 122u)) ||
+      ((a_cp >= 192u) && (a_cp <= 214u)) ||
+      ((a_cp >= 216u) && (a_cp <= 246u)) ||
+      ((a_cp >= 248u) && (a_cp <= 767u)) ||
+      ((a_cp >= 880u) && (a_cp <= 893u)) ||
+      ((a_cp >= 895u) && (a_cp <= 8191u)) ||
+      ((a_cp >= 8204u) && (a_cp <= 8205u)) ||
+      ((a_cp >= 8304u) && (a_cp <= 8591u)) ||
+      ((a_cp >= 11264u) && (a_cp <= 12271u)) ||
+      ((a_cp >= 12289u) && (a_cp <= 55295u)) ||
+      ((a_cp >= 63744u) && (a_cp <= 64975u)) ||
+      ((a_cp >= 65008u) && (a_cp <= 65533u)) ||
+      ((a_cp >= 65536u) && (a_cp <= 983039u)));
+}
+
+// -------- func turtle.decoder.is_pn_chars_u
+
+WUFFS_BASE__GENERATED_C_CODE
+static bool
+wuffs_turtle__decoder__is_pn_chars_u(
+    const wuffs_turtle__decoder* self,
+    uint32_t a_cp) {
+  return (wuffs_turtle__decoder__is_pn_base(self, a_cp) || (a_cp == 95u));
+}
+
+// -------- func turtle.decoder.is_pn_chars
+
+WUFFS_BASE__GENERATED_C_CODE
+static bool
+wuffs_turtle__decoder__is_pn_chars(
+    const wuffs_turtle__decoder* self,
+    uint32_t a_cp) {
+  return (wuffs_turtle__decoder__is_pn_chars_u(self, a_cp) ||
+      (a_cp == 45u) ||
+      ((a_cp >= 48u) && (a_cp <= 57u)) ||
+      (a_cp == 183u) ||
+      ((a_cp >= 768u) && (a_cp <= 879u)) ||
+      ((a_cp >= 8255u) && (a_cp <= 8256u)));
+}
+
+// -------- func turtle.decoder.dot_continues
+
+WUFFS_BASE__GENERATED_C_CODE
+static bool
+wuffs_turtle__decoder__dot_continues(
+    wuffs_turtle__decoder* self,
+    wuffs_base__io_buffer* a_src,
+    bool a_local,
+    bool a_blank) {
+  uint8_t v_c8 = 0;
+
+  const uint8_t* iop_a_src = NULL;
+  const uint8_t* io0_a_src WUFFS_BASE__POTENTIALLY_UNUSED = NULL;
+  const uint8_t* io1_a_src WUFFS_BASE__POTENTIALLY_UNUSED = NULL;
+  const uint8_t* io2_a_src WUFFS_BASE__POTENTIALLY_UNUSED = NULL;
+  if (a_src && a_src->data.ptr) {
+    io0_a_src = a_src->data.ptr;
+    io1_a_src = io0_a_src + a_src->meta.ri;
+    iop_a_src = io1_a_src;
+    io2_a_src = io0_a_src + a_src->meta.wi;
+  }
+
+  if (((uint64_t)(io2_a_src - iop_a_src)) < 2u) {
+    if (a_src && a_src->data.ptr) {
+      a_src->meta.ri = ((size_t)(iop_a_src - a_src->data.ptr));
+    }
+    return false;
+  }
+  v_c8 = iop_a_src[1u];
+  if (v_c8 >= 128u) {
+    if (a_src && a_src->data.ptr) {
+      a_src->meta.ri = ((size_t)(iop_a_src - a_src->data.ptr));
+    }
+    return true;
+  }
+  if (((v_c8 >= 65u) && (v_c8 <= 90u)) ||
+      ((v_c8 >= 97u) && (v_c8 <= 122u)) ||
+      ((v_c8 >= 48u) && (v_c8 <= 57u)) ||
+      (v_c8 == 95u) ||
+      (v_c8 == 45u) ||
+      (v_c8 == 46u)) {
+    if (a_src && a_src->data.ptr) {
+      a_src->meta.ri = ((size_t)(iop_a_src - a_src->data.ptr));
+    }
+    return true;
+  }
+  if (a_local &&  ! a_blank) {
+    if (a_src && a_src->data.ptr) {
+      a_src->meta.ri = ((size_t)(iop_a_src - a_src->data.ptr));
+    }
+    return ((v_c8 == 58u) || (v_c8 == 37u) || (v_c8 == 92u));
+  }
+  if (a_src && a_src->data.ptr) {
+    a_src->meta.ri = ((size_t)(iop_a_src - a_src->data.ptr));
+  }
+  return false;
+}
+
+// -------- func turtle.decoder.is_local_escape
+
+WUFFS_BASE__GENERATED_C_CODE
+static bool
+wuffs_turtle__decoder__is_local_escape(
+    const wuffs_turtle__decoder* self,
+    uint8_t a_c) {
+  return ((a_c == 95u) ||
+      (a_c == 126u) ||
+      (a_c == 46u) ||
+      (a_c == 45u) ||
+      (a_c == 33u) ||
+      (a_c == 36u) ||
+      (a_c == 38u) ||
+      (a_c == 39u) ||
+      (a_c == 40u) ||
+      (a_c == 41u) ||
+      (a_c == 42u) ||
+      (a_c == 43u) ||
+      (a_c == 44u) ||
+      (a_c == 59u) ||
+      (a_c == 61u) ||
+      (a_c == 47u) ||
+      (a_c == 63u) ||
+      (a_c == 35u) ||
+      (a_c == 64u) ||
+      (a_c == 37u));
+}
+
+// -------- func turtle.decoder.decode_name
+
+WUFFS_BASE__GENERATED_C_CODE
+static wuffs_base__status
+wuffs_turtle__decoder__decode_name(
+    wuffs_turtle__decoder* self,
+    wuffs_base__token_buffer* a_dst,
+    wuffs_base__io_buffer* a_src,
+    uint32_t a_mode) {
+  wuffs_base__status status = wuffs_base__make_status(NULL);
+
+  uint8_t v_c8 = 0;
+  uint8_t v_c1 = 0;
+  uint32_t v_actual_minor = 0;
+  uint32_t v_length = 0;
+  uint32_t v_n = 0;
+  uint32_t v_cp = 0;
+  uint64_t v_utf8 = 0;
+  bool v_blank = false;
+  bool v_local = false;
+  bool v_seen_colon = false;
+  uint32_t v_prefix_count = 0;
+  uint32_t v_local_count = 0;
+  bool v_last_dot = false;
+  bool v_valid = false;
+
+  const uint8_t* iop_a_src = NULL;
+  const uint8_t* io0_a_src WUFFS_BASE__POTENTIALLY_UNUSED = NULL;
+  const uint8_t* io1_a_src WUFFS_BASE__POTENTIALLY_UNUSED = NULL;
+  const uint8_t* io2_a_src WUFFS_BASE__POTENTIALLY_UNUSED = NULL;
+  if (a_src && a_src->data.ptr) {
+    io0_a_src = a_src->data.ptr;
+    io1_a_src = io0_a_src + a_src->meta.ri;
+    iop_a_src = io1_a_src;
+    io2_a_src = io0_a_src + a_src->meta.wi;
+  }
+
+  uint32_t coro_susp_point = self->private_impl.p_decode_name;
+  if (coro_susp_point) {
+    v_actual_minor = self->private_data.s_decode_name.v_actual_minor;
+    v_length = self->private_data.s_decode_name.v_length;
+    v_n = self->private_data.s_decode_name.v_n;
+    v_blank = self->private_data.s_decode_name.v_blank;
+    v_local = self->private_data.s_decode_name.v_local;
+    v_seen_colon = self->private_data.s_decode_name.v_seen_colon;
+    v_prefix_count = self->private_data.s_decode_name.v_prefix_count;
+    v_local_count = self->private_data.s_decode_name.v_local_count;
+    v_last_dot = self->private_data.s_decode_name.v_last_dot;
+  }
+  switch (coro_susp_point) {
+    WUFFS_BASE__COROUTINE_SUSPENSION_POINT_0;
+
+    self->private_impl.f_name_kind = 0u;
+    v_actual_minor = a_mode;
+    v_length = 0u;
+    v_blank = false;
+    v_local = false;
+    v_seen_colon = false;
+    v_prefix_count = 0u;
+    v_local_count = 0u;
+    v_last_dot = false;
+    while ((((uint64_t)(io2_a_src - iop_a_src)) <= 0u) &&  ! (a_src && a_src->meta.closed)) {
+      status = wuffs_base__make_status(wuffs_base__suspension__short_read);
+      WUFFS_BASE__COROUTINE_SUSPENSION_POINT_MAYBE_SUSPEND(1);
+    }
+    if (((uint64_t)(io2_a_src - iop_a_src)) <= 0u) {
+      status = wuffs_base__make_status(wuffs_turtle__error__bad_input);
+      goto exit;
+    }
+    if ((a_mode == 2u) && (wuffs_base__peek_u8be__no_bounds_check(iop_a_src) == 95u)) {
+      while ((((uint64_t)(io2_a_src - iop_a_src)) < 2u) &&  ! (a_src && a_src->meta.closed)) {
+        status = wuffs_base__make_status(wuffs_base__suspension__short_read);
+        WUFFS_BASE__COROUTINE_SUSPENSION_POINT_MAYBE_SUSPEND(2);
+      }
+      if (((uint64_t)(io2_a_src - iop_a_src)) < 2u) {
+        status = wuffs_base__make_status(NULL);
+        goto ok;
+      }
+      if (iop_a_src[1u] != 58u) {
+        status = wuffs_base__make_status(NULL);
+        goto ok;
+      }
+      v_blank = true;
+      v_actual_minor = 4u;
+      if (((uint64_t)(io2_a_src - iop_a_src)) < 2u) {
+        status = wuffs_base__make_status(wuffs_turtle__error__internal_error_inconsistent_i_o);
+        goto exit;
+      }
+      iop_a_src += 2u;
+      v_length = 2u;
+    }
+    while (true) {
+      if (((uint64_t)(io2_a_src - iop_a_src)) <= 0u) {
+        if (v_length > 0u) {
+          WUFFS_BASE__COROUTINE_SUSPENSION_POINT(3);
+          status = wuffs_turtle__decoder__emit_text(self,
+              a_dst,
+              v_actual_minor,
+              1u,
+              v_length);
+          if (status.repr) {
+            goto suspend;
+          }
+          v_length = 0u;
+        }
+        if ( ! (a_src && a_src->meta.closed)) {
+          status = wuffs_base__make_status(wuffs_base__suspension__short_read);
+          WUFFS_BASE__COROUTINE_SUSPENSION_POINT_MAYBE_SUSPEND(4);
+          continue;
+        }
+        v_valid = false;
+        if (v_blank) {
+          v_valid = ((v_local_count > 0u) &&  ! v_last_dot);
+        } else if (a_mode == 3u) {
+          v_valid = (v_seen_colon &&  ! v_last_dot);
+        } else {
+          v_valid = (v_seen_colon &&  ! v_last_dot);
+        }
+        if (v_valid) {
+          self->private_impl.f_name_kind = 1u;
+        }
+        WUFFS_BASE__COROUTINE_SUSPENSION_POINT(5);
+        status = wuffs_turtle__decoder__emit_text(self,
+            a_dst,
+            v_actual_minor,
+            0u,
+            0u);
+        if (status.repr) {
+          goto suspend;
+        }
+        status = wuffs_base__make_status(NULL);
+        goto ok;
+      }
+      v_c8 = wuffs_base__peek_u8be__no_bounds_check(iop_a_src);
+      if (v_blank) {
+        if (v_c8 == 46u) {
+          if (v_local_count <= 0u) {
+            status = wuffs_base__make_status(NULL);
+            goto ok;
+          }
+          if ((((uint64_t)(io2_a_src - iop_a_src)) < 2u) &&  ! (a_src && a_src->meta.closed)) {
+            if (v_length > 0u) {
+              WUFFS_BASE__COROUTINE_SUSPENSION_POINT(6);
+              status = wuffs_turtle__decoder__emit_text(self,
+                  a_dst,
+                  v_actual_minor,
+                  1u,
+                  v_length);
+              if (status.repr) {
+                goto suspend;
+              }
+              v_length = 0u;
+            }
+            status = wuffs_base__make_status(wuffs_base__suspension__short_read);
+            WUFFS_BASE__COROUTINE_SUSPENSION_POINT_MAYBE_SUSPEND(7);
+            continue;
+          }
+          if (a_src) {
+            a_src->meta.ri = ((size_t)(iop_a_src - a_src->data.ptr));
+          }
+          v_valid = wuffs_turtle__decoder__dot_continues(self, a_src, true, true);
+          if (a_src) {
+            iop_a_src = a_src->data.ptr + a_src->meta.ri;
+          }
+          if ( ! v_valid) {
+            if ((v_local_count <= 0u) || v_last_dot) {
+              status = wuffs_base__make_status(NULL);
+              goto ok;
+            }
+            self->private_impl.f_name_kind = 1u;
+            WUFFS_BASE__COROUTINE_SUSPENSION_POINT(8);
+            status = wuffs_turtle__decoder__emit_text(self,
+                a_dst,
+                v_actual_minor,
+                0u,
+                v_length);
+            if (status.repr) {
+              goto suspend;
+            }
+            status = wuffs_base__make_status(NULL);
+            goto ok;
+          }
+          if (v_length >= 65535u) {
+            WUFFS_BASE__COROUTINE_SUSPENSION_POINT(9);
+            status = wuffs_turtle__decoder__emit_text(self,
+                a_dst,
+                v_actual_minor,
+                1u,
+                v_length);
+            if (status.repr) {
+              goto suspend;
+            }
+            v_length = 0u;
+          }
+          if (((uint64_t)(io2_a_src - iop_a_src)) < 1u) {
+            status = wuffs_base__make_status(wuffs_turtle__error__internal_error_inconsistent_i_o);
+            goto exit;
+          }
+          iop_a_src += 1u;
+          if (v_length >= 65535u) {
+            status = wuffs_base__make_status(wuffs_turtle__error__internal_error_inconsistent_i_o);
+            goto exit;
+          }
+          v_length += 1u;
+          v_last_dot = true;
+          continue;
+        }
+      } else if ( ! v_local) {
+        if (v_c8 == 58u) {
+          if (((uint64_t)(io2_a_src - iop_a_src)) < 1u) {
+            status = wuffs_base__make_status(wuffs_turtle__error__internal_error_inconsistent_i_o);
+            goto exit;
+          }
+          iop_a_src += 1u;
+          if (v_length >= 65535u) {
+            WUFFS_BASE__COROUTINE_SUSPENSION_POINT(10);
+            status = wuffs_turtle__decoder__emit_text(self,
+                a_dst,
+                v_actual_minor,
+                1u,
+                v_length);
+            if (status.repr) {
+              goto suspend;
+            }
+            v_length = 0u;
+          }
+          if (v_length >= 65535u) {
+            status = wuffs_base__make_status(wuffs_turtle__error__internal_error_inconsistent_i_o);
+            goto exit;
+          }
+          v_length += 1u;
+          v_seen_colon = true;
+          if (a_mode == 3u) {
+            self->private_impl.f_name_kind = 1u;
+            WUFFS_BASE__COROUTINE_SUSPENSION_POINT(11);
+            status = wuffs_turtle__decoder__emit_text(self,
+                a_dst,
+                v_actual_minor,
+                0u,
+                v_length);
+            if (status.repr) {
+              goto suspend;
+            }
+            status = wuffs_base__make_status(NULL);
+            goto ok;
+          }
+          v_local = true;
+          v_local_count = 0u;
+          v_last_dot = false;
+          continue;
+        }
+        if (v_c8 == 46u) {
+          if (v_prefix_count <= 0u) {
+            status = wuffs_base__make_status(NULL);
+            goto ok;
+          }
+          if ((((uint64_t)(io2_a_src - iop_a_src)) < 2u) &&  ! (a_src && a_src->meta.closed)) {
+            if (v_length > 0u) {
+              WUFFS_BASE__COROUTINE_SUSPENSION_POINT(12);
+              status = wuffs_turtle__decoder__emit_text(self,
+                  a_dst,
+                  v_actual_minor,
+                  1u,
+                  v_length);
+              if (status.repr) {
+                goto suspend;
+              }
+              v_length = 0u;
+            }
+            status = wuffs_base__make_status(wuffs_base__suspension__short_read);
+            WUFFS_BASE__COROUTINE_SUSPENSION_POINT_MAYBE_SUSPEND(13);
+            continue;
+          }
+          if (a_src) {
+            a_src->meta.ri = ((size_t)(iop_a_src - a_src->data.ptr));
+          }
+          v_valid = wuffs_turtle__decoder__dot_continues(self, a_src, false, false);
+          if (a_src) {
+            iop_a_src = a_src->data.ptr + a_src->meta.ri;
+          }
+          if ( ! v_valid) {
+            status = wuffs_base__make_status(NULL);
+            goto ok;
+          }
+          if (((uint64_t)(io2_a_src - iop_a_src)) < 1u) {
+            status = wuffs_base__make_status(wuffs_turtle__error__internal_error_inconsistent_i_o);
+            goto exit;
+          }
+          iop_a_src += 1u;
+          if (v_length >= 65535u) {
+            status = wuffs_base__make_status(wuffs_turtle__error__internal_error_inconsistent_i_o);
+            goto exit;
+          }
+          v_length += 1u;
+          v_prefix_count = 1u;
+          v_last_dot = true;
+          continue;
+        }
+      } else {
+        if (v_c8 == 58u) {
+          v_n = 1u;
+          v_cp = 58u;
+        } else if (v_c8 == 46u) {
+          if ((((uint64_t)(io2_a_src - iop_a_src)) < 2u) &&  ! (a_src && a_src->meta.closed)) {
+            if (v_length > 0u) {
+              WUFFS_BASE__COROUTINE_SUSPENSION_POINT(14);
+              status = wuffs_turtle__decoder__emit_text(self,
+                  a_dst,
+                  v_actual_minor,
+                  1u,
+                  v_length);
+              if (status.repr) {
+                goto suspend;
+              }
+              v_length = 0u;
+            }
+            status = wuffs_base__make_status(wuffs_base__suspension__short_read);
+            WUFFS_BASE__COROUTINE_SUSPENSION_POINT_MAYBE_SUSPEND(15);
+            continue;
+          }
+          if (a_src) {
+            a_src->meta.ri = ((size_t)(iop_a_src - a_src->data.ptr));
+          }
+          v_valid = wuffs_turtle__decoder__dot_continues(self, a_src, true, false);
+          if (a_src) {
+            iop_a_src = a_src->data.ptr + a_src->meta.ri;
+          }
+          if ( ! v_valid) {
+            if (v_last_dot) {
+              status = wuffs_base__make_status(NULL);
+              goto ok;
+            }
+            self->private_impl.f_name_kind = 1u;
+            WUFFS_BASE__COROUTINE_SUSPENSION_POINT(16);
+            status = wuffs_turtle__decoder__emit_text(self,
+                a_dst,
+                v_actual_minor,
+                0u,
+                v_length);
+            if (status.repr) {
+              goto suspend;
+            }
+            status = wuffs_base__make_status(NULL);
+            goto ok;
+          }
+          if (((uint64_t)(io2_a_src - iop_a_src)) < 1u) {
+            status = wuffs_base__make_status(wuffs_turtle__error__internal_error_inconsistent_i_o);
+            goto exit;
+          }
+          iop_a_src += 1u;
+          if (v_length >= 65535u) {
+            status = wuffs_base__make_status(wuffs_turtle__error__internal_error_inconsistent_i_o);
+            goto exit;
+          }
+          v_length += 1u;
+          v_local_count = 1u;
+          v_last_dot = true;
+          continue;
+        } else if ((v_c8 == 37u) || (v_c8 == 92u)) {
+          if (v_c8 == 37u) {
+            while ((((uint64_t)(io2_a_src - iop_a_src)) < 3u) &&  ! (a_src && a_src->meta.closed)) {
+              if (v_length > 0u) {
+                WUFFS_BASE__COROUTINE_SUSPENSION_POINT(17);
+                status = wuffs_turtle__decoder__emit_text(self,
+                    a_dst,
+                    v_actual_minor,
+                    1u,
+                    v_length);
+                if (status.repr) {
+                  goto suspend;
+                }
+                v_length = 0u;
+              }
+              status = wuffs_base__make_status(wuffs_base__suspension__short_read);
+              WUFFS_BASE__COROUTINE_SUSPENSION_POINT_MAYBE_SUSPEND(18);
+            }
+            if (((uint64_t)(io2_a_src - iop_a_src)) < 3u) {
+              status = wuffs_base__make_status(wuffs_turtle__error__bad_input);
+              goto exit;
+            }
+            if ((wuffs_turtle__decoder__hex_value(self, ((uint32_t)(iop_a_src[1u]))) > 15u) || (wuffs_turtle__decoder__hex_value(self, ((uint32_t)(iop_a_src[2u]))) > 15u)) {
+              status = wuffs_base__make_status(wuffs_turtle__error__bad_input);
+              goto exit;
+            }
+            v_n = 3u;
+          } else {
+            while ((((uint64_t)(io2_a_src - iop_a_src)) < 2u) &&  ! (a_src && a_src->meta.closed)) {
+              if (v_length > 0u) {
+                WUFFS_BASE__COROUTINE_SUSPENSION_POINT(19);
+                status = wuffs_turtle__decoder__emit_text(self,
+                    a_dst,
+                    v_actual_minor,
+                    1u,
+                    v_length);
+                if (status.repr) {
+                  goto suspend;
+                }
+                v_length = 0u;
+              }
+              status = wuffs_base__make_status(wuffs_base__suspension__short_read);
+              WUFFS_BASE__COROUTINE_SUSPENSION_POINT_MAYBE_SUSPEND(20);
+            }
+            if (((uint64_t)(io2_a_src - iop_a_src)) < 2u) {
+              status = wuffs_base__make_status(wuffs_turtle__error__bad_backslash_escape);
+              goto exit;
+            }
+            v_c1 = iop_a_src[1u];
+            if ( ! wuffs_turtle__decoder__is_local_escape(self, v_c1)) {
+              status = wuffs_base__make_status(wuffs_turtle__error__bad_backslash_escape);
+              goto exit;
+            }
+            v_n = 2u;
+          }
+          if (v_length > (65535u - v_n)) {
+            WUFFS_BASE__COROUTINE_SUSPENSION_POINT(21);
+            status = wuffs_turtle__decoder__emit_text(self,
+                a_dst,
+                v_actual_minor,
+                1u,
+                v_length);
+            if (status.repr) {
+              goto suspend;
+            }
+            v_length = 0u;
+          }
+          if (((uint64_t)(io2_a_src - iop_a_src)) < ((uint64_t)(v_n))) {
+            status = wuffs_base__make_status(wuffs_turtle__error__internal_error_inconsistent_i_o);
+            goto exit;
+          }
+          iop_a_src += v_n;
+          if (v_length > (65535u - v_n)) {
+            status = wuffs_base__make_status(wuffs_turtle__error__internal_error_inconsistent_i_o);
+            goto exit;
+          }
+          v_length = ((v_length + v_n) & 65535u);
+          v_local_count = 1u;
+          v_last_dot = false;
+          continue;
+        }
+      }
+      if (v_c8 < 128u) {
+        v_n = 1u;
+        v_cp = ((uint32_t)(v_c8));
+      } else {
+        if (a_src) {
+          a_src->meta.ri = ((size_t)(iop_a_src - a_src->data.ptr));
+        }
+        v_utf8 = wuffs_turtle__decoder__peek_utf8(self, a_src);
+        if (a_src) {
+          iop_a_src = a_src->data.ptr + a_src->meta.ri;
+        }
+        v_n = ((uint32_t)((v_utf8 >> 32u)));
+        if (v_n == 0u) {
+          if ((((uint64_t)(io2_a_src - iop_a_src)) < 4u) &&  ! (a_src && a_src->meta.closed)) {
+            if (v_length > 0u) {
+              WUFFS_BASE__COROUTINE_SUSPENSION_POINT(22);
+              status = wuffs_turtle__decoder__emit_text(self,
+                  a_dst,
+                  v_actual_minor,
+                  1u,
+                  v_length);
+              if (status.repr) {
+                goto suspend;
+              }
+              v_length = 0u;
+            }
+            status = wuffs_base__make_status(wuffs_base__suspension__short_read);
+            WUFFS_BASE__COROUTINE_SUSPENSION_POINT_MAYBE_SUSPEND(23);
+            continue;
+          }
+          status = wuffs_base__make_status(wuffs_turtle__error__bad_utf_8);
+          goto exit;
+        }
+        v_cp = ((uint32_t)(v_utf8));
+      }
+      v_valid = false;
+      if (v_local && (v_c8 == 58u)) {
+        v_valid = true;
+      } else if (v_blank) {
+        if (v_local_count == 0u) {
+          v_valid = (wuffs_turtle__decoder__is_pn_chars_u(self, v_cp) || ((v_cp >= 48u) && (v_cp <= 57u)));
+        } else {
+          v_valid = wuffs_turtle__decoder__is_pn_chars(self, v_cp);
+        }
+      } else if ( ! v_local) {
+        if (v_prefix_count == 0u) {
+          v_valid = wuffs_turtle__decoder__is_pn_base(self, v_cp);
+        } else {
+          v_valid = wuffs_turtle__decoder__is_pn_chars(self, v_cp);
+        }
+      } else {
+        if (v_local_count == 0u) {
+          v_valid = (wuffs_turtle__decoder__is_pn_chars_u(self, v_cp) || ((v_cp >= 48u) && (v_cp <= 57u)));
+        } else {
+          v_valid = wuffs_turtle__decoder__is_pn_chars(self, v_cp);
+        }
+      }
+      if ( ! v_valid) {
+        v_valid = false;
+        if (v_blank) {
+          v_valid = ((v_local_count > 0u) &&  ! v_last_dot);
+        } else if (v_local) {
+          v_valid = (v_seen_colon &&  ! v_last_dot);
+        }
+        if (v_valid) {
+          self->private_impl.f_name_kind = 1u;
+        }
+        WUFFS_BASE__COROUTINE_SUSPENSION_POINT(24);
+        status = wuffs_turtle__decoder__emit_text(self,
+            a_dst,
+            v_actual_minor,
+            0u,
+            v_length);
+        if (status.repr) {
+          goto suspend;
+        }
+        status = wuffs_base__make_status(NULL);
+        goto ok;
+      }
+      if (v_length > (65535u - v_n)) {
+        WUFFS_BASE__COROUTINE_SUSPENSION_POINT(25);
+        status = wuffs_turtle__decoder__emit_text(self,
+            a_dst,
+            v_actual_minor,
+            1u,
+            v_length);
+        if (status.repr) {
+          goto suspend;
+        }
+        v_length = 0u;
+      }
+      if (((uint64_t)(io2_a_src - iop_a_src)) < ((uint64_t)(v_n))) {
+        status = wuffs_base__make_status(wuffs_turtle__error__internal_error_inconsistent_i_o);
+        goto exit;
+      }
+      iop_a_src += v_n;
+      if (v_length > (65535u - v_n)) {
+        status = wuffs_base__make_status(wuffs_turtle__error__internal_error_inconsistent_i_o);
+        goto exit;
+      }
+      v_length = ((v_length + v_n) & 65535u);
+      if (v_blank || v_local) {
+        v_local_count = 1u;
+      } else {
+        v_prefix_count = 1u;
+      }
+      v_last_dot = false;
+    }
+
+    ok:
+    self->private_impl.p_decode_name = 0;
+    goto exit;
+  }
+
+  goto suspend;
+  suspend:
+  self->private_impl.p_decode_name = wuffs_base__status__is_suspension(&status) ? coro_susp_point : 0;
+  self->private_data.s_decode_name.v_actual_minor = v_actual_minor;
+  self->private_data.s_decode_name.v_length = v_length;
+  self->private_data.s_decode_name.v_n = v_n;
+  self->private_data.s_decode_name.v_blank = v_blank;
+  self->private_data.s_decode_name.v_local = v_local;
+  self->private_data.s_decode_name.v_seen_colon = v_seen_colon;
+  self->private_data.s_decode_name.v_prefix_count = v_prefix_count;
+  self->private_data.s_decode_name.v_local_count = v_local_count;
+  self->private_data.s_decode_name.v_last_dot = v_last_dot;
+
+  goto exit;
+  exit:
+  if (a_src && a_src->data.ptr) {
+    a_src->meta.ri = ((size_t)(iop_a_src - a_src->data.ptr));
+  }
+
+  return status;
+}
+
+// -------- func turtle.decoder.decode_number
+
+WUFFS_BASE__GENERATED_C_CODE
+static wuffs_base__status
+wuffs_turtle__decoder__decode_number(
+    wuffs_turtle__decoder* self,
+    wuffs_base__token_buffer* a_dst,
+    wuffs_base__io_buffer* a_src) {
+  wuffs_base__status status = wuffs_base__make_status(NULL);
+
+  uint8_t v_c8 = 0;
+  uint32_t v_length = 0;
+  uint32_t v_minor = 0;
+  uint32_t v_digits = 0;
+  uint32_t v_fraction_digits = 0;
+  uint32_t v_exponent_digits = 0;
+
+  const uint8_t* iop_a_src = NULL;
+  const uint8_t* io0_a_src WUFFS_BASE__POTENTIALLY_UNUSED = NULL;
+  const uint8_t* io1_a_src WUFFS_BASE__POTENTIALLY_UNUSED = NULL;
+  const uint8_t* io2_a_src WUFFS_BASE__POTENTIALLY_UNUSED = NULL;
+  if (a_src && a_src->data.ptr) {
+    io0_a_src = a_src->data.ptr;
+    io1_a_src = io0_a_src + a_src->meta.ri;
+    iop_a_src = io1_a_src;
+    io2_a_src = io0_a_src + a_src->meta.wi;
+  }
+
+  uint32_t coro_susp_point = self->private_impl.p_decode_number;
+  if (coro_susp_point) {
+    v_length = self->private_data.s_decode_number.v_length;
+    v_minor = self->private_data.s_decode_number.v_minor;
+    v_digits = self->private_data.s_decode_number.v_digits;
+    v_fraction_digits = self->private_data.s_decode_number.v_fraction_digits;
+    v_exponent_digits = self->private_data.s_decode_number.v_exponent_digits;
+  }
+  switch (coro_susp_point) {
+    WUFFS_BASE__COROUTINE_SUSPENSION_POINT_0;
+
+    v_length = 0u;
+    v_minor = 7u;
+    v_digits = 0u;
+    v_fraction_digits = 0u;
+    v_exponent_digits = 0u;
+    while ((((uint64_t)(io2_a_src - iop_a_src)) <= 0u) &&  ! (a_src && a_src->meta.closed)) {
+      status = wuffs_base__make_status(wuffs_base__suspension__short_read);
+      WUFFS_BASE__COROUTINE_SUSPENSION_POINT_MAYBE_SUSPEND(1);
+    }
+    if (((uint64_t)(io2_a_src - iop_a_src)) <= 0u) {
+      status = wuffs_base__make_status(wuffs_turtle__error__bad_input);
+      goto exit;
+    }
+    v_c8 = wuffs_base__peek_u8be__no_bounds_check(iop_a_src);
+    if ((v_c8 == 43u) || (v_c8 == 45u)) {
+      if (((uint64_t)(io2_a_src - iop_a_src)) < 1u) {
+        status = wuffs_base__make_status(wuffs_turtle__error__internal_error_inconsistent_i_o);
+        goto exit;
+      }
+      iop_a_src += 1u;
+      v_length = 1u;
+    }
+    while (true) {
+      if (((uint64_t)(io2_a_src - iop_a_src)) <= 0u) {
+        if ( ! (a_src && a_src->meta.closed)) {
+          if (v_length > 0u) {
+            WUFFS_BASE__COROUTINE_SUSPENSION_POINT(2);
+            status = wuffs_turtle__decoder__emit_text(self,
+                a_dst,
+                v_minor,
+                1u,
+                v_length);
+            if (status.repr) {
+              goto suspend;
+            }
+            v_length = 0u;
+          }
+          status = wuffs_base__make_status(wuffs_base__suspension__short_read);
+          WUFFS_BASE__COROUTINE_SUSPENSION_POINT_MAYBE_SUSPEND(3);
+          continue;
+        }
+        break;
+      }
+      v_c8 = wuffs_base__peek_u8be__no_bounds_check(iop_a_src);
+      if ((v_c8 < 48u) || (v_c8 > 57u)) {
+        break;
+      }
+      if (v_length >= 65535u) {
+        WUFFS_BASE__COROUTINE_SUSPENSION_POINT(4);
+        status = wuffs_turtle__decoder__emit_text(self,
+            a_dst,
+            v_minor,
+            1u,
+            v_length);
+        if (status.repr) {
+          goto suspend;
+        }
+        v_length = 0u;
+      }
+      if (((uint64_t)(io2_a_src - iop_a_src)) < 1u) {
+        status = wuffs_base__make_status(wuffs_turtle__error__internal_error_inconsistent_i_o);
+        goto exit;
+      }
+      iop_a_src += 1u;
+      if (v_length >= 65535u) {
+        status = wuffs_base__make_status(wuffs_turtle__error__internal_error_inconsistent_i_o);
+        goto exit;
+      }
+      v_length += 1u;
+      v_digits = 1u;
+    }
+    v_c8 = 0u;
+    if (((uint64_t)(io2_a_src - iop_a_src)) > 0u) {
+      v_c8 = wuffs_base__peek_u8be__no_bounds_check(iop_a_src);
+    }
+    if (v_c8 == 46u) {
+      while ((((uint64_t)(io2_a_src - iop_a_src)) < 2u) &&  ! (a_src && a_src->meta.closed)) {
+        if (v_length > 0u) {
+          WUFFS_BASE__COROUTINE_SUSPENSION_POINT(5);
+          status = wuffs_turtle__decoder__emit_text(self,
+              a_dst,
+              v_minor,
+              1u,
+              v_length);
+          if (status.repr) {
+            goto suspend;
+          }
+          v_length = 0u;
+        }
+        status = wuffs_base__make_status(wuffs_base__suspension__short_read);
+        WUFFS_BASE__COROUTINE_SUSPENSION_POINT_MAYBE_SUSPEND(6);
+      }
+      if (((uint64_t)(io2_a_src - iop_a_src)) >= 2u) {
+        v_c8 = iop_a_src[1u];
+        if (((v_c8 >= 48u) && (v_c8 <= 57u)) || ((v_digits > 0u) && ((v_c8 == 101u) || (v_c8 == 69u)))) {
+          v_minor = 8u;
+          if (v_length >= 65535u) {
+            WUFFS_BASE__COROUTINE_SUSPENSION_POINT(7);
+            status = wuffs_turtle__decoder__emit_text(self,
+                a_dst,
+                v_minor,
+                1u,
+                v_length);
+            if (status.repr) {
+              goto suspend;
+            }
+            v_length = 0u;
+          }
+          if (((uint64_t)(io2_a_src - iop_a_src)) < 1u) {
+            status = wuffs_base__make_status(wuffs_turtle__error__internal_error_inconsistent_i_o);
+            goto exit;
+          }
+          iop_a_src += 1u;
+          if (v_length >= 65535u) {
+            status = wuffs_base__make_status(wuffs_turtle__error__internal_error_inconsistent_i_o);
+            goto exit;
+          }
+          v_length += 1u;
+          while (true) {
+            if (((uint64_t)(io2_a_src - iop_a_src)) <= 0u) {
+              if ( ! (a_src && a_src->meta.closed)) {
+                if (v_length > 0u) {
+                  WUFFS_BASE__COROUTINE_SUSPENSION_POINT(8);
+                  status = wuffs_turtle__decoder__emit_text(self,
+                      a_dst,
+                      v_minor,
+                      1u,
+                      v_length);
+                  if (status.repr) {
+                    goto suspend;
+                  }
+                  v_length = 0u;
+                }
+                status = wuffs_base__make_status(wuffs_base__suspension__short_read);
+                WUFFS_BASE__COROUTINE_SUSPENSION_POINT_MAYBE_SUSPEND(9);
+                continue;
+              }
+              break;
+            }
+            v_c8 = wuffs_base__peek_u8be__no_bounds_check(iop_a_src);
+            if ((v_c8 < 48u) || (v_c8 > 57u)) {
+              break;
+            }
+            if (v_length >= 65535u) {
+              WUFFS_BASE__COROUTINE_SUSPENSION_POINT(10);
+              status = wuffs_turtle__decoder__emit_text(self,
+                  a_dst,
+                  v_minor,
+                  1u,
+                  v_length);
+              if (status.repr) {
+                goto suspend;
+              }
+              v_length = 0u;
+            }
+            if (((uint64_t)(io2_a_src - iop_a_src)) < 1u) {
+              status = wuffs_base__make_status(wuffs_turtle__error__internal_error_inconsistent_i_o);
+              goto exit;
+            }
+            iop_a_src += 1u;
+            if (v_length >= 65535u) {
+              status = wuffs_base__make_status(wuffs_turtle__error__internal_error_inconsistent_i_o);
+              goto exit;
+            }
+            v_length += 1u;
+            v_fraction_digits = 1u;
+          }
+        }
+      }
+    }
+    if ((v_digits == 0u) && (v_fraction_digits == 0u)) {
+      status = wuffs_base__make_status(wuffs_turtle__error__bad_input);
+      goto exit;
+    }
+    if ((v_minor == 8u) && (v_fraction_digits == 0u)) {
+      if (((uint64_t)(io2_a_src - iop_a_src)) <= 0u) {
+        status = wuffs_base__make_status(wuffs_turtle__error__bad_input);
+        goto exit;
+      }
+      v_c8 = wuffs_base__peek_u8be__no_bounds_check(iop_a_src);
+      if ((v_c8 != 101u) && (v_c8 != 69u)) {
+        status = wuffs_base__make_status(wuffs_turtle__error__bad_input);
+        goto exit;
+      }
+    }
+    v_c8 = 0u;
+    if (((uint64_t)(io2_a_src - iop_a_src)) > 0u) {
+      v_c8 = wuffs_base__peek_u8be__no_bounds_check(iop_a_src);
+    }
+    if ((v_c8 == 101u) || (v_c8 == 69u)) {
+      v_minor = 9u;
+      if (v_length >= 65535u) {
+        WUFFS_BASE__COROUTINE_SUSPENSION_POINT(11);
+        status = wuffs_turtle__decoder__emit_text(self,
+            a_dst,
+            v_minor,
+            1u,
+            v_length);
+        if (status.repr) {
+          goto suspend;
+        }
+        v_length = 0u;
+      }
+      if (((uint64_t)(io2_a_src - iop_a_src)) < 1u) {
+        status = wuffs_base__make_status(wuffs_turtle__error__internal_error_inconsistent_i_o);
+        goto exit;
+      }
+      iop_a_src += 1u;
+      if (v_length >= 65535u) {
+        status = wuffs_base__make_status(wuffs_turtle__error__internal_error_inconsistent_i_o);
+        goto exit;
+      }
+      v_length += 1u;
+      while ((((uint64_t)(io2_a_src - iop_a_src)) <= 0u) &&  ! (a_src && a_src->meta.closed)) {
+        if (v_length > 0u) {
+          WUFFS_BASE__COROUTINE_SUSPENSION_POINT(12);
+          status = wuffs_turtle__decoder__emit_text(self,
+              a_dst,
+              v_minor,
+              1u,
+              v_length);
+          if (status.repr) {
+            goto suspend;
+          }
+          v_length = 0u;
+        }
+        status = wuffs_base__make_status(wuffs_base__suspension__short_read);
+        WUFFS_BASE__COROUTINE_SUSPENSION_POINT_MAYBE_SUSPEND(13);
+      }
+      if (((uint64_t)(io2_a_src - iop_a_src)) <= 0u) {
+        status = wuffs_base__make_status(wuffs_turtle__error__bad_input);
+        goto exit;
+      }
+      v_c8 = wuffs_base__peek_u8be__no_bounds_check(iop_a_src);
+      if ((v_c8 == 43u) || (v_c8 == 45u)) {
+        if (v_length >= 65535u) {
+          WUFFS_BASE__COROUTINE_SUSPENSION_POINT(14);
+          status = wuffs_turtle__decoder__emit_text(self,
+              a_dst,
+              v_minor,
+              1u,
+              v_length);
+          if (status.repr) {
+            goto suspend;
+          }
+          v_length = 0u;
+        }
+        if (((uint64_t)(io2_a_src - iop_a_src)) < 1u) {
+          status = wuffs_base__make_status(wuffs_turtle__error__internal_error_inconsistent_i_o);
+          goto exit;
+        }
+        iop_a_src += 1u;
+        if (v_length >= 65535u) {
+          status = wuffs_base__make_status(wuffs_turtle__error__internal_error_inconsistent_i_o);
+          goto exit;
+        }
+        v_length += 1u;
+      }
+      while (true) {
+        if (((uint64_t)(io2_a_src - iop_a_src)) <= 0u) {
+          if ( ! (a_src && a_src->meta.closed)) {
+            if (v_length > 0u) {
+              WUFFS_BASE__COROUTINE_SUSPENSION_POINT(15);
+              status = wuffs_turtle__decoder__emit_text(self,
+                  a_dst,
+                  v_minor,
+                  1u,
+                  v_length);
+              if (status.repr) {
+                goto suspend;
+              }
+              v_length = 0u;
+            }
+            status = wuffs_base__make_status(wuffs_base__suspension__short_read);
+            WUFFS_BASE__COROUTINE_SUSPENSION_POINT_MAYBE_SUSPEND(16);
+            continue;
+          }
+          break;
+        }
+        v_c8 = wuffs_base__peek_u8be__no_bounds_check(iop_a_src);
+        if ((v_c8 < 48u) || (v_c8 > 57u)) {
+          break;
+        }
+        if (v_length >= 65535u) {
+          WUFFS_BASE__COROUTINE_SUSPENSION_POINT(17);
+          status = wuffs_turtle__decoder__emit_text(self,
+              a_dst,
+              v_minor,
+              1u,
+              v_length);
+          if (status.repr) {
+            goto suspend;
+          }
+          v_length = 0u;
+        }
+        if (((uint64_t)(io2_a_src - iop_a_src)) < 1u) {
+          status = wuffs_base__make_status(wuffs_turtle__error__internal_error_inconsistent_i_o);
+          goto exit;
+        }
+        iop_a_src += 1u;
+        if (v_length >= 65535u) {
+          status = wuffs_base__make_status(wuffs_turtle__error__internal_error_inconsistent_i_o);
+          goto exit;
+        }
+        v_length += 1u;
+        v_exponent_digits = 1u;
+      }
+      if (v_exponent_digits == 0u) {
+        status = wuffs_base__make_status(wuffs_turtle__error__bad_input);
+        goto exit;
+      }
+    }
+    self->private_impl.f_number_kind = v_minor;
+    WUFFS_BASE__COROUTINE_SUSPENSION_POINT(18);
+    status = wuffs_turtle__decoder__emit_text(self,
+        a_dst,
+        v_minor,
+        0u,
+        v_length);
+    if (status.repr) {
+      goto suspend;
+    }
+
+    ok:
+    self->private_impl.p_decode_number = 0;
+    goto exit;
+  }
+
+  goto suspend;
+  suspend:
+  self->private_impl.p_decode_number = wuffs_base__status__is_suspension(&status) ? coro_susp_point : 0;
+  self->private_data.s_decode_number.v_length = v_length;
+  self->private_data.s_decode_number.v_minor = v_minor;
+  self->private_data.s_decode_number.v_digits = v_digits;
+  self->private_data.s_decode_number.v_fraction_digits = v_fraction_digits;
+  self->private_data.s_decode_number.v_exponent_digits = v_exponent_digits;
+
+  goto exit;
+  exit:
+  if (a_src && a_src->data.ptr) {
+    a_src->meta.ri = ((size_t)(iop_a_src - a_src->data.ptr));
+  }
+
+  return status;
+}
+
+// -------- func turtle.decoder.get_quirk
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC uint64_t
+wuffs_turtle__decoder__get_quirk(
+    const wuffs_turtle__decoder* self,
+    uint32_t a_key) {
+  if (!self) {
+    return 0;
+  }
+  if ((self->private_impl.magic != WUFFS_BASE__MAGIC) &&
+      (self->private_impl.magic != WUFFS_BASE__DISABLED)) {
+    return 0;
+  }
+
+  return wuffs_turtle__decoder__get_quirk_u64(self, a_key);
+}
+
+// -------- func turtle.decoder.set_quirk
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_turtle__decoder__set_quirk(
+    wuffs_turtle__decoder* self,
+    uint32_t a_key,
+    uint64_t a_value) {
+  if (!self) {
+    return wuffs_base__make_status(wuffs_base__error__bad_receiver);
+  }
+  if (self->private_impl.magic != WUFFS_BASE__MAGIC) {
+    return wuffs_base__make_status(
+        (self->private_impl.magic == WUFFS_BASE__DISABLED)
+        ? wuffs_base__error__disabled_by_previous_error
+        : wuffs_base__error__initialize_not_called);
+  }
+
+  wuffs_base__status v_status = wuffs_base__make_status(NULL);
+
+  v_status = wuffs_turtle__decoder__set_quirk_u64(self, a_key, a_value);
+  return wuffs_private_impl__status__ensure_not_a_suspension(v_status);
+}
+
+// -------- func turtle.decoder.get_quirk_u64
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC uint64_t
+wuffs_turtle__decoder__get_quirk_u64(
+    const wuffs_turtle__decoder* self,
+    uint32_t a_key) {
+  if (!self) {
+    return 0;
+  }
+  if ((self->private_impl.magic != WUFFS_BASE__MAGIC) &&
+      (self->private_impl.magic != WUFFS_BASE__DISABLED)) {
+    return 0;
+  }
+
+  return 0u;
+}
+
+// -------- func turtle.decoder.set_quirk_u64
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_turtle__decoder__set_quirk_u64(
+    wuffs_turtle__decoder* self,
+    uint32_t a_key,
+    uint64_t a_value) {
+  if (!self) {
+    return wuffs_base__make_status(wuffs_base__error__bad_receiver);
+  }
+  if (self->private_impl.magic != WUFFS_BASE__MAGIC) {
+    return wuffs_base__make_status(
+        (self->private_impl.magic == WUFFS_BASE__DISABLED)
+        ? wuffs_base__error__disabled_by_previous_error
+        : wuffs_base__error__initialize_not_called);
+  }
+
+  return wuffs_base__make_status(wuffs_base__error__unsupported_option);
+}
+
+// -------- func turtle.decoder.set_quirk_bytes
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_turtle__decoder__set_quirk_bytes(
+    wuffs_turtle__decoder* self,
+    uint32_t a_key,
+    wuffs_base__slice_u8 a_value) {
+  if (!self) {
+    return wuffs_base__make_status(wuffs_base__error__bad_receiver);
+  }
+  if (self->private_impl.magic != WUFFS_BASE__MAGIC) {
+    return wuffs_base__make_status(
+        (self->private_impl.magic == WUFFS_BASE__DISABLED)
+        ? wuffs_base__error__disabled_by_previous_error
+        : wuffs_base__error__initialize_not_called);
+  }
+
+  return wuffs_base__make_status(wuffs_base__error__unsupported_option);
+}
+
+// -------- func turtle.decoder.workbuf_len
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__range_ii_u64
+wuffs_turtle__decoder__workbuf_len(
+    const wuffs_turtle__decoder* self) {
+  if (!self) {
+    return wuffs_base__utility__empty_range_ii_u64();
+  }
+  if ((self->private_impl.magic != WUFFS_BASE__MAGIC) &&
+      (self->private_impl.magic != WUFFS_BASE__DISABLED)) {
+    return wuffs_base__utility__empty_range_ii_u64();
+  }
+
+  return wuffs_base__utility__empty_range_ii_u64();
+}
+
+// -------- func turtle.decoder.finish_object
+
+WUFFS_BASE__GENERATED_C_CODE
+static wuffs_base__empty_struct
+wuffs_turtle__decoder__finish_object(
+    wuffs_turtle__decoder* self) {
+  if (self->private_impl.f_frame_kind[self->private_impl.f_depth] == 2u) {
+    self->private_impl.f_state = 4u;
+  } else {
+    self->private_impl.f_state = 5u;
+  }
+  return wuffs_base__make_empty_struct();
+}
+
+// -------- func turtle.decoder.finish_leaf
+
+WUFFS_BASE__GENERATED_C_CODE
+static wuffs_base__empty_struct
+wuffs_turtle__decoder__finish_leaf(
+    wuffs_turtle__decoder* self) {
+  if ((self->private_impl.f_depth == 0u) && (self->private_impl.f_state == 0u)) {
+    self->private_impl.f_state = 1u;
+  } else {
+    wuffs_turtle__decoder__finish_object(self);
+  }
+  return wuffs_base__make_empty_struct();
+}
+
+// -------- func turtle.decoder.open_frame
+
+WUFFS_BASE__GENERATED_C_CODE
+static wuffs_base__status
+wuffs_turtle__decoder__open_frame(
+    wuffs_turtle__decoder* self,
+    wuffs_base__token_buffer* a_dst,
+    wuffs_base__io_buffer* a_src,
+    uint32_t a_kind) {
+  wuffs_base__status status = wuffs_base__make_status(NULL);
+
+  uint32_t coro_susp_point = self->private_impl.p_open_frame;
+  switch (coro_susp_point) {
+    WUFFS_BASE__COROUTINE_SUSPENSION_POINT_0;
+
+    if (self->private_impl.f_depth >= 1024u) {
+      status = wuffs_base__make_status(wuffs_turtle__error__unsupported_recursion_depth);
+      goto exit;
+    }
+    if (a_kind == 1u) {
+      WUFFS_BASE__COROUTINE_SUSPENSION_POINT(1);
+      status = wuffs_turtle__decoder__emit_punctuation(self,
+          a_dst,
+          a_src,
+          22u,
+          1u);
+      if (status.repr) {
+        goto suspend;
+      }
+      self->private_impl.f_frame_state[self->private_impl.f_depth] = self->private_impl.f_state;
+      if (self->private_impl.f_depth >= 1024u) {
+        status = wuffs_base__make_status(wuffs_turtle__error__unsupported_recursion_depth);
+        goto exit;
+      }
+      self->private_impl.f_depth += 1u;
+      self->private_impl.f_frame_kind[self->private_impl.f_depth] = 1u;
+      self->private_impl.f_state = 6u;
+    } else {
+      WUFFS_BASE__COROUTINE_SUSPENSION_POINT(2);
+      status = wuffs_turtle__decoder__emit_punctuation(self,
+          a_dst,
+          a_src,
+          24u,
+          1u);
+      if (status.repr) {
+        goto suspend;
+      }
+      self->private_impl.f_frame_state[self->private_impl.f_depth] = self->private_impl.f_state;
+      if (self->private_impl.f_depth >= 1024u) {
+        status = wuffs_base__make_status(wuffs_turtle__error__unsupported_recursion_depth);
+        goto exit;
+      }
+      self->private_impl.f_depth += 1u;
+      self->private_impl.f_frame_kind[self->private_impl.f_depth] = 2u;
+      self->private_impl.f_state = 4u;
+    }
+
+    goto ok;
+    ok:
+    self->private_impl.p_open_frame = 0;
+    goto exit;
+  }
+
+  goto suspend;
+  suspend:
+  self->private_impl.p_open_frame = wuffs_base__status__is_suspension(&status) ? coro_susp_point : 0;
+
+  goto exit;
+  exit:
+  return status;
+}
+
+// -------- func turtle.decoder.close_frame
+
+WUFFS_BASE__GENERATED_C_CODE
+static wuffs_base__status
+wuffs_turtle__decoder__close_frame(
+    wuffs_turtle__decoder* self,
+    wuffs_base__token_buffer* a_dst,
+    wuffs_base__io_buffer* a_src) {
+  wuffs_base__status status = wuffs_base__make_status(NULL);
+
+  uint32_t v_closed_kind = 0;
+  uint32_t v_parent_state = 0;
+
+  uint32_t coro_susp_point = self->private_impl.p_close_frame;
+  if (coro_susp_point) {
+    v_closed_kind = self->private_data.s_close_frame.v_closed_kind;
+  }
+  switch (coro_susp_point) {
+    WUFFS_BASE__COROUTINE_SUSPENSION_POINT_0;
+
+    if (self->private_impl.f_depth <= 0u) {
+      status = wuffs_base__make_status(wuffs_turtle__error__bad_input);
+      goto exit;
+    }
+    v_closed_kind = self->private_impl.f_frame_kind[self->private_impl.f_depth];
+    if (v_closed_kind == 1u) {
+      WUFFS_BASE__COROUTINE_SUSPENSION_POINT(1);
+      status = wuffs_turtle__decoder__emit_punctuation(self,
+          a_dst,
+          a_src,
+          23u,
+          1u);
+      if (status.repr) {
+        goto suspend;
+      }
+    } else if (v_closed_kind == 2u) {
+      WUFFS_BASE__COROUTINE_SUSPENSION_POINT(2);
+      status = wuffs_turtle__decoder__emit_punctuation(self,
+          a_dst,
+          a_src,
+          25u,
+          1u);
+      if (status.repr) {
+        goto suspend;
+      }
+    } else {
+      status = wuffs_base__make_status(wuffs_turtle__error__bad_input);
+      goto exit;
+    }
+    if (self->private_impl.f_depth <= 0u) {
+      status = wuffs_base__make_status(wuffs_turtle__error__bad_input);
+      goto exit;
+    }
+    self->private_impl.f_depth -= 1u;
+    v_parent_state = self->private_impl.f_frame_state[self->private_impl.f_depth];
+    self->private_impl.f_state = v_parent_state;
+    if ((self->private_impl.f_depth == 0u) && (v_parent_state == 0u)) {
+      if (v_closed_kind == 1u) {
+        self->private_impl.f_state = 7u;
+      } else {
+        self->private_impl.f_state = 1u;
+      }
+    } else {
+      wuffs_turtle__decoder__finish_object(self);
+    }
+
+    goto ok;
+    ok:
+    self->private_impl.p_close_frame = 0;
+    goto exit;
+  }
+
+  goto suspend;
+  suspend:
+  self->private_impl.p_close_frame = wuffs_base__status__is_suspension(&status) ? coro_susp_point : 0;
+  self->private_data.s_close_frame.v_closed_kind = v_closed_kind;
+
+  goto exit;
+  exit:
+  return status;
+}
+
+// -------- func turtle.decoder.decode_tokens
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_turtle__decoder__decode_tokens(
+    wuffs_turtle__decoder* self,
+    wuffs_base__token_buffer* a_dst,
+    wuffs_base__io_buffer* a_src,
+    wuffs_base__slice_u8 a_workbuf) {
+  if (!self) {
+    return wuffs_base__make_status(wuffs_base__error__bad_receiver);
+  }
+  if (self->private_impl.magic != WUFFS_BASE__MAGIC) {
+    return wuffs_base__make_status(
+        (self->private_impl.magic == WUFFS_BASE__DISABLED)
+        ? wuffs_base__error__disabled_by_previous_error
+        : wuffs_base__error__initialize_not_called);
+  }
+  if (!a_dst || !a_src) {
+    self->private_impl.magic = WUFFS_BASE__DISABLED;
+    return wuffs_base__make_status(wuffs_base__error__bad_argument);
+  }
+  if ((self->private_impl.active_coroutine != 0) &&
+      (self->private_impl.active_coroutine != 1)) {
+    self->private_impl.magic = WUFFS_BASE__DISABLED;
+    return wuffs_base__make_status(wuffs_base__error__interleaved_coroutine_calls);
+  }
+  self->private_impl.active_coroutine = 0;
+  wuffs_base__status status = wuffs_base__make_status(NULL);
+
+  uint8_t v_c8 = 0;
+  uint64_t v_directive = 0;
+  uint32_t v_directive_length = 0;
+  uint32_t v_boolean_length = 0;
+  bool v_name_start = false;
+  bool v_verb_a = false;
+
+  const uint8_t* iop_a_src = NULL;
+  const uint8_t* io0_a_src WUFFS_BASE__POTENTIALLY_UNUSED = NULL;
+  const uint8_t* io1_a_src WUFFS_BASE__POTENTIALLY_UNUSED = NULL;
+  const uint8_t* io2_a_src WUFFS_BASE__POTENTIALLY_UNUSED = NULL;
+  if (a_src && a_src->data.ptr) {
+    io0_a_src = a_src->data.ptr;
+    io1_a_src = io0_a_src + a_src->meta.ri;
+    iop_a_src = io1_a_src;
+    io2_a_src = io0_a_src + a_src->meta.wi;
+  }
+
+  uint32_t coro_susp_point = self->private_impl.p_decode_tokens;
+  if (coro_susp_point) {
+    v_directive = self->private_data.s_decode_tokens.v_directive;
+    v_directive_length = self->private_data.s_decode_tokens.v_directive_length;
+    v_boolean_length = self->private_data.s_decode_tokens.v_boolean_length;
+  }
+  switch (coro_susp_point) {
+    WUFFS_BASE__COROUTINE_SUSPENSION_POINT_0;
+
+    if (self->private_impl.f_end_of_data) {
+      status = wuffs_base__make_status(wuffs_base__note__end_of_data);
+      goto ok;
+    }
+    if ( ! self->private_impl.f_started) {
+      if (a_src) {
+        a_src->meta.ri = ((size_t)(iop_a_src - a_src->data.ptr));
+      }
+      WUFFS_BASE__COROUTINE_SUSPENSION_POINT(1);
+      status = wuffs_turtle__decoder__decode_leading(self, a_dst, a_src);
+      if (a_src) {
+        iop_a_src = a_src->data.ptr + a_src->meta.ri;
+      }
+      if (status.repr) {
+        goto suspend;
+      }
+      self->private_impl.f_started = true;
+    }
+    while (true) {
+      if (a_src) {
+        a_src->meta.ri = ((size_t)(iop_a_src - a_src->data.ptr));
+      }
+      WUFFS_BASE__COROUTINE_SUSPENSION_POINT(2);
+      status = wuffs_turtle__decoder__skip_filler(self, a_dst, a_src);
+      if (a_src) {
+        iop_a_src = a_src->data.ptr + a_src->meta.ri;
+      }
+      if (status.repr) {
+        goto suspend;
+      }
+      if (((uint64_t)(io2_a_src - iop_a_src)) <= 0u) {
+        if ( ! (a_src && a_src->meta.closed)) {
+          status = wuffs_base__make_status(wuffs_base__suspension__short_read);
+          WUFFS_BASE__COROUTINE_SUSPENSION_POINT_MAYBE_SUSPEND(3);
+          continue;
+        }
+        if ((self->private_impl.f_depth == 0u) && (self->private_impl.f_state == 0u)) {
+          self->private_impl.f_end_of_data = true;
+          status = wuffs_base__make_status(NULL);
+          goto ok;
+        }
+        status = wuffs_base__make_status(wuffs_turtle__error__bad_input);
+        goto exit;
+      }
+      v_c8 = wuffs_base__peek_u8be__no_bounds_check(iop_a_src);
+      if (a_src) {
+        a_src->meta.ri = ((size_t)(iop_a_src - a_src->data.ptr));
+      }
+      v_name_start = wuffs_turtle__decoder__is_name_start(self, a_src);
+      if (a_src) {
+        iop_a_src = a_src->data.ptr + a_src->meta.ri;
+      }
+      if (self->private_impl.f_state == 0u) {
+        if (self->private_impl.f_depth != 0u) {
+          status = wuffs_base__make_status(wuffs_turtle__error__bad_input);
+          goto exit;
+        }
+        if ((((uint64_t)(io2_a_src - iop_a_src)) < 8u) &&  ! (a_src && a_src->meta.closed)) {
+          status = wuffs_base__make_status(wuffs_base__suspension__short_read);
+          WUFFS_BASE__COROUTINE_SUSPENSION_POINT_MAYBE_SUSPEND(4);
+          continue;
+        }
+        if (a_src) {
+          a_src->meta.ri = ((size_t)(iop_a_src - a_src->data.ptr));
+        }
+        v_directive = wuffs_turtle__decoder__peek_directive(self, a_src);
+        if (a_src) {
+          iop_a_src = a_src->data.ptr + a_src->meta.ri;
+        }
+        if (v_directive != 0u) {
+          v_directive_length = ((uint32_t)((v_directive >> 32u)));
+          self->private_impl.f_directive_at = ((v_directive_length == 7u) || (v_directive_length == 5u));
+          if (a_src) {
+            a_src->meta.ri = ((size_t)(iop_a_src - a_src->data.ptr));
+          }
+          WUFFS_BASE__COROUTINE_SUSPENSION_POINT(5);
+          status = wuffs_turtle__decoder__emit_punctuation(self,
+              a_dst,
+              a_src,
+              ((uint32_t)((v_directive & 33554431u))),
+              v_directive_length);
+          if (a_src) {
+            iop_a_src = a_src->data.ptr + a_src->meta.ri;
+          }
+          if (status.repr) {
+            goto suspend;
+          }
+          if ((v_directive & 4294967295u) == ((uint64_t)(16u))) {
+            self->private_impl.f_state = 8u;
+          } else {
+            self->private_impl.f_state = 10u;
+          }
+          continue;
+        }
+        if (v_c8 == 60u) {
+          if (a_src) {
+            a_src->meta.ri = ((size_t)(iop_a_src - a_src->data.ptr));
+          }
+          WUFFS_BASE__COROUTINE_SUSPENSION_POINT(6);
+          status = wuffs_turtle__decoder__decode_iri(self, a_dst, a_src);
+          if (a_src) {
+            iop_a_src = a_src->data.ptr + a_src->meta.ri;
+          }
+          if (status.repr) {
+            goto suspend;
+          }
+          wuffs_turtle__decoder__finish_leaf(self);
+        } else if (v_name_start) {
+          if (a_src) {
+            a_src->meta.ri = ((size_t)(iop_a_src - a_src->data.ptr));
+          }
+          WUFFS_BASE__COROUTINE_SUSPENSION_POINT(7);
+          status = wuffs_turtle__decoder__decode_name(self, a_dst, a_src, 2u);
+          if (a_src) {
+            iop_a_src = a_src->data.ptr + a_src->meta.ri;
+          }
+          if (status.repr) {
+            goto suspend;
+          }
+          if (self->private_impl.f_name_kind != 1u) {
+            status = wuffs_base__make_status(wuffs_turtle__error__bad_input);
+            goto exit;
+          }
+          wuffs_turtle__decoder__finish_leaf(self);
+        } else if (v_c8 == 91u) {
+          if (a_src) {
+            a_src->meta.ri = ((size_t)(iop_a_src - a_src->data.ptr));
+          }
+          WUFFS_BASE__COROUTINE_SUSPENSION_POINT(8);
+          status = wuffs_turtle__decoder__open_frame(self, a_dst, a_src, 1u);
+          if (a_src) {
+            iop_a_src = a_src->data.ptr + a_src->meta.ri;
+          }
+          if (status.repr) {
+            goto suspend;
+          }
+        } else if (v_c8 == 40u) {
+          if (a_src) {
+            a_src->meta.ri = ((size_t)(iop_a_src - a_src->data.ptr));
+          }
+          WUFFS_BASE__COROUTINE_SUSPENSION_POINT(9);
+          status = wuffs_turtle__decoder__open_frame(self, a_dst, a_src, 2u);
+          if (a_src) {
+            iop_a_src = a_src->data.ptr + a_src->meta.ri;
+          }
+          if (status.repr) {
+            goto suspend;
+          }
+        } else {
+          status = wuffs_base__make_status(wuffs_turtle__error__bad_input);
+          goto exit;
+        }
+        continue;
+      }
+      if (self->private_impl.f_state == 8u) {
+        if (a_src) {
+          a_src->meta.ri = ((size_t)(iop_a_src - a_src->data.ptr));
+        }
+        WUFFS_BASE__COROUTINE_SUSPENSION_POINT(10);
+        status = wuffs_turtle__decoder__decode_name(self, a_dst, a_src, 3u);
+        if (a_src) {
+          iop_a_src = a_src->data.ptr + a_src->meta.ri;
+        }
+        if (status.repr) {
+          goto suspend;
+        }
+        if (self->private_impl.f_name_kind != 1u) {
+          status = wuffs_base__make_status(wuffs_turtle__error__bad_input);
+          goto exit;
+        }
+        self->private_impl.f_state = 9u;
+        continue;
+      }
+      if ((self->private_impl.f_state == 9u) || (self->private_impl.f_state == 10u)) {
+        if (v_c8 != 60u) {
+          status = wuffs_base__make_status(wuffs_turtle__error__bad_input);
+          goto exit;
+        }
+        if (a_src) {
+          a_src->meta.ri = ((size_t)(iop_a_src - a_src->data.ptr));
+        }
+        WUFFS_BASE__COROUTINE_SUSPENSION_POINT(11);
+        status = wuffs_turtle__decoder__decode_iri(self, a_dst, a_src);
+        if (a_src) {
+          iop_a_src = a_src->data.ptr + a_src->meta.ri;
+        }
+        if (status.repr) {
+          goto suspend;
+        }
+        if (self->private_impl.f_directive_at) {
+          self->private_impl.f_state = 11u;
+        } else {
+          self->private_impl.f_state = 0u;
+        }
+        continue;
+      }
+      if (self->private_impl.f_state == 11u) {
+        if (v_c8 != 46u) {
+          status = wuffs_base__make_status(wuffs_turtle__error__bad_input);
+          goto exit;
+        }
+        if (a_src) {
+          a_src->meta.ri = ((size_t)(iop_a_src - a_src->data.ptr));
+        }
+        WUFFS_BASE__COROUTINE_SUSPENSION_POINT(12);
+        status = wuffs_turtle__decoder__emit_punctuation(self,
+            a_dst,
+            a_src,
+            19u,
+            1u);
+        if (a_src) {
+          iop_a_src = a_src->data.ptr + a_src->meta.ri;
+        }
+        if (status.repr) {
+          goto suspend;
+        }
+        self->private_impl.f_state = 0u;
+        continue;
+      }
+      if (self->private_impl.f_state == 7u) {
+        if (v_c8 == 46u) {
+          if (a_src) {
+            a_src->meta.ri = ((size_t)(iop_a_src - a_src->data.ptr));
+          }
+          WUFFS_BASE__COROUTINE_SUSPENSION_POINT(13);
+          status = wuffs_turtle__decoder__emit_punctuation(self,
+              a_dst,
+              a_src,
+              19u,
+              1u);
+          if (a_src) {
+            iop_a_src = a_src->data.ptr + a_src->meta.ri;
+          }
+          if (status.repr) {
+            goto suspend;
+          }
+          self->private_impl.f_state = 0u;
+          continue;
+        }
+        self->private_impl.f_state = 1u;
+        continue;
+      }
+      if (self->private_impl.f_state == 6u) {
+        if ((self->private_impl.f_frame_kind[self->private_impl.f_depth] != 1u) || (self->private_impl.f_depth <= 0u)) {
+          status = wuffs_base__make_status(wuffs_turtle__error__bad_input);
+          goto exit;
+        }
+        if (v_c8 == 93u) {
+          if (a_src) {
+            a_src->meta.ri = ((size_t)(iop_a_src - a_src->data.ptr));
+          }
+          WUFFS_BASE__COROUTINE_SUSPENSION_POINT(14);
+          status = wuffs_turtle__decoder__close_frame(self, a_dst, a_src);
+          if (a_src) {
+            iop_a_src = a_src->data.ptr + a_src->meta.ri;
+          }
+          if (status.repr) {
+            goto suspend;
+          }
+        } else if (v_c8 == 61u) {
+          if ((((uint64_t)(io2_a_src - iop_a_src)) < 2u) &&  ! (a_src && a_src->meta.closed)) {
+            status = wuffs_base__make_status(wuffs_base__suspension__short_read);
+            WUFFS_BASE__COROUTINE_SUSPENSION_POINT_MAYBE_SUSPEND(15);
+            continue;
+          }
+          if (((uint64_t)(io2_a_src - iop_a_src)) < 2u) {
+            status = wuffs_base__make_status(wuffs_turtle__error__bad_input);
+            goto exit;
+          }
+          if (iop_a_src[1u] != 61u) {
+            status = wuffs_base__make_status(wuffs_turtle__error__bad_input);
+            goto exit;
+          }
+          if (a_src) {
+            a_src->meta.ri = ((size_t)(iop_a_src - a_src->data.ptr));
+          }
+          WUFFS_BASE__COROUTINE_SUSPENSION_POINT(16);
+          status = wuffs_turtle__decoder__emit_punctuation(self,
+              a_dst,
+              a_src,
+              27u,
+              2u);
+          if (a_src) {
+            iop_a_src = a_src->data.ptr + a_src->meta.ri;
+          }
+          if (status.repr) {
+            goto suspend;
+          }
+          self->private_impl.f_state = 12u;
+        } else {
+          self->private_impl.f_state = 1u;
+        }
+        continue;
+      }
+      if (self->private_impl.f_state == 12u) {
+        if (v_c8 == 60u) {
+          if (a_src) {
+            a_src->meta.ri = ((size_t)(iop_a_src - a_src->data.ptr));
+          }
+          WUFFS_BASE__COROUTINE_SUSPENSION_POINT(17);
+          status = wuffs_turtle__decoder__decode_iri(self, a_dst, a_src);
+          if (a_src) {
+            iop_a_src = a_src->data.ptr + a_src->meta.ri;
+          }
+          if (status.repr) {
+            goto suspend;
+          }
+        } else if (v_name_start) {
+          if (a_src) {
+            a_src->meta.ri = ((size_t)(iop_a_src - a_src->data.ptr));
+          }
+          WUFFS_BASE__COROUTINE_SUSPENSION_POINT(18);
+          status = wuffs_turtle__decoder__decode_name(self, a_dst, a_src, 2u);
+          if (a_src) {
+            iop_a_src = a_src->data.ptr + a_src->meta.ri;
+          }
+          if (status.repr) {
+            goto suspend;
+          }
+          if (self->private_impl.f_name_kind != 1u) {
+            status = wuffs_base__make_status(wuffs_turtle__error__bad_input);
+            goto exit;
+          }
+        } else {
+          status = wuffs_base__make_status(wuffs_turtle__error__bad_input);
+          goto exit;
+        }
+        self->private_impl.f_state = 13u;
+        continue;
+      }
+      if (self->private_impl.f_state == 13u) {
+        if (v_c8 != 59u) {
+          status = wuffs_base__make_status(wuffs_turtle__error__bad_input);
+          goto exit;
+        }
+        if (a_src) {
+          a_src->meta.ri = ((size_t)(iop_a_src - a_src->data.ptr));
+        }
+        WUFFS_BASE__COROUTINE_SUSPENSION_POINT(19);
+        status = wuffs_turtle__decoder__emit_punctuation(self,
+            a_dst,
+            a_src,
+            20u,
+            1u);
+        if (a_src) {
+          iop_a_src = a_src->data.ptr + a_src->meta.ri;
+        }
+        if (status.repr) {
+          goto suspend;
+        }
+        self->private_impl.f_state = 1u;
+        continue;
+      }
+      if (self->private_impl.f_state == 2u) {
+        if (v_c8 == 59u) {
+          if (a_src) {
+            a_src->meta.ri = ((size_t)(iop_a_src - a_src->data.ptr));
+          }
+          WUFFS_BASE__COROUTINE_SUSPENSION_POINT(20);
+          status = wuffs_turtle__decoder__emit_punctuation(self,
+              a_dst,
+              a_src,
+              20u,
+              1u);
+          if (a_src) {
+            iop_a_src = a_src->data.ptr + a_src->meta.ri;
+          }
+          if (status.repr) {
+            goto suspend;
+          }
+          continue;
+        } else if ((v_c8 == 46u) && (self->private_impl.f_depth == 0u)) {
+          if (a_src) {
+            a_src->meta.ri = ((size_t)(iop_a_src - a_src->data.ptr));
+          }
+          WUFFS_BASE__COROUTINE_SUSPENSION_POINT(21);
+          status = wuffs_turtle__decoder__emit_punctuation(self,
+              a_dst,
+              a_src,
+              19u,
+              1u);
+          if (a_src) {
+            iop_a_src = a_src->data.ptr + a_src->meta.ri;
+          }
+          if (status.repr) {
+            goto suspend;
+          }
+          self->private_impl.f_state = 0u;
+          continue;
+        } else if ((v_c8 == 93u) && (self->private_impl.f_depth > 0u) && (self->private_impl.f_frame_kind[self->private_impl.f_depth] == 1u)) {
+          if (a_src) {
+            a_src->meta.ri = ((size_t)(iop_a_src - a_src->data.ptr));
+          }
+          WUFFS_BASE__COROUTINE_SUSPENSION_POINT(22);
+          status = wuffs_turtle__decoder__close_frame(self, a_dst, a_src);
+          if (a_src) {
+            iop_a_src = a_src->data.ptr + a_src->meta.ri;
+          }
+          if (status.repr) {
+            goto suspend;
+          }
+          continue;
+        }
+        self->private_impl.f_state = 1u;
+        continue;
+      }
+      if (self->private_impl.f_state == 1u) {
+        if (v_c8 == 60u) {
+          if (a_src) {
+            a_src->meta.ri = ((size_t)(iop_a_src - a_src->data.ptr));
+          }
+          WUFFS_BASE__COROUTINE_SUSPENSION_POINT(23);
+          status = wuffs_turtle__decoder__decode_iri(self, a_dst, a_src);
+          if (a_src) {
+            iop_a_src = a_src->data.ptr + a_src->meta.ri;
+          }
+          if (status.repr) {
+            goto suspend;
+          }
+        } else if (v_c8 == 97u) {
+          if ((((uint64_t)(io2_a_src - iop_a_src)) < 2u) &&  ! (a_src && a_src->meta.closed)) {
+            status = wuffs_base__make_status(wuffs_base__suspension__short_read);
+            WUFFS_BASE__COROUTINE_SUSPENSION_POINT_MAYBE_SUSPEND(24);
+            continue;
+          }
+          if (a_src) {
+            a_src->meta.ri = ((size_t)(iop_a_src - a_src->data.ptr));
+          }
+          v_verb_a = wuffs_turtle__decoder__peek_a(self, a_src);
+          if (a_src) {
+            iop_a_src = a_src->data.ptr + a_src->meta.ri;
+          }
+          if (v_verb_a) {
+            if (a_src) {
+              a_src->meta.ri = ((size_t)(iop_a_src - a_src->data.ptr));
+            }
+            WUFFS_BASE__COROUTINE_SUSPENSION_POINT(25);
+            status = wuffs_turtle__decoder__emit_punctuation(self,
+                a_dst,
+                a_src,
+                18u,
+                1u);
+            if (a_src) {
+              iop_a_src = a_src->data.ptr + a_src->meta.ri;
+            }
+            if (status.repr) {
+              goto suspend;
+            }
+          } else {
+            if (a_src) {
+              a_src->meta.ri = ((size_t)(iop_a_src - a_src->data.ptr));
+            }
+            WUFFS_BASE__COROUTINE_SUSPENSION_POINT(26);
+            status = wuffs_turtle__decoder__decode_name(self, a_dst, a_src, 2u);
+            if (a_src) {
+              iop_a_src = a_src->data.ptr + a_src->meta.ri;
+            }
+            if (status.repr) {
+              goto suspend;
+            }
+            if (self->private_impl.f_name_kind != 1u) {
+              status = wuffs_base__make_status(wuffs_turtle__error__bad_input);
+              goto exit;
+            }
+          }
+        } else {
+          if (a_src) {
+            a_src->meta.ri = ((size_t)(iop_a_src - a_src->data.ptr));
+          }
+          WUFFS_BASE__COROUTINE_SUSPENSION_POINT(27);
+          status = wuffs_turtle__decoder__decode_name(self, a_dst, a_src, 2u);
+          if (a_src) {
+            iop_a_src = a_src->data.ptr + a_src->meta.ri;
+          }
+          if (status.repr) {
+            goto suspend;
+          }
+          if (self->private_impl.f_name_kind != 1u) {
+            status = wuffs_base__make_status(wuffs_turtle__error__bad_input);
+            goto exit;
+          }
+        }
+        self->private_impl.f_state = 3u;
+        continue;
+      }
+      if (self->private_impl.f_state == 4u) {
+        if (v_c8 == 41u) {
+          if ((self->private_impl.f_depth <= 0u) || (self->private_impl.f_frame_kind[self->private_impl.f_depth] != 2u)) {
+            status = wuffs_base__make_status(wuffs_turtle__error__bad_input);
+            goto exit;
+          }
+          if (a_src) {
+            a_src->meta.ri = ((size_t)(iop_a_src - a_src->data.ptr));
+          }
+          WUFFS_BASE__COROUTINE_SUSPENSION_POINT(28);
+          status = wuffs_turtle__decoder__close_frame(self, a_dst, a_src);
+          if (a_src) {
+            iop_a_src = a_src->data.ptr + a_src->meta.ri;
+          }
+          if (status.repr) {
+            goto suspend;
+          }
+          continue;
+        }
+        self->private_impl.f_state = 3u;
+      }
+      if (self->private_impl.f_state == 3u) {
+        if (v_c8 == 60u) {
+          if (a_src) {
+            a_src->meta.ri = ((size_t)(iop_a_src - a_src->data.ptr));
+          }
+          WUFFS_BASE__COROUTINE_SUSPENSION_POINT(29);
+          status = wuffs_turtle__decoder__decode_iri(self, a_dst, a_src);
+          if (a_src) {
+            iop_a_src = a_src->data.ptr + a_src->meta.ri;
+          }
+          if (status.repr) {
+            goto suspend;
+          }
+          wuffs_turtle__decoder__finish_object(self);
+        } else if (v_name_start) {
+          if (((v_c8 == 116u) || (v_c8 == 102u)) && (((uint64_t)(io2_a_src - iop_a_src)) < 7u) &&  ! (a_src && a_src->meta.closed)) {
+            status = wuffs_base__make_status(wuffs_base__suspension__short_read);
+            WUFFS_BASE__COROUTINE_SUSPENSION_POINT_MAYBE_SUSPEND(30);
+            continue;
+          }
+          if (a_src) {
+            a_src->meta.ri = ((size_t)(iop_a_src - a_src->data.ptr));
+          }
+          v_boolean_length = wuffs_turtle__decoder__peek_boolean(self, a_src);
+          if (a_src) {
+            iop_a_src = a_src->data.ptr + a_src->meta.ri;
+          }
+          if (v_boolean_length > 0u) {
+            if (a_src) {
+              a_src->meta.ri = ((size_t)(iop_a_src - a_src->data.ptr));
+            }
+            WUFFS_BASE__COROUTINE_SUSPENSION_POINT(31);
+            status = wuffs_turtle__decoder__emit_text_fixed(self,
+                a_dst,
+                a_src,
+                10u,
+                v_boolean_length);
+            if (a_src) {
+              iop_a_src = a_src->data.ptr + a_src->meta.ri;
+            }
+            if (status.repr) {
+              goto suspend;
+            }
+          } else {
+            if (a_src) {
+              a_src->meta.ri = ((size_t)(iop_a_src - a_src->data.ptr));
+            }
+            WUFFS_BASE__COROUTINE_SUSPENSION_POINT(32);
+            status = wuffs_turtle__decoder__decode_name(self, a_dst, a_src, 2u);
+            if (a_src) {
+              iop_a_src = a_src->data.ptr + a_src->meta.ri;
+            }
+            if (status.repr) {
+              goto suspend;
+            }
+            if (self->private_impl.f_name_kind != 1u) {
+              status = wuffs_base__make_status(wuffs_turtle__error__bad_input);
+              goto exit;
+            }
+          }
+          wuffs_turtle__decoder__finish_object(self);
+        } else if ((v_c8 == 34u) || (v_c8 == 39u)) {
+          if (a_src) {
+            a_src->meta.ri = ((size_t)(iop_a_src - a_src->data.ptr));
+          }
+          WUFFS_BASE__COROUTINE_SUSPENSION_POINT(33);
+          status = wuffs_turtle__decoder__decode_string(self, a_dst, a_src);
+          if (a_src) {
+            iop_a_src = a_src->data.ptr + a_src->meta.ri;
+          }
+          if (status.repr) {
+            goto suspend;
+          }
+          wuffs_turtle__decoder__finish_object(self);
+        } else if ((v_c8 == 43u) ||
+            (v_c8 == 45u) ||
+            (v_c8 == 46u) ||
+            ((v_c8 >= 48u) && (v_c8 <= 57u))) {
+          if (a_src) {
+            a_src->meta.ri = ((size_t)(iop_a_src - a_src->data.ptr));
+          }
+          WUFFS_BASE__COROUTINE_SUSPENSION_POINT(34);
+          status = wuffs_turtle__decoder__decode_number(self, a_dst, a_src);
+          if (a_src) {
+            iop_a_src = a_src->data.ptr + a_src->meta.ri;
+          }
+          if (status.repr) {
+            goto suspend;
+          }
+          wuffs_turtle__decoder__finish_object(self);
+        } else if (v_c8 == 91u) {
+          if (a_src) {
+            a_src->meta.ri = ((size_t)(iop_a_src - a_src->data.ptr));
+          }
+          WUFFS_BASE__COROUTINE_SUSPENSION_POINT(35);
+          status = wuffs_turtle__decoder__open_frame(self, a_dst, a_src, 1u);
+          if (a_src) {
+            iop_a_src = a_src->data.ptr + a_src->meta.ri;
+          }
+          if (status.repr) {
+            goto suspend;
+          }
+        } else if (v_c8 == 40u) {
+          if (a_src) {
+            a_src->meta.ri = ((size_t)(iop_a_src - a_src->data.ptr));
+          }
+          WUFFS_BASE__COROUTINE_SUSPENSION_POINT(36);
+          status = wuffs_turtle__decoder__open_frame(self, a_dst, a_src, 2u);
+          if (a_src) {
+            iop_a_src = a_src->data.ptr + a_src->meta.ri;
+          }
+          if (status.repr) {
+            goto suspend;
+          }
+        } else {
+          status = wuffs_base__make_status(wuffs_turtle__error__bad_input);
+          goto exit;
+        }
+        continue;
+      }
+      if (self->private_impl.f_state == 5u) {
+        if (v_c8 == 44u) {
+          if (a_src) {
+            a_src->meta.ri = ((size_t)(iop_a_src - a_src->data.ptr));
+          }
+          WUFFS_BASE__COROUTINE_SUSPENSION_POINT(37);
+          status = wuffs_turtle__decoder__emit_punctuation(self,
+              a_dst,
+              a_src,
+              21u,
+              1u);
+          if (a_src) {
+            iop_a_src = a_src->data.ptr + a_src->meta.ri;
+          }
+          if (status.repr) {
+            goto suspend;
+          }
+          self->private_impl.f_state = 3u;
+        } else if (v_c8 == 59u) {
+          if (a_src) {
+            a_src->meta.ri = ((size_t)(iop_a_src - a_src->data.ptr));
+          }
+          WUFFS_BASE__COROUTINE_SUSPENSION_POINT(38);
+          status = wuffs_turtle__decoder__emit_punctuation(self,
+              a_dst,
+              a_src,
+              20u,
+              1u);
+          if (a_src) {
+            iop_a_src = a_src->data.ptr + a_src->meta.ri;
+          }
+          if (status.repr) {
+            goto suspend;
+          }
+          self->private_impl.f_state = 2u;
+        } else if ((v_c8 == 46u) && (self->private_impl.f_depth == 0u)) {
+          if (a_src) {
+            a_src->meta.ri = ((size_t)(iop_a_src - a_src->data.ptr));
+          }
+          WUFFS_BASE__COROUTINE_SUSPENSION_POINT(39);
+          status = wuffs_turtle__decoder__emit_punctuation(self,
+              a_dst,
+              a_src,
+              19u,
+              1u);
+          if (a_src) {
+            iop_a_src = a_src->data.ptr + a_src->meta.ri;
+          }
+          if (status.repr) {
+            goto suspend;
+          }
+          self->private_impl.f_state = 0u;
+        } else if ((v_c8 == 93u) && (self->private_impl.f_depth > 0u) && (self->private_impl.f_frame_kind[self->private_impl.f_depth] == 1u)) {
+          if (a_src) {
+            a_src->meta.ri = ((size_t)(iop_a_src - a_src->data.ptr));
+          }
+          WUFFS_BASE__COROUTINE_SUSPENSION_POINT(40);
+          status = wuffs_turtle__decoder__close_frame(self, a_dst, a_src);
+          if (a_src) {
+            iop_a_src = a_src->data.ptr + a_src->meta.ri;
+          }
+          if (status.repr) {
+            goto suspend;
+          }
+        } else {
+          status = wuffs_base__make_status(wuffs_turtle__error__bad_input);
+          goto exit;
+        }
+        continue;
+      }
+      status = wuffs_base__make_status(wuffs_turtle__error__bad_input);
+      goto exit;
+    }
+
+    ok:
+    self->private_impl.p_decode_tokens = 0;
+    goto exit;
+  }
+
+  goto suspend;
+  suspend:
+  self->private_impl.p_decode_tokens = wuffs_base__status__is_suspension(&status) ? coro_susp_point : 0;
+  self->private_impl.active_coroutine = wuffs_base__status__is_suspension(&status) ? 1 : 0;
+  self->private_data.s_decode_tokens.v_directive = v_directive;
+  self->private_data.s_decode_tokens.v_directive_length = v_directive_length;
+  self->private_data.s_decode_tokens.v_boolean_length = v_boolean_length;
+
+  goto exit;
+  exit:
+  if (a_src && a_src->data.ptr) {
+    a_src->meta.ri = ((size_t)(iop_a_src - a_src->data.ptr));
+  }
+
+  if (wuffs_base__status__is_error(&status)) {
+    self->private_impl.magic = WUFFS_BASE__DISABLED;
+  }
+  return status;
+}
+
+#endif  // !defined(WUFFS_CONFIG__MODULES) || defined(WUFFS_CONFIG__MODULE__TURTLE)
 
 #if !defined(WUFFS_CONFIG__MODULES) || defined(WUFFS_CONFIG__MODULE__VP8)
 

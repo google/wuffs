@@ -70,6 +70,10 @@ for f in $sources; do
   elif [ $f = "jsonfindptrs" ]; then
     echo "Building (C++) gen/bin/example-$f"
     $CXX $CXXFLAGS -std=c++17 example/$f/*.cc $LDFLAGS -o gen/bin/example-$f
+  elif [ $f = "turtlecat" ]; then
+    # turtlecat uses C++17 and exceptions for application-level parse errors.
+    echo "Building (C++) gen/bin/example-$f"
+    $CXX $CXXFLAGS -std=c++17 -fexceptions example/$f/*.cc $LDFLAGS -o gen/bin/example-$f
   elif [ -e example/$f/*.cc ]; then
     echo "Building (C++) gen/bin/example-$f"
     $CXX $CXXFLAGS            example/$f/*.cc $LDFLAGS -o gen/bin/example-$f

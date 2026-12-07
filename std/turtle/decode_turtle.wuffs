@@ -1,0 +1,439 @@
+// Copyright 2026 The Wuffs Authors.
+//
+// Licensed under the Apache License, Version 2.0 <LICENSE-APACHE or
+// https://www.apache.org/licenses/LICENSE-2.0> or the MIT license
+// <LICENSE-MIT or https://opensource.org/licenses/MIT>, at your
+// option. This file may not be copied, modified, or distributed
+// except according to those terms.
+//
+// SPDX-License-Identifier: Apache-2.0 OR MIT
+
+pub struct decoder? implements base.token_decoder(
+        end_of_data  : base.bool,
+        started      : base.bool,
+        directive_at : base.bool,
+
+        state : base.u32,
+        depth : base.u32[..= 1024],
+
+        // frame_state[i] is the state to restore when the child frame at i + 1
+        // closes. frame_kind[i] is the kind of the frame at depth i.
+        frame_kind  : array[1025] base.u32,
+        frame_state : array[1025] base.u32,
+
+        name_kind   : base.u32,
+        number_kind : base.u32,
+
+        util : base.utility,
+)
+
+// Deprecated. Use get_quirk_u64 instead.
+pub func decoder.get_quirk(key: base.u32) base.u64 {
+    return this.get_quirk_u64(key: args.key)
+}
+
+// Deprecated. Use set_quirk_u64 instead.
+pub func decoder.set_quirk!(key: base.u32, value: base.u64) base.status {
+    var status : base.status
+    status = this.set_quirk_u64!(key: args.key, value: args.value)
+    return status
+}
+
+pub func decoder.get_quirk_u64(key: base.u32) base.u64 {
+    return 0
+}
+
+pub func decoder.set_quirk_u64!(key: base.u32, value: base.u64) base.status {
+    return base."#unsupported option"
+}
+
+pub func decoder.set_quirk_bytes!(key: base.u32, value: roslice base.u8) base.status {
+    return base."#unsupported option"
+}
+
+pub func decoder.workbuf_len() base.range_ii_u64 {
+    return this.util.empty_range_ii_u64()
+}
+
+pri func decoder.finish_object!() {
+    if this.frame_kind[this.depth] == FRAME_COLLECTION {
+        this.state = STATE_OBJECT_OR_COLLECTION_END
+    } else {
+        this.state = STATE_AFTER_OBJECT
+    }
+}
+
+pri func decoder.finish_leaf!() {
+    if (this.depth == 0) and (this.state == STATE_STATEMENT) {
+        this.state = STATE_PREDICATE
+    } else {
+        this.finish_object!()
+    }
+}
+
+pri func decoder.open_frame?(dst: base.token_writer, src: base.io_reader, kind: base.u32) {
+    if this.depth >= 1024 {
+        return "#unsupported recursion depth"
+    }
+    if args.kind == FRAME_BNODE {
+        this.emit_punctuation?(dst: args.dst, src: args.src,
+                value_minor: TOKEN_VALUE_MINOR__OPEN_BNODE, length: 1)
+        this.frame_state[this.depth] = this.state
+        if this.depth >= 1024 {
+            return "#unsupported recursion depth"
+        }
+        this.depth += 1
+        this.frame_kind[this.depth] = FRAME_BNODE
+        this.state = STATE_BNODE_INITIAL
+    } else {
+        this.emit_punctuation?(dst: args.dst, src: args.src,
+                value_minor: TOKEN_VALUE_MINOR__OPEN_COLLECTION, length: 1)
+        this.frame_state[this.depth] = this.state
+        if this.depth >= 1024 {
+            return "#unsupported recursion depth"
+        }
+        this.depth += 1
+        this.frame_kind[this.depth] = FRAME_COLLECTION
+        this.state = STATE_OBJECT_OR_COLLECTION_END
+    }
+}
+
+pri func decoder.close_frame?(dst: base.token_writer, src: base.io_reader) {
+    var closed_kind  : base.u32
+    var parent_state : base.u32
+
+    if this.depth <= 0 {
+        return "#bad input"
+    }
+    closed_kind = this.frame_kind[this.depth]
+    if closed_kind == FRAME_BNODE {
+        this.emit_punctuation?(dst: args.dst, src: args.src,
+                value_minor: TOKEN_VALUE_MINOR__CLOSE_BNODE, length: 1)
+    } else if closed_kind == FRAME_COLLECTION {
+        this.emit_punctuation?(dst: args.dst, src: args.src,
+                value_minor: TOKEN_VALUE_MINOR__CLOSE_COLLECTION, length: 1)
+    } else {
+        return "#bad input"
+    }
+
+    if this.depth <= 0 {
+        return "#bad input"
+    }
+    this.depth -= 1
+    parent_state = this.frame_state[this.depth]
+    this.state = parent_state
+    if (this.depth == 0) and (parent_state == STATE_STATEMENT) {
+        if closed_kind == FRAME_BNODE {
+            this.state = STATE_AFTER_BNODE_SUBJECT
+        } else {
+            this.state = STATE_PREDICATE
+        }
+    } else {
+        this.finish_object!()
+    }
+}
+
+pub func decoder.decode_tokens?(dst: base.token_writer, src: base.io_reader, workbuf: slice base.u8) {
+    var c8               : base.u8
+    var directive        : base.u64[..= 0x7_0000_0011]
+    var directive_length : base.u32[..= 7]
+    var boolean_length   : base.u32[..= 5]
+    var name_start       : base.bool
+    var verb_a           : base.bool
+
+    if this.end_of_data {
+        return base."@end of data"
+    }
+    if not this.started {
+        this.decode_leading?(dst: args.dst, src: args.src)
+        this.started = true
+    }
+
+    while true {
+        this.skip_filler?(dst: args.dst, src: args.src)
+        if args.src.length() <= 0 {
+            if not args.src.is_closed() {
+                yield? base."$short read"
+                continue
+            }
+            if (this.depth == 0) and (this.state == STATE_STATEMENT) {
+                this.end_of_data = true
+                return ok
+            }
+            return "#bad input"
+        }
+        c8 = args.src.peek_u8()
+        name_start = this.is_name_start!(src: args.src)
+
+        if this.state == STATE_STATEMENT {
+            if this.depth <> 0 {
+                return "#bad input"
+            }
+
+            // At a statement boundary, waiting for 8 bytes makes directive
+            // recognition straightforward. No valid non-empty Turtle document
+            // is shorter than 8 bytes.
+            if (args.src.length() < 8) and not args.src.is_closed() {
+                yield? base."$short read"
+                continue
+            }
+            directive = this.peek_directive!(src: args.src)
+            if directive <> 0 {
+                directive_length = (directive >> 32) as base.u32
+                this.directive_at = (directive_length == 7) or (directive_length == 5)
+                this.emit_punctuation?(dst: args.dst, src: args.src,
+                        value_minor: (directive & 0x1FF_FFFF) as base.u32,
+                        length: directive_length)
+                if (directive & 0xFFFF_FFFF) == (TOKEN_VALUE_MINOR__DIRECTIVE_PREFIX as base.u64) {
+                    this.state = STATE_PREFIX_NAME
+                } else {
+                    this.state = STATE_BASE_IRI
+                }
+                continue
+            }
+
+            if c8 == '<' {
+                this.decode_iri?(dst: args.dst, src: args.src)
+                this.finish_leaf!()
+            } else if name_start {
+                this.decode_name?(dst: args.dst, src: args.src,
+                        mode: TOKEN_VALUE_MINOR__PNAME)
+                if this.name_kind <> NAME_PNAME {
+                    return "#bad input"
+                }
+                this.finish_leaf!()
+            } else if c8 == '[' {
+                this.open_frame?(dst: args.dst, src: args.src, kind: FRAME_BNODE)
+            } else if c8 == '(' {
+                this.open_frame?(dst: args.dst, src: args.src, kind: FRAME_COLLECTION)
+            } else {
+                return "#bad input"
+            }
+            continue
+        }
+
+        if this.state == STATE_PREFIX_NAME {
+            this.decode_name?(dst: args.dst, src: args.src,
+                    mode: TOKEN_VALUE_MINOR__PREFIX_NAME)
+            if this.name_kind <> NAME_PNAME {
+                return "#bad input"
+            }
+            this.state = STATE_PREFIX_IRI
+            continue
+        }
+
+        if (this.state == STATE_PREFIX_IRI) or (this.state == STATE_BASE_IRI) {
+            if c8 <> '<' {
+                return "#bad input"
+            }
+            this.decode_iri?(dst: args.dst, src: args.src)
+            if this.directive_at {
+                this.state = STATE_DIRECTIVE_DOT
+            } else {
+                this.state = STATE_STATEMENT
+            }
+            continue
+        }
+
+        if this.state == STATE_DIRECTIVE_DOT {
+            if c8 <> '.' {
+                return "#bad input"
+            }
+            this.emit_punctuation?(dst: args.dst, src: args.src,
+                    value_minor: TOKEN_VALUE_MINOR__DOT, length: 1)
+            this.state = STATE_STATEMENT
+            continue
+        }
+
+        if this.state == STATE_AFTER_BNODE_SUBJECT {
+            if c8 == '.' {
+                this.emit_punctuation?(dst: args.dst, src: args.src,
+                        value_minor: TOKEN_VALUE_MINOR__DOT, length: 1)
+                this.state = STATE_STATEMENT
+                continue
+            }
+            this.state = STATE_PREDICATE
+            continue
+        }
+
+        if this.state == STATE_BNODE_INITIAL {
+            if (this.frame_kind[this.depth] <> FRAME_BNODE) or (this.depth <= 0) {
+                return "#bad input"
+            }
+            if c8 == ']' {
+                this.close_frame?(dst: args.dst, src: args.src)
+            } else if c8 == '=' {
+                // Serd's named-anonymous-node extension: [ == IRI ; ... ].
+                if (args.src.length() < 2) and not args.src.is_closed() {
+                    yield? base."$short read"
+                    continue
+                }
+                if args.src.length() < 2 {
+                    return "#bad input"
+                }
+                if args.src.peek_u8_at(offset: 1) <> '=' {
+                    return "#bad input"
+                }
+                this.emit_punctuation?(dst: args.dst, src: args.src,
+                        value_minor: TOKEN_VALUE_MINOR__ANON_NAME, length: 2)
+                this.state = STATE_ANON_NAME
+            } else {
+                this.state = STATE_PREDICATE
+            }
+            continue
+        }
+
+        if this.state == STATE_ANON_NAME {
+            if c8 == '<' {
+                this.decode_iri?(dst: args.dst, src: args.src)
+            } else if name_start {
+                this.decode_name?(dst: args.dst, src: args.src,
+                        mode: TOKEN_VALUE_MINOR__PNAME)
+                if this.name_kind <> NAME_PNAME {
+                    return "#bad input"
+                }
+            } else {
+                return "#bad input"
+            }
+            this.state = STATE_ANON_NAME_SEMICOLON
+            continue
+        }
+
+        if this.state == STATE_ANON_NAME_SEMICOLON {
+            if c8 <> ';' {
+                return "#bad input"
+            }
+            this.emit_punctuation?(dst: args.dst, src: args.src,
+                    value_minor: TOKEN_VALUE_MINOR__SEMICOLON, length: 1)
+            this.state = STATE_PREDICATE
+            continue
+        }
+
+        if this.state == STATE_PREDICATE_OR_END {
+            if c8 == ';' {
+                this.emit_punctuation?(dst: args.dst, src: args.src,
+                        value_minor: TOKEN_VALUE_MINOR__SEMICOLON, length: 1)
+                continue
+            } else if (c8 == '.') and (this.depth == 0) {
+                this.emit_punctuation?(dst: args.dst, src: args.src,
+                        value_minor: TOKEN_VALUE_MINOR__DOT, length: 1)
+                this.state = STATE_STATEMENT
+                continue
+            } else if (c8 == ']') and (this.depth > 0) and
+                    (this.frame_kind[this.depth] == FRAME_BNODE) {
+                this.close_frame?(dst: args.dst, src: args.src)
+                continue
+            }
+            this.state = STATE_PREDICATE
+            continue
+        }
+
+        if this.state == STATE_PREDICATE {
+            if c8 == '<' {
+                this.decode_iri?(dst: args.dst, src: args.src)
+            } else if c8 == 'a' {
+                if (args.src.length() < 2) and not args.src.is_closed() {
+                    yield? base."$short read"
+                    continue
+                }
+                verb_a = this.peek_a!(src: args.src)
+                if verb_a {
+                    this.emit_punctuation?(dst: args.dst, src: args.src,
+                            value_minor: TOKEN_VALUE_MINOR__VERB_A, length: 1)
+                } else {
+                    this.decode_name?(dst: args.dst, src: args.src,
+                            mode: TOKEN_VALUE_MINOR__PNAME)
+                    if this.name_kind <> NAME_PNAME {
+                        return "#bad input"
+                    }
+                }
+            } else {
+                this.decode_name?(dst: args.dst, src: args.src,
+                        mode: TOKEN_VALUE_MINOR__PNAME)
+                if this.name_kind <> NAME_PNAME {
+                    return "#bad input"
+                }
+            }
+            this.state = STATE_OBJECT
+            continue
+        }
+
+        if this.state == STATE_OBJECT_OR_COLLECTION_END {
+            if c8 == ')' {
+                if (this.depth <= 0) or
+                        (this.frame_kind[this.depth] <> FRAME_COLLECTION) {
+                    return "#bad input"
+                }
+                this.close_frame?(dst: args.dst, src: args.src)
+                continue
+            }
+            this.state = STATE_OBJECT
+            // fall through.
+        }
+
+        if this.state == STATE_OBJECT {
+            if c8 == '<' {
+                this.decode_iri?(dst: args.dst, src: args.src)
+                this.finish_object!()
+            } else if name_start {
+                // true and false are the only bare words valid as objects.
+                if ((c8 == 't') or (c8 == 'f')) and
+                        (args.src.length() < 7) and not args.src.is_closed() {
+                    yield? base."$short read"
+                    continue
+                }
+                boolean_length = this.peek_boolean!(src: args.src)
+                if boolean_length > 0 {
+                    this.emit_text_fixed?(dst: args.dst, src: args.src,
+                            value_minor: TOKEN_VALUE_MINOR__BOOLEAN,
+                            length: boolean_length)
+                } else {
+                    this.decode_name?(dst: args.dst, src: args.src,
+                            mode: TOKEN_VALUE_MINOR__PNAME)
+                    if this.name_kind <> NAME_PNAME {
+                        return "#bad input"
+                    }
+                }
+                this.finish_object!()
+            } else if (c8 == '"') or (c8 == 0x27) {
+                this.decode_string?(dst: args.dst, src: args.src)
+                this.finish_object!()
+            } else if (c8 == '+') or (c8 == '-') or (c8 == '.') or
+                    ((c8 >= '0') and (c8 <= '9')) {
+                this.decode_number?(dst: args.dst, src: args.src)
+                this.finish_object!()
+            } else if c8 == '[' {
+                this.open_frame?(dst: args.dst, src: args.src, kind: FRAME_BNODE)
+            } else if c8 == '(' {
+                this.open_frame?(dst: args.dst, src: args.src, kind: FRAME_COLLECTION)
+            } else {
+                return "#bad input"
+            }
+            continue
+        }
+
+        if this.state == STATE_AFTER_OBJECT {
+            if c8 == ',' {
+                this.emit_punctuation?(dst: args.dst, src: args.src,
+                        value_minor: TOKEN_VALUE_MINOR__COMMA, length: 1)
+                this.state = STATE_OBJECT
+            } else if c8 == ';' {
+                this.emit_punctuation?(dst: args.dst, src: args.src,
+                        value_minor: TOKEN_VALUE_MINOR__SEMICOLON, length: 1)
+                this.state = STATE_PREDICATE_OR_END
+            } else if (c8 == '.') and (this.depth == 0) {
+                this.emit_punctuation?(dst: args.dst, src: args.src,
+                        value_minor: TOKEN_VALUE_MINOR__DOT, length: 1)
+                this.state = STATE_STATEMENT
+            } else if (c8 == ']') and (this.depth > 0) and
+                    (this.frame_kind[this.depth] == FRAME_BNODE) {
+                this.close_frame?(dst: args.dst, src: args.src)
+            } else {
+                return "#bad input"
+            }
+            continue
+        }
+
+        return "#bad input"
+    }
+}
