@@ -118,7 +118,7 @@ pri func decoder.do_decode_image_config?(dst: nptr base.image_config, src: base.
                 width: this.width,
                 height: this.height,
                 first_frame_io_position: 3,
-                first_frame_is_opaque: true)
+                first_frame_is_opaque: this.color < 3)
     }
 
     this.call_sequence = 0x20
