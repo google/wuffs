@@ -175,8 +175,9 @@ var Consts = [...]struct {
 
 	{t.IDU32, "1", "QUIRK_IGNORE_ANIMATION"},
 	{t.IDU32, "2", "QUIRK_IGNORE_CHECKSUM"},
-	{t.IDU32, "3", "QUIRK_QUALITY"},
-	{t.IDU32, "4", "QUIRK_SOURCE_LENGTH"},
+	{t.IDU32, "3", "QUIRK_PASSWORD"},
+	{t.IDU32, "4", "QUIRK_QUALITY"},
+	{t.IDU32, "5", "QUIRK_SOURCE_LENGTH"},
 
 	// ----
 
@@ -311,6 +312,8 @@ var Statuses = [...]string{
 	`"#no more information"`,
 	`"#not enough data"`,
 	`"#out of bounds"`,
+	`"#password is incorrect"`,
+	`"#password required"`,
 	`"#unsupported image dimension"`,
 	`"#unsupported method"`,
 	`"#unsupported option"`,

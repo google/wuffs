@@ -615,6 +615,8 @@ extern const char wuffs_base__error__interleaved_coroutine_calls[];
 extern const char wuffs_base__error__no_more_information[];
 extern const char wuffs_base__error__not_enough_data[];
 extern const char wuffs_base__error__out_of_bounds[];
+extern const char wuffs_base__error__password_is_incorrect[];
+extern const char wuffs_base__error__password_required[];
 extern const char wuffs_base__error__unsupported_image_dimension[];
 extern const char wuffs_base__error__unsupported_method[];
 extern const char wuffs_base__error__unsupported_option[];
@@ -985,9 +987,11 @@ typedef struct wuffs_base__transform__output__struct {
 
 #define WUFFS_BASE__QUIRK_IGNORE_CHECKSUM 2
 
-#define WUFFS_BASE__QUIRK_QUALITY 3
+#define WUFFS_BASE__QUIRK_PASSWORD 3
 
-#define WUFFS_BASE__QUIRK_SOURCE_LENGTH 4
+#define WUFFS_BASE__QUIRK_QUALITY 4
+
+#define WUFFS_BASE__QUIRK_SOURCE_LENGTH 5
 
 // --------
 
@@ -21078,6 +21082,8 @@ const char wuffs_base__error__interleaved_coroutine_calls[] = "#base: interleave
 const char wuffs_base__error__no_more_information[] = "#base: no more information";
 const char wuffs_base__error__not_enough_data[] = "#base: not enough data";
 const char wuffs_base__error__out_of_bounds[] = "#base: out of bounds";
+const char wuffs_base__error__password_is_incorrect[] = "#base: password is incorrect";
+const char wuffs_base__error__password_required[] = "#base: password required";
 const char wuffs_base__error__unsupported_image_dimension[] = "#base: unsupported image dimension";
 const char wuffs_base__error__unsupported_method[] = "#base: unsupported method";
 const char wuffs_base__error__unsupported_option[] = "#base: unsupported option";
@@ -58610,7 +58616,7 @@ wuffs_jpeg__decoder__get_quirk_u64(
     return 0;
   }
 
-  if (a_key == 3u) {
+  if (a_key == 4u) {
     if (self->private_impl.f_use_lower_quality) {
       return 18446744073709551615u;
     }
@@ -58640,7 +58646,7 @@ wuffs_jpeg__decoder__set_quirk_u64(
         : wuffs_base__error__initialize_not_called);
   }
 
-  if (a_key == 3u) {
+  if (a_key == 4u) {
     self->private_impl.f_use_lower_quality = (a_value >= 9223372036854775808u);
     return wuffs_base__make_status(NULL);
   } else if (a_key == 1162824704u) {
@@ -90101,7 +90107,7 @@ wuffs_vp8__decoder__get_quirk_u64(
     return 0;
   }
 
-  if (a_key == 4u) {
+  if (a_key == 5u) {
     return self->private_impl.f_quirk_source_length;
   } else if (a_key == 1836840960u) {
     if (self->private_impl.f_quirk_has_alpha_side_channel) {
@@ -90134,7 +90140,7 @@ wuffs_vp8__decoder__set_quirk_u64(
   uint32_t v_w = 0;
   uint32_t v_h = 0;
 
-  if (a_key == 4u) {
+  if (a_key == 5u) {
     if ((a_value & 1u) == 0u) {
       if (a_value != 0u) {
         return wuffs_base__make_status(wuffs_vp8__error__bad_quirk_source_length);
@@ -95899,7 +95905,7 @@ wuffs_webp__decoder__do_decode_image_config_limited(
     }
     self->private_impl.f_sub_chunk_has_padding = ((self->private_impl.f_sub_chunk_length & 1u) != 0u);
     if (self->private_impl.f_variant == 1u) {
-      wuffs_vp8__decoder__set_quirk_u64(&self->private_data.f_vp8, 4u, ((((uint64_t)(self->private_impl.f_sub_chunk_length)) << 1u) | 1u));
+      wuffs_vp8__decoder__set_quirk_u64(&self->private_data.f_vp8, 5u, ((((uint64_t)(self->private_impl.f_sub_chunk_length)) << 1u) | 1u));
     } else if (self->private_impl.f_variant == 2u) {
     } else if (self->private_impl.f_sub_chunk_length != 10u) {
       status = wuffs_base__make_status(wuffs_webp__error__bad_header);
@@ -96233,7 +96239,7 @@ wuffs_webp__decoder__do_decode_image_config_limited_vp8x(
     self->private_impl.f_workbuf_offset_for_transform[1u] = ((4u * self->private_impl.f_width * self->private_impl.f_height) + v_transform_size);
     self->private_impl.f_workbuf_offset_for_transform[2u] = ((4u * self->private_impl.f_width * self->private_impl.f_height) + (2u * v_transform_size));
     self->private_impl.f_workbuf_offset_for_transform[3u] = ((4u * self->private_impl.f_width * self->private_impl.f_height) + (3u * v_transform_size));
-    v_status = wuffs_vp8__decoder__set_quirk_u64(&self->private_data.f_vp8, 4u, ((((uint64_t)(self->private_impl.f_riff_chunk_length)) << 1u) | 1u));
+    v_status = wuffs_vp8__decoder__set_quirk_u64(&self->private_data.f_vp8, 5u, ((((uint64_t)(self->private_impl.f_riff_chunk_length)) << 1u) | 1u));
     if ( ! wuffs_base__status__is_ok(&v_status)) {
       status = wuffs_base__make_status(wuffs_webp__error__unsupported_webp_file);
       goto exit;
@@ -96658,7 +96664,7 @@ wuffs_webp__decoder__do_decode_frame(
         }
         wuffs_vp8__decoder__set_quirk_u64(&self->private_data.f_vp8, 1836840960u, 1u);
       } else if (self->private_impl.f_sub_chunk_type == 540561494u) {
-        wuffs_vp8__decoder__set_quirk_u64(&self->private_data.f_vp8, 4u, ((((uint64_t)(self->private_impl.f_sub_chunk_length)) << 1u) | 1u));
+        wuffs_vp8__decoder__set_quirk_u64(&self->private_data.f_vp8, 5u, ((((uint64_t)(self->private_impl.f_sub_chunk_length)) << 1u) | 1u));
         self->private_impl.f_variant = 129u;
         break;
       } else if (self->private_impl.f_sub_chunk_type == 1278758998u) {
