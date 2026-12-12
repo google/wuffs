@@ -679,19 +679,34 @@ pri func decoder.init_huff!(which: base.u32[..= 1], n_codes0: base.u32[..= 288],
         // RFC section 3.2.7 says "If only one distance code is used, it is
         // encoded using one bit, not zero bits; in this case there is a single
         // code length of one, with one unused code."
-        if (args.which == 1) and (counts[1] == 1) and
-                (((counts[0] as base.u32) + args.n_codes0 + 1) == args.n_codes1) {
-
+        //
+        // That spec snippet says "distance code", not "distance or lit/len
+        // code", but the zlib-the-library implementation also extends the
+        // exception to the lit/len Huffman table.
+        //
+        // args.base_symbol being:
+        //  - 0x000 means the H-D  table and so args.which should be 1.
+        //  - 0x101 means the H-L  table and so args.which should be 0.
+        //  - 0xFFF means the H-CL table and so args.which should be 0.
+        if (counts[1] <> 1) or (((counts[0] as base.u32) + args.n_codes0 + 1) <> args.n_codes1) {
+            // No-op.
+        } else if args.base_symbol == 0 {
             i = 0
             while i <= 29 {
                 if this.code_lengths[args.n_codes0 + i] == 1 {
                     this.n_huffs_bits[1] = 1
                     this.huffs[1][0] = DCODE_MAGIC_NUMBERS[i] | 1
-                    this.huffs[1][1] = DCODE_MAGIC_NUMBERS[31] | 1
+                    // 0x0800_0001 also equals DCODE_MAGIC_NUMBERS[31] | 1.
+                    this.huffs[1][1] = 0x0800_0001
                     return ok
                 }
                 i += 1
             }
+        } else if args.base_symbol == 257 {
+            this.n_huffs_bits[0] = 1
+            this.huffs[0][0] = 0x2000_0001  // code length = 1 | End-of-block.
+            this.huffs[0][1] = 0x0800_0001  // code length = 1 | Invalid.
+            return ok
         }
         return "#bad Huffman code (under-subscribed)"
     }

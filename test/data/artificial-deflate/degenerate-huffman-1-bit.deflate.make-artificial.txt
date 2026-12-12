@@ -20,7 +20,7 @@ blockDynamicHuffman (nonFinal) {
 	huffman Distance {
 		# Incomplete. There is no key/value pair whose value starts with "1".
 		#
-		# The sole key/value pair is also unused. (The one below is used.)
+		# The sole key/value pair is also unused.
 		0 0
 		incomplete
 	}
@@ -29,7 +29,7 @@ blockDynamicHuffman (nonFinal) {
 	endOfBlock
 }
 
-blockDynamicHuffman (final) {
+blockDynamicHuffman (nonFinal) {
 	huffman CodeLength {
 		0  00
 		1  01
@@ -52,7 +52,7 @@ blockDynamicHuffman (final) {
 	huffman Distance {
 		# Incomplete. There is no key/value pair whose value starts with "1".
 		#
-		# The sole key/value pair is also used. (The one above is unused.)
+		# The sole key/value pair is also used.
 		#
 		# Per the second table in RFC 1951 section 3.2.5. "Compressed blocks
 		# (length and distance codes)", code 3 means a distance of 4.
@@ -62,5 +62,30 @@ blockDynamicHuffman (final) {
 
 	literal "ABCD"
 	len 3 dist 4
+	endOfBlock
+}
+
+blockDynamicHuffman (final) {
+	huffman CodeLength {
+		1  0
+		18 1
+	}
+
+	huffman Literal/Length {
+		# Incomplete. There is no key/value pair whose value starts with "1".
+		#
+		# 256=EOB.
+		256 0
+		incomplete
+	}
+
+	huffman Distance {
+		# Incomplete. There is no key/value pair whose value starts with "1".
+		#
+		# The sole key/value pair is also unused.
+		0 0
+		incomplete
+	}
+
 	endOfBlock
 }

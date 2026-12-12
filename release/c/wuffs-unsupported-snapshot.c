@@ -47007,17 +47007,23 @@ wuffs_deflate__decoder__init_huff(
     v_i += 1u;
   }
   if (v_remaining != 0u) {
-    if ((a_which == 1u) && (v_counts[1u] == 1u) && ((((uint32_t)(v_counts[0u])) + a_n_codes0 + 1u) == a_n_codes1)) {
+    if ((v_counts[1u] != 1u) || ((((uint32_t)(v_counts[0u])) + a_n_codes0 + 1u) != a_n_codes1)) {
+    } else if (a_base_symbol == 0u) {
       v_i = 0u;
       while (v_i <= 29u) {
         if (self->private_data.f_code_lengths[(a_n_codes0 + v_i)] == 1u) {
           self->private_impl.f_n_huffs_bits[1u] = 1u;
           self->private_data.f_huffs[1u][0u] = (WUFFS_DEFLATE__DCODE_MAGIC_NUMBERS[v_i] | 1u);
-          self->private_data.f_huffs[1u][1u] = (WUFFS_DEFLATE__DCODE_MAGIC_NUMBERS[31u] | 1u);
+          self->private_data.f_huffs[1u][1u] = 134217729u;
           return wuffs_base__make_status(NULL);
         }
         v_i += 1u;
       }
+    } else if (a_base_symbol == 257u) {
+      self->private_impl.f_n_huffs_bits[0u] = 1u;
+      self->private_data.f_huffs[0u][0u] = 536870913u;
+      self->private_data.f_huffs[0u][1u] = 134217729u;
+      return wuffs_base__make_status(NULL);
     }
     return wuffs_base__make_status(wuffs_deflate__error__bad_huffman_code_under_subscribed);
   }

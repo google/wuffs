@@ -55,7 +55,7 @@ Decode the H-D Huffman table (NumDCodes = 1):
 The H-D Huffman table is:
 "0" -> Distance code 0
 This table is incomplete: there is no entry starting with a "1" bit. It is
-therefore degenerate, but not used in the first Dynamic Huffman block.
+therefore degenerate, but not used in this Dynamic Huffman block.
 
 Apply H-L and H-D.
 
@@ -63,14 +63,14 @@ Apply H-L and H-D.
     000013  0x000D  .       0x89    0b_..0._....  lcode:  111  literal 'o'
     000013  0x000D  .       0x89    0b_.0.._....  lcode:  111  literal 'o'
     000013  0x000D  .       0x89    0b_1..._....  lcode:  256  end of block
-    000014  0x000E  .       0x1B    0b_...._...1
+    000014  0x000E  .       0x19    0b_...._...1
 
 ---
 
-The second Dynamic Huffman block (the final one) continues after that.
+The second Dynamic Huffman block continues after that.
 
-    000014  0x000E  .       0x1B    0b_...._101.  Dynamic Huffman block, final
-    000014  0x000E  .       0x1B    0b_0001_....  NumLCodes: 258
+    000014  0x000E  .       0x19    0b_...._100.  Dynamic Huffman block, non-final
+    000014  0x000E  .       0x19    0b_0001_....  NumLCodes: 258
     000015  0x000F  .       0x86    0b_...._...0
     000015  0x000F  .       0x86    0b_..00_011.  NumDCodes: 4
     000015  0x000F  .       0x86    0b_10.._....  NumCLCodeLengths: 18
@@ -130,7 +130,7 @@ Decode the H-D Huffman table (NumDCodes = 4):
 The H-D Huffman table is:
 "0" -> Distance code 3
 This table is incomplete: there is no entry starting with a "1" bit. It is
-therefore degenerate, but still used in the second Dynamic Huffman block.
+therefore degenerate, but still used in this Dynamic Huffman block.
 
 Apply H-L and H-D.
 
@@ -142,4 +142,56 @@ Apply H-L and H-D.
     000031  0x001F  .       0x2E    0b_..10_....  lcode:  257  length:   3
     000031  0x001F  .       0x2E    0b_.0.._....  dcode:    3  distance: 4
     000031  0x001F  .       0x2E    0b_0..._....  lcode:  256  end of block
-    000032  0x0020  .       0x00    0b_...._...0
+    000032  0x0020  .       0x0A    0b_...._...0
+
+---
+
+The third Dynamic Huffman block continues after that.
+
+    000032  0x0020  .       0x0A    0b_...._101.  Dynamic Huffman block, final.
+    000032  0x0020  .       0x0A    0b_0000_....  NumLCodes: 257
+    000033  0x0021  .       0x80    0b_...._...0
+    000033  0x0021  .       0x80    0b_..00_000.  NumDCodes: 1
+    000033  0x0021  .       0x80    0b_10.._....  NumCLCodeLengths: 18
+    000034  0x0022  .       0x03    0b_...._..11
+
+Decode the H-CL Huffman table (NumCLCodeLengths = 18). Recall the peculiar
+code_order: 16, 17, 18, 0, 8, ..., 2, 14, 1, 15:
+
+    000034  0x0022  .       0x03    0b_0000_00..  CLCodeLengths: 18 x 3 bits
+    000035  0x0023  .       0x01    0b_0000_0001    CLCLs[ 1] is 1
+    000036  0x0024  .       0x00    0b_0000_0000    CLCLs[18] is 1
+    000037  0x0025  .       0x00    0b_0000_0000
+    000038  0x0026  .       0x00    0b_0000_0000
+    000039  0x0027  .       0x00    0b_0000_0000
+    000040  0x0028          0x20    0b_0010_0000
+
+The H-CL Huffman table is:
+"0" -> CodeLength=1
+"1" -> CodeLength=18 which means a block of (11 + 7_extra_bits) zeroes
+
+Decode the H-L Huffman table (NumLCodes = 257):
+
+    000041  0x0029  .       0xFF    0b_1111_1111  "1" is CL=18: 11+7extra
+    .                                             7extra=l27: 138 zeroes
+    000042  0x002A  .       0xD7    0b_1101_0111  "1" is CL=18: 11+7extra
+    .                                             7extra=107: 118 zeroes
+    000043  0x002B  .       0x00    0b_...._...0  "0" is CL=1 (256=EOB)
+
+The H-L Huffman table is:
+"0" -> EOB
+This table is incomplete: there is no entry starting with a "1" bit. It is
+therefore degenerate, but still used in this Dynamic Huffman block.
+
+Decode the H-D Huffman table (NumDCodes = 1):
+
+    000043  0x002B  .       0x00    0b_...._..0.  "0" is CL=1 (DCode 0)
+
+The H-D Huffman table is:
+"0" -> Distance code 0
+This table is incomplete: there is no entry starting with a "1" bit. It is
+therefore degenerate, but not used in this Dynamic Huffman block.
+
+Apply H-L and H-D.
+
+    000043  0x002B  .       0x00    0b_...._.0..  lcode:  256  end of block
