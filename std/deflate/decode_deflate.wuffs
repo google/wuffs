@@ -649,9 +649,14 @@ pri func decoder.init_huff!(which: base.u32[..= 1], n_codes0: base.u32[..= 288],
         //
         // RFC section 3.2.7 says "One distance code of zero bits means that
         // there are no distance codes used at all (the data is all literals)."
-        if (counts[0] == 1) and (args.which == 1) {
+        //
+        // That spec snippet says "One distance code", not "One or more
+        // distance codes", but the zlib-the-library implementation also
+        // extends the exception to multiple zero-bit distance codes.
+        if args.which == 1 {
             this.n_huffs_bits[1] = 0
-            this.huffs[1][0] = DCODE_MAGIC_NUMBERS[31] | 1
+            // 0x0800_0001 also equals DCODE_MAGIC_NUMBERS[31] | 1.
+            this.huffs[1][0] = 0x0800_0001
             return ok
         }
         return "#no Huffman codes"

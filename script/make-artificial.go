@@ -345,7 +345,7 @@ var deflateGlobals struct {
 
 	// DHH (Dynamic Huffman, inside a Huffman table) state.
 	prevLine   string
-	empty      bool
+	empty      uint32
 	etcetera   bool
 	incomplete bool
 }
@@ -354,12 +354,12 @@ func deflateGlobalsClearDynamicHuffmanState() {
 	deflateGlobals.whichHuffman = 0
 	deflateGlobals.huffmans = [4]deflateHuffmanTable{}
 	deflateGlobals.prevLine = ""
-	deflateGlobals.empty = false
+	deflateGlobals.empty = 0
 	deflateGlobals.etcetera = false
 	deflateGlobals.incomplete = false
 }
 
-func deflateGlobalsCountCodes() (numLCodes uint32, numDCodes uint32, numCLCodeLengths uint32, retErr error) {
+func deflateGlobalsCountCodes(empty uint32) (numLCodes uint32, numDCodes uint32, numCLCodeLengths uint32, retErr error) {
 	for k := range deflateGlobals.huffmans[2] {
 		if numLCodes < (k + 1) {
 			numLCodes = (k + 1)
@@ -375,7 +375,7 @@ func deflateGlobalsCountCodes() (numLCodes uint32, numDCodes uint32, numCLCodeLe
 	// An empty Distance table still needs at least one (zero-valued) code
 	// length.
 	if numDCodes < 1 {
-		numDCodes = 1
+		numDCodes = empty
 	}
 
 	for k := range deflateGlobals.huffmans[1] {
@@ -414,8 +414,8 @@ func deflateGlobalsIsHuffmanCanonical() bool {
 		pairs = append(pairs, pair{k, v})
 	}
 	if len(pairs) == 0 {
-		return g.empty
-	} else if g.empty {
+		return g.empty > 0
+	} else if g.empty > 0 {
 		return false
 	}
 
@@ -463,9 +463,9 @@ func deflateGlobalsIsHuffmanCanonical() bool {
 	return true
 }
 
-func deflateGlobalsWriteDynamicHuffmanTables() error {
+func deflateGlobalsWriteDynamicHuffmanTables(empty uint32) error {
 	g := &deflateGlobals
-	numLCodes, numDCodes, numCLCodeLengths, err := deflateGlobalsCountCodes()
+	numLCodes, numDCodes, numCLCodeLengths, err := deflateGlobalsCountCodes(empty)
 	if err != nil {
 		return err
 	}
@@ -788,16 +788,17 @@ outer:
 		if !deflateGlobalsIsHuffmanCanonical() {
 			return nil, fmt.Errorf(`"huffman %s" is non-canonical`, deflateHuffmanNames[g.whichHuffman])
 		}
+		empty := g.empty
 		g.whichHuffman = 0
 		g.prevLine = ""
-		g.empty = false
+		g.empty = 0
 		g.etcetera = false
 		g.incomplete = false
 
 		// If we have all three Huffman tables, write them.
 		for i := 1; ; i++ {
 			if i == 4 {
-				if err := deflateGlobalsWriteDynamicHuffmanTables(); err != nil {
+				if err := deflateGlobalsWriteDynamicHuffmanTables(empty); err != nil {
 					return nil, err
 				}
 				break
@@ -809,14 +810,18 @@ outer:
 
 		return stateDeflateDynamicHuffman, nil
 
-	case line == "empty":
+	case (line == "empty1") || (line == "empty2"):
 		if g.whichHuffman != 3 {
 			return nil, fmt.Errorf(`only "huffman Distance" can be empty`)
 		} else if g.huffmans[3] != nil {
-			return nil, fmt.Errorf(`"empty" stated twice`)
+			return nil, fmt.Errorf(`"emptyN" stated twice`)
 		}
 		g.huffmans[3] = deflateHuffmanTable{}
-		g.empty = true
+		if line == "empty1" {
+			g.empty = 1
+		} else {
+			g.empty = 2
+		}
 		return stateDeflateDynamicHuffmanHuffman, nil
 
 	case line == "etcetera":
