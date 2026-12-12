@@ -30,6 +30,11 @@ pub struct decoder? implements base.image_decoder(
 
         nie_config : base.u32,
 
+        // padding is the number of NIA inter-frame padding bytes: 4 if (and
+        // only if) there are 4 (not 8) bytes per pixel and both the width and
+        // height are odd. Otherwise, it is 0.
+        padding : base.u32[..= 4],
+
         num_animation_loops_value : base.u32,
 
         prev_duration : base.u64[..= 0x7FFF_FFFF_FFFF_FFFF],
@@ -126,6 +131,14 @@ pri func decoder.do_decode_image_config?(dst: nptr base.image_config, src: base.
         return base."#unsupported image dimension"
     }
     this.height = a
+
+    if this.animated and
+            ((this.width & 1) <> 0) and
+            ((this.height & 1) <> 0) and
+            (this.pixfmt <> base.PIXEL_FORMAT__BGRA_NONPREMUL_4X16LE) and
+            (this.pixfmt <> base.PIXEL_FORMAT__BGRA_PREMUL_4X16LE) {
+        this.padding = 4
+    }
 
     if args.dst <> nullptr {
         args.dst.set!(
@@ -251,7 +264,7 @@ pri func decoder.skip_frame?(src: base.io_reader) {
         src_bytes_per_pixel = 4
     }
 
-    args.src.skip?(n: src_bytes_per_pixel * (this.width as base.u64) * (this.height as base.u64))
+    args.src.skip?(n: (src_bytes_per_pixel * (this.width as base.u64) * (this.height as base.u64)) + (this.padding as base.u64))
 
     if this.animated {
         this.num_decoded_frames_value ~sat+= 1
@@ -311,6 +324,8 @@ pri func decoder.do_decode_frame?(dst: ptr base.pixel_buffer, src: base.io_reade
     }
 
     if this.animated {
+        args.src.skip?(n: this.padding as base.u64)
+
         // If the animation has N frames, we want decoder.num_animation_loops
         // to report the final value whether after (N+1) decode_frame_config
         // calls or after N decode_frame calls.

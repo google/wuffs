@@ -264,6 +264,122 @@ do_test_wuffs_nie_decode_animation(bool call_decode_frame) {
   return NULL;
 }
 
+// test_wuffs_nie_decode_animation_odd_dimensions decodes a 2 frame, 1×1 pixel
+// NIA image. Per the NIA specification, 4 (not 8) bytes per pixel and an odd
+// width and an odd height means that each frame's NIE image is followed by 4
+// bytes of padding.
+const char*  //
+test_wuffs_nie_decode_animation_odd_dimensions() {
+  CHECK_FOCUS(__func__);
+
+  for (int c = 0; c < 2; c++) {
+    bool call_decode_frame = c > 0;
+
+    uint8_t src_bytes[] = {
+        // NIA header: magic, version-and-configuration, width, height.
+        0x6E, 0xC3, 0xAF, 0x41, 0xFF, 0x62, 0x6E, 0x34,  //
+        0x01, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00,  //
+        // Frame #0: CDD (1 second), NIE image, padding.
+        0x00, 0x9A, 0x0E, 0x2A, 0x00, 0x00, 0x00, 0x00,  //
+        0x6E, 0xC3, 0xAF, 0x45, 0xFF, 0x62, 0x6E, 0x34,  //
+        0x01, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00,  //
+        0xFF, 0x00, 0x00, 0xFF,                          // Blue.
+        0x00, 0x00, 0x00, 0x00,                          //
+        // Frame #1: CDD (3 seconds), NIE image, padding.
+        0x00, 0xCE, 0x2B, 0x7E, 0x00, 0x00, 0x00, 0x00,  //
+        0x6E, 0xC3, 0xAF, 0x45, 0xFF, 0x62, 0x6E, 0x34,  //
+        0x01, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00,  //
+        0x00, 0xFF, 0x00, 0xFF,                          // Green.
+        0x00, 0x00, 0x00, 0x00,                          //
+        // NIA footer: LoopCount.
+        0x0A, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x80,  //
+    };
+    wuffs_base__io_buffer src =
+        wuffs_base__ptr_u8__reader(src_bytes, sizeof src_bytes, true);
+
+    wuffs_nie__decoder dec;
+    CHECK_STATUS("initialize",
+                 wuffs_nie__decoder__initialize(
+                     &dec, sizeof dec, WUFFS_VERSION,
+                     WUFFS_INITIALIZE__LEAVE_INTERNAL_BUFFERS_UNINITIALIZED));
+
+    wuffs_base__image_config ic = ((wuffs_base__image_config){});
+    CHECK_STATUS("decode_image_config",
+                 wuffs_nie__decoder__decode_image_config(&dec, &ic, &src));
+    wuffs_base__pixel_buffer pb = ((wuffs_base__pixel_buffer){});
+    CHECK_STATUS("set_from_slice", wuffs_base__pixel_buffer__set_from_slice(
+                                       &pb, &ic.pixcfg, g_pixel_slice_u8));
+
+    for (int i = 0; true; i++) {
+      wuffs_base__frame_config fc = ((wuffs_base__frame_config){});
+      wuffs_base__status status =
+          wuffs_nie__decoder__decode_frame_config(&dec, &fc, &src);
+      if (i >= 2) {
+        if (status.repr != wuffs_base__note__end_of_data) {
+          RETURN_FAIL(
+              "c=%d: i=%d: decode_frame_config: have \"%s\", want \"%s\"", c,
+              i, status.repr, wuffs_base__note__end_of_data);
+        }
+        break;
+      }
+      CHECK_STATUS("decode_frame_config", status);
+
+      {
+        static const uint64_t wants[] = {0x10, 0x30};
+        uint64_t have = wuffs_base__frame_config__io_position(&fc);
+        if (have != wants[i]) {
+          RETURN_FAIL("c=%d: i=%d: io_position: have %" PRIu64
+                      ", want %" PRIu64,
+                      c, i, have, wants[i]);
+        }
+      }
+
+      {
+        static const uint64_t wants[] = {
+            1 * WUFFS_BASE__FLICKS_PER_SECOND,
+            2 * WUFFS_BASE__FLICKS_PER_SECOND,
+        };
+        uint64_t have = wuffs_base__frame_config__duration(&fc);
+        if (have != wants[i]) {
+          RETURN_FAIL("c=%d: i=%d: duration: have %" PRIu64 ", want %" PRIu64,
+                      c, i, have, wants[i]);
+        }
+      }
+
+      if (!call_decode_frame) {
+        continue;
+      }
+
+      CHECK_STATUS("decode_frame",
+                   wuffs_nie__decoder__decode_frame(
+                       &dec, &pb, &src, WUFFS_BASE__PIXEL_BLEND__SRC,
+                       wuffs_base__empty_slice_u8(), NULL));
+
+      {
+        static const wuffs_base__color_u32_argb_premul wants[] = {
+            0xFF0000FFu,  // Blue.
+            0xFF00FF00u,  // Green.
+        };
+        wuffs_base__color_u32_argb_premul have =
+            wuffs_base__pixel_buffer__color_u32_at(&pb, 0, 0);
+        if (have != wants[i]) {
+          RETURN_FAIL("c=%d: i=%d: color: have 0x%08" PRIX32
+                      ", want 0x%08" PRIX32,
+                      c, i, have, wants[i]);
+        }
+      }
+    }
+
+    uint32_t num_loops = wuffs_nie__decoder__num_animation_loops(&dec);
+    if (num_loops != 10) {
+      RETURN_FAIL("c=%d: num_animation_loops: have %" PRIu32 ", want 10", c,
+                  num_loops);
+    }
+  }
+
+  return NULL;
+}
+
 const char*  //
 test_wuffs_nie_decode_animation_sans_decode_frame() {
   CHECK_FOCUS(__func__);
@@ -300,6 +416,7 @@ test_wuffs_nie_decode_animation_with_decode_frame() {
 
 proc g_tests[] = {
 
+    test_wuffs_nie_decode_animation_odd_dimensions,
     test_wuffs_nie_decode_animation_sans_decode_frame,
     test_wuffs_nie_decode_animation_with_decode_frame,
     test_wuffs_nie_decode_frame_config,

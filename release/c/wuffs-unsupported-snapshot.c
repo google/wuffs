@@ -14404,6 +14404,7 @@ struct wuffs_nie__decoder__struct {
     uint8_t f_call_sequence;
     bool f_animated;
     uint32_t f_nie_config;
+    uint32_t f_padding;
     uint32_t f_num_animation_loops_value;
     uint64_t f_prev_duration;
     uint64_t f_curr_duration;
@@ -14433,6 +14434,9 @@ struct wuffs_nie__decoder__struct {
     struct {
       uint64_t scratch;
     } s_skip_frame;
+    struct {
+      uint64_t scratch;
+    } s_do_decode_frame;
   } private_data;
 
 #ifdef __cplusplus
@@ -71979,6 +71983,13 @@ wuffs_nie__decoder__do_decode_image_config(
       goto exit;
     }
     self->private_impl.f_height = v_a;
+    if (self->private_impl.f_animated &&
+        ((self->private_impl.f_width & 1u) != 0u) &&
+        ((self->private_impl.f_height & 1u) != 0u) &&
+        (self->private_impl.f_pixfmt != 2164308923u) &&
+        (self->private_impl.f_pixfmt != 2181086139u)) {
+      self->private_impl.f_padding = 4u;
+    }
     if (a_dst != NULL) {
       wuffs_base__image_config__set(
           a_dst,
@@ -72447,7 +72458,7 @@ wuffs_nie__decoder__skip_frame(
     } else {
       v_src_bytes_per_pixel = 4u;
     }
-    self->private_data.s_skip_frame.scratch = (v_src_bytes_per_pixel * ((uint64_t)(self->private_impl.f_width)) * ((uint64_t)(self->private_impl.f_height)));
+    self->private_data.s_skip_frame.scratch = ((v_src_bytes_per_pixel * ((uint64_t)(self->private_impl.f_width)) * ((uint64_t)(self->private_impl.f_height))) + ((uint64_t)(self->private_impl.f_padding)));
     WUFFS_BASE__COROUTINE_SUSPENSION_POINT(1);
     if (self->private_data.s_skip_frame.scratch > ((uint64_t)(io2_a_src - iop_a_src))) {
       self->private_data.s_skip_frame.scratch -= ((uint64_t)(io2_a_src - iop_a_src));
@@ -72648,9 +72659,18 @@ wuffs_nie__decoder__do_decode_frame(
       WUFFS_BASE__COROUTINE_SUSPENSION_POINT_MAYBE_SUSPEND(2);
     }
     if (self->private_impl.f_animated) {
+      self->private_data.s_do_decode_frame.scratch = ((uint64_t)(self->private_impl.f_padding));
+      WUFFS_BASE__COROUTINE_SUSPENSION_POINT(3);
+      if (self->private_data.s_do_decode_frame.scratch > ((uint64_t)(io2_a_src - iop_a_src))) {
+        self->private_data.s_do_decode_frame.scratch -= ((uint64_t)(io2_a_src - iop_a_src));
+        iop_a_src = io2_a_src;
+        status = wuffs_base__make_status(wuffs_base__suspension__short_read);
+        goto suspend;
+      }
+      iop_a_src += self->private_data.s_do_decode_frame.scratch;
       while (((uint64_t)(io2_a_src - iop_a_src)) < 8u) {
         status = wuffs_base__make_status(wuffs_base__suspension__short_read);
-        WUFFS_BASE__COROUTINE_SUSPENSION_POINT_MAYBE_SUSPEND(3);
+        WUFFS_BASE__COROUTINE_SUSPENSION_POINT_MAYBE_SUSPEND(4);
       }
       v_c64 = wuffs_base__peek_u64le__no_bounds_check(iop_a_src);
       if ((v_c64 >> 32u) == 2147483648u) {
