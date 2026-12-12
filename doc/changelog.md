@@ -50,6 +50,8 @@ The LICENSE has changed from a single license (Apache 2) to a dual license
 - Halved the sizeof `wuffs_foo__bar::unique_ptr`.
 - Let `std/png` decode PNG color type 4 to `PIXEL_FORMAT__YA_NONPREMUL` (two
   channels) instead of `PIXEL_FORMAT__BGRA_NONPREMUL` (four channels).
+- Let `std/png` decode with `O(width)`, not just `O(width × height)`, work
+  buffer memory, if the caller wants less memory usage (but more time taken).
 - Reassigned `lib/base38` alphabet and numbers.
 - Removed the `std/gif -> std/lzw` dependency.
 - Removed `endwhile` keyword.

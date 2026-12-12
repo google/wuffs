@@ -18,14 +18,15 @@ pub struct decoder? implements base.image_decoder(
         // pass_bytes_per_row doesn't include the 1 byte for the per-row filter.
         pass_bytes_per_row : base.u64[..= 0x07FF_FFF8],
 
-        workbuf_wi            : base.u64,
-        workbuf_hist_pos_base : base.u64,
+        workbuf_wi       : base.u64,
+        workbuf_hist_pos : base.u64,
 
         // The inclusive upper bound, DECODER_WORKBUF_LEN_MAX_INCL_WORST_CASE, is
         // derived from the width and height upper bounds at up to 8 bytes per
         // pixel. It equals (((8 * M) + 1) * M), where M is 0x00FF_FFFF.
-        overall_workbuf_length : base.u64[..= 0x0007_FFFF_F100_0007],
-        pass_workbuf_length    : base.u64[..= 0x0007_FFFF_F100_0007],
+        workbuf_length_min_incl : base.u64[..= 0x0007_FFFF_F100_0007],
+        workbuf_length_max_incl : base.u64[..= 0x0007_FFFF_F100_0007],
+        pass_workbuf_length     : base.u64[..= 0x0007_FFFF_F100_0007],
 
         // The call sequence state machine is discussed in
         // (/doc/std/image-decoders-call-sequence.md).
@@ -63,6 +64,18 @@ pub struct decoder? implements base.image_decoder(
         metadata_is_zlib_compressed : base.bool,
 
         zlib_is_dirty : base.bool,
+
+        // one_row_at_a_time means that the caller has chosen better (smaller)
+        // memory use but worse (slower) performance, by passing a work buffer
+        // whose length is at the smaller end of workbuf_len's returned range.
+        one_row_at_a_time       : base.bool,
+        oraat_curr_row_workbuf0 : base.u32,
+        oraat_curr_row_workbuf1 : base.u32,
+        oraat_prev_row_workbuf0 : base.u32,
+        oraat_prev_row_workbuf1 : base.u32,
+        oraat_phase             : base.u32,
+
+        row_strip_y : base.u32,
 
         chunk_type       : base.u32,
         chunk_type_array : array[4] base.u8,
@@ -363,6 +376,9 @@ pri func decoder.do_decode_image_config?(dst: nptr base.image_config, src: base.
 pri func decoder.decode_ihdr?(src: base.io_reader) {
     var a32 : base.u32
     var a8  : base.u8
+    var h64 : base.u64
+    var m64 : base.u64
+    var w64 : base.u64
 
     a32 = args.src.read_u32be?()
     if (a32 == 0) or (a32 > 0x7FFF_FFFF) {
@@ -423,8 +439,11 @@ pri func decoder.decode_ihdr?(src: base.io_reader) {
     if this.filter_distance == 0 {
         return "#bad header"
     }
-    this.overall_workbuf_length = (this.height as base.u64) *
-            (1 + this.calculate_bytes_per_row(width: this.width))
+    h64 = this.height as base.u64
+    m64 = h64.min(no_more_than: 2)
+    w64 = 1 + this.calculate_bytes_per_row(width: this.width)
+    this.workbuf_length_min_incl = m64 * w64
+    this.workbuf_length_max_incl = h64 * w64
     this.choose_filter_implementations!()
 }
 
@@ -520,6 +539,34 @@ pri func decoder.calculate_bytes_per_row(width: base.u32[..= 0x00FF_FFFF]) base.
     bytes_per_channel = (this.depth >> 3) as base.u64
     return (args.width as base.u64) * bytes_per_channel *
             (NUM_CHANNELS[this.color_type] as base.u64)
+}
+
+pri func decoder.calculate_oraat_fields!() {
+    var n : base.u32[..= 0x07FF_FFF9]
+
+    n = 1 + (this.pass_bytes_per_row as base.u32)
+
+    if this.oraat_phase == 0 {
+        this.oraat_curr_row_workbuf0 = (0 * n)
+        this.oraat_curr_row_workbuf1 = (1 * n)
+        this.oraat_prev_row_workbuf0 = (2 * n)
+        this.oraat_prev_row_workbuf1 = (2 * n)
+        this.oraat_phase = 1
+
+    } else if this.oraat_phase == 1 {
+        this.oraat_curr_row_workbuf0 = (1 * n)
+        this.oraat_curr_row_workbuf1 = (2 * n)
+        this.oraat_prev_row_workbuf0 = (0 * n) + 1
+        this.oraat_prev_row_workbuf1 = (1 * n)
+        this.oraat_phase = 2
+
+    } else {
+        this.oraat_curr_row_workbuf0 = (0 * n)
+        this.oraat_curr_row_workbuf1 = (1 * n)
+        this.oraat_prev_row_workbuf0 = (1 * n) + 1
+        this.oraat_prev_row_workbuf1 = (2 * n)
+        this.oraat_phase = 1
+    }
 }
 
 pri func decoder.choose_filter_implementations!() {
@@ -813,8 +860,9 @@ pri func decoder.do_decode_frame?(dst: ptr base.pixel_buffer, src: base.io_reade
         return status
     }
 
-    this.workbuf_hist_pos_base = 0
-    while true {
+    this.one_row_at_a_time = args.workbuf.length() < this.workbuf_length_max_incl
+    this.workbuf_hist_pos = 0
+    while.per_interlace_pass true {
         if (this.chunk_type_array[0] == 'I') {
             pass_width = 0x00FF_FFFF &
                     (((INTERLACING[this.interlace_pass][1] as base.u32) + this.width) >>
@@ -822,67 +870,91 @@ pri func decoder.do_decode_frame?(dst: ptr base.pixel_buffer, src: base.io_reade
             pass_height = 0x00FF_FFFF &
                     (((INTERLACING[this.interlace_pass][4] as base.u32) + this.height) >>
                     INTERLACING[this.interlace_pass][3])
+            this.oraat_phase = 0
+            this.row_strip_y = INTERLACING[this.interlace_pass][5] as base.u32
         } else {
             pass_width = 0x00FF_FFFF & (this.frame_rect_x1 ~mod- this.frame_rect_x0)
             pass_height = 0x00FF_FFFF & (this.frame_rect_y1 ~mod- this.frame_rect_y0)
+            this.oraat_phase = 0
+            this.row_strip_y = this.frame_rect_y0
         }
 
         if (pass_width > 0) and (pass_height > 0) {
             this.pass_bytes_per_row = this.calculate_bytes_per_row(width: pass_width)
             this.pass_workbuf_length = (pass_height as base.u64) * (1 + this.pass_bytes_per_row)
-            while true {
-                status =? this.decode_pass?(src: args.src, workbuf: args.workbuf)
-                if status.is_ok() {
-                    break
-                } else if status.is_error() or
-                        ((status == base."$short read") and args.src.is_closed()) {
-                    // The input was invalid or truncated. Produce whatever
-                    // pixels we can.
-                    if this.workbuf_wi <= args.workbuf.length() {
-                        // This might return "#internal error: inconsistent
-                        // workbuf length" because of the ".. this.workbuf_wi".
-                        // We just ignore the error.
-                        this.filter_and_swizzle!(dst: args.dst, workbuf: args.workbuf[.. this.workbuf_wi])
-                    }
-                    if status == base."$short read" {
-                        return "#truncated input"
-                    }
+
+            while.per_row_strip this.row_strip_y < this.frame_rect_y1 {
+                if this.one_row_at_a_time {
+                    this.calculate_oraat_fields!()
                 }
-                yield? status
-            }
-            status = this.filter_and_swizzle!(dst: args.dst, workbuf: args.workbuf)
-            if not status.is_ok() {
-                return status
-            }
-            this.workbuf_hist_pos_base ~mod+= this.pass_workbuf_length
+
+                while.decode_zlib_loop true {
+                    status =? this.decode_zlib?(src: args.src, workbuf: args.workbuf)
+                    if status.is_ok() {
+                        break.decode_zlib_loop
+                    } else if status.is_error() or
+                            ((status == base."$short read") and args.src.is_closed()) {
+                        // The input was invalid or truncated. Produce whatever
+                        // pixels we can.
+                        if ((this.oraat_curr_row_workbuf0 as base.u64) <= this.workbuf_wi) and
+                                (this.workbuf_wi <= args.workbuf.length()) {
+                            // This might return "#internal error: inconsistent
+                            // workbuf length" because of the short "etc ..
+                            // this.workbuf_wi". We just ignore the error.
+                            this.filter_and_swizzle!(
+                                    dst: args.dst,
+                                    workbuf: args.workbuf[(this.oraat_curr_row_workbuf0 as base.u64) .. this.workbuf_wi])
+                        }
+                        if status == base."$short read" {
+                            return "#truncated input"
+                        }
+                    }
+                    yield? status
+                }.decode_zlib_loop
+
+                status = this.filter_and_swizzle!(dst: args.dst, workbuf: args.workbuf)
+                if not status.is_ok() {
+                    return status
+                }
+            }.per_row_strip
         }
 
         if (this.interlace_pass == 0) or (this.interlace_pass >= 7) {
-            break
+            break.per_interlace_pass
         }
         this.interlace_pass += 1
-    }
+    }.per_interlace_pass
 
     this.num_decoded_frames_value ~sat+= 1
     this.call_sequence = 0x20
 }
 
-pri func decoder.decode_pass?(src: base.io_reader, workbuf: slice base.u8) {
+pri func decoder.decode_zlib?(src: base.io_reader, workbuf: slice base.u8) {
+    var workbuf0      : base.u64
+    var workbuf1      : base.u64
     var w             : base.io_writer
     var w_mark        : base.u64
     var r_mark        : base.u64
     var zlib_status   : base.status
+    var w_count       : base.u64
     var checksum_have : base.u32
     var checksum_want : base.u32
     var seq_num       : base.u32
 
-    this.workbuf_wi = 0
+    if this.one_row_at_a_time {
+        workbuf0 = this.oraat_curr_row_workbuf0 as base.u64
+        workbuf1 = this.oraat_curr_row_workbuf1 as base.u64
+    } else {
+        workbuf0 = 0
+        workbuf1 = this.pass_workbuf_length
+    }
+    this.workbuf_wi = workbuf0
+
     while true {
-        if (this.workbuf_wi > this.pass_workbuf_length) or (
-                this.pass_workbuf_length > args.workbuf.length()) {
+        if (this.workbuf_wi > workbuf1) or (workbuf1 > args.workbuf.length()) {
             return base."#bad workbuf length"
         }
-        io_bind (io: w, data: args.workbuf[this.workbuf_wi .. this.pass_workbuf_length], history_position: this.workbuf_hist_pos_base ~mod+ this.workbuf_wi) {
+        io_bind (io: w, data: args.workbuf[this.workbuf_wi .. workbuf1], history_position: this.workbuf_hist_pos) {
             io_limit (io: args.src, limit: (this.chunk_length as base.u64)) {
                 w_mark = w.mark()
                 r_mark = args.src.mark()
@@ -892,7 +964,9 @@ pri func decoder.decode_pass?(src: base.io_reader, workbuf: slice base.u8) {
                     this.crc32.update_u32!(x: args.src.since(mark: r_mark))
                 }
                 this.chunk_length ~sat-= (args.src.count_since(mark: r_mark) & 0xFFFF_FFFF) as base.u32
-                this.workbuf_wi ~sat+= w.count_since(mark: w_mark)
+                w_count = w.count_since(mark: w_mark)
+                this.workbuf_wi ~sat+= w_count
+                this.workbuf_hist_pos ~sat+= w_count
             }
         }
 
@@ -912,6 +986,9 @@ pri func decoder.decode_pass?(src: base.io_reader, workbuf: slice base.u8) {
             break
         } else if zlib_status == base."$short write" {
             if (1 <= this.interlace_pass) and (this.interlace_pass <= 6) {
+                break
+            } else if this.one_row_at_a_time and
+                    ((this.row_strip_y ~mod+ 1) < this.frame_rect_y1) {
                 break
             }
             return base."#too much data"
@@ -959,12 +1036,14 @@ pri func decoder.decode_pass?(src: base.io_reader, workbuf: slice base.u8) {
         yield? base."$short read"
     }
 
-    if this.workbuf_wi <> this.pass_workbuf_length {
+    if this.workbuf_wi <> workbuf1 {
         return base."#not enough data"
-    } else if 0 < args.workbuf.length() {
-        // For the top row, the Paeth filter (4) is equivalent to the Sub
-        // filter (1), but the Paeth implementation is simpler if it can assume
-        // that there is a previous row.
+    }
+
+    // For the top row, the Paeth filter (4) is equivalent to the Sub filter
+    // (1), but the Paeth implementation is simpler if it can assume that there
+    // is a previous row.
+    if (this.oraat_prev_row_workbuf0 == this.oraat_prev_row_workbuf1) and (0 < args.workbuf.length()) {
         if args.workbuf[0] == 4 {
             args.workbuf[0] = 1
         }
@@ -1010,6 +1089,6 @@ pub func decoder.restart_frame!(index: base.u64, io_position: base.u64) base.sta
 
 pub func decoder.workbuf_len() base.range_ii_u64 {
     return this.util.make_range_ii_u64(
-            min_incl: this.overall_workbuf_length,
-            max_incl: this.overall_workbuf_length)
+            min_incl: this.workbuf_length_min_incl,
+            max_incl: this.workbuf_length_max_incl)
 }

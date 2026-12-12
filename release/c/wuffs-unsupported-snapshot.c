@@ -15129,8 +15129,9 @@ struct wuffs_png__decoder__struct {
     uint32_t f_height;
     uint64_t f_pass_bytes_per_row;
     uint64_t f_workbuf_wi;
-    uint64_t f_workbuf_hist_pos_base;
-    uint64_t f_overall_workbuf_length;
+    uint64_t f_workbuf_hist_pos;
+    uint64_t f_workbuf_length_min_incl;
+    uint64_t f_workbuf_length_max_incl;
     uint64_t f_pass_workbuf_length;
     uint8_t f_call_sequence;
     bool f_report_metadata_chrm;
@@ -15160,6 +15161,13 @@ struct wuffs_png__decoder__struct {
     bool f_seen_trns;
     bool f_metadata_is_zlib_compressed;
     bool f_zlib_is_dirty;
+    bool f_one_row_at_a_time;
+    uint32_t f_oraat_curr_row_workbuf0;
+    uint32_t f_oraat_curr_row_workbuf1;
+    uint32_t f_oraat_prev_row_workbuf0;
+    uint32_t f_oraat_prev_row_workbuf1;
+    uint32_t f_oraat_phase;
+    uint32_t f_row_strip_y;
     uint32_t f_chunk_type;
     uint8_t f_chunk_type_array[4];
     uint32_t f_chunk_length;
@@ -15228,7 +15236,7 @@ struct wuffs_png__decoder__struct {
     uint32_t p_skip_frame;
     uint32_t p_decode_frame;
     uint32_t p_do_decode_frame;
-    uint32_t p_decode_pass;
+    uint32_t p_decode_zlib;
     wuffs_base__status (*choosy_filter_and_swizzle)(
         wuffs_png__decoder* self,
         wuffs_base__pixel_buffer* a_dst,
@@ -15293,8 +15301,9 @@ struct wuffs_png__decoder__struct {
       uint64_t scratch;
     } s_do_decode_frame;
     struct {
+      uint64_t v_workbuf1;
       uint64_t scratch;
-    } s_decode_pass;
+    } s_decode_zlib;
   } private_data;
 
 #ifdef __cplusplus
@@ -73943,6 +73952,11 @@ wuffs_png__decoder__calculate_bytes_per_row(
 
 WUFFS_BASE__GENERATED_C_CODE
 static wuffs_base__empty_struct
+wuffs_png__decoder__calculate_oraat_fields(
+    wuffs_png__decoder* self);
+
+WUFFS_BASE__GENERATED_C_CODE
+static wuffs_base__empty_struct
 wuffs_png__decoder__choose_filter_implementations(
     wuffs_png__decoder* self);
 
@@ -73971,7 +73985,7 @@ wuffs_png__decoder__do_decode_frame(
 
 WUFFS_BASE__GENERATED_C_CODE
 static wuffs_base__status
-wuffs_png__decoder__decode_pass(
+wuffs_png__decoder__decode_zlib(
     wuffs_png__decoder* self,
     wuffs_base__io_buffer* a_src,
     wuffs_base__slice_u8 a_workbuf);
@@ -78337,6 +78351,9 @@ wuffs_png__decoder__decode_ihdr(
 
   uint32_t v_a32 = 0;
   uint8_t v_a8 = 0;
+  uint64_t v_h64 = 0;
+  uint64_t v_m64 = 0;
+  uint64_t v_w64 = 0;
 
   const uint8_t* iop_a_src = NULL;
   const uint8_t* io0_a_src WUFFS_BASE__POTENTIALLY_UNUSED = NULL;
@@ -78506,7 +78523,11 @@ wuffs_png__decoder__decode_ihdr(
       status = wuffs_base__make_status(wuffs_png__error__bad_header);
       goto exit;
     }
-    self->private_impl.f_overall_workbuf_length = (((uint64_t)(self->private_impl.f_height)) * (1u + wuffs_png__decoder__calculate_bytes_per_row(self, self->private_impl.f_width)));
+    v_h64 = ((uint64_t)(self->private_impl.f_height));
+    v_m64 = wuffs_base__u64__min(v_h64, 2u);
+    v_w64 = (1u + wuffs_png__decoder__calculate_bytes_per_row(self, self->private_impl.f_width));
+    self->private_impl.f_workbuf_length_min_incl = (v_m64 * v_w64);
+    self->private_impl.f_workbuf_length_max_incl = (v_h64 * v_w64);
     wuffs_png__decoder__choose_filter_implementations(self);
 
     goto ok;
@@ -78628,6 +78649,37 @@ wuffs_png__decoder__calculate_bytes_per_row(
   }
   v_bytes_per_channel = ((uint64_t)(((uint8_t)(self->private_impl.f_depth >> 3u))));
   return (((uint64_t)(a_width)) * v_bytes_per_channel * ((uint64_t)(WUFFS_PNG__NUM_CHANNELS[self->private_impl.f_color_type])));
+}
+
+// -------- func png.decoder.calculate_oraat_fields
+
+WUFFS_BASE__GENERATED_C_CODE
+static wuffs_base__empty_struct
+wuffs_png__decoder__calculate_oraat_fields(
+    wuffs_png__decoder* self) {
+  uint32_t v_n = 0;
+
+  v_n = (1u + ((uint32_t)(self->private_impl.f_pass_bytes_per_row)));
+  if (self->private_impl.f_oraat_phase == 0u) {
+    self->private_impl.f_oraat_curr_row_workbuf0 = 0u;
+    self->private_impl.f_oraat_curr_row_workbuf1 = v_n;
+    self->private_impl.f_oraat_prev_row_workbuf0 = (2u * v_n);
+    self->private_impl.f_oraat_prev_row_workbuf1 = (2u * v_n);
+    self->private_impl.f_oraat_phase = 1u;
+  } else if (self->private_impl.f_oraat_phase == 1u) {
+    self->private_impl.f_oraat_curr_row_workbuf0 = v_n;
+    self->private_impl.f_oraat_curr_row_workbuf1 = (2u * v_n);
+    self->private_impl.f_oraat_prev_row_workbuf0 = (0u + 1u);
+    self->private_impl.f_oraat_prev_row_workbuf1 = v_n;
+    self->private_impl.f_oraat_phase = 2u;
+  } else {
+    self->private_impl.f_oraat_curr_row_workbuf0 = 0u;
+    self->private_impl.f_oraat_curr_row_workbuf1 = v_n;
+    self->private_impl.f_oraat_prev_row_workbuf0 = (v_n + 1u);
+    self->private_impl.f_oraat_prev_row_workbuf1 = (2u * v_n);
+    self->private_impl.f_oraat_phase = 1u;
+  }
+  return wuffs_base__make_empty_struct();
 }
 
 // -------- func png.decoder.choose_filter_implementations
@@ -79401,55 +79453,66 @@ wuffs_png__decoder__do_decode_frame(
       }
       goto ok;
     }
-    self->private_impl.f_workbuf_hist_pos_base = 0u;
+    self->private_impl.f_one_row_at_a_time = (((uint64_t)(a_workbuf.len)) < self->private_impl.f_workbuf_length_max_incl);
+    self->private_impl.f_workbuf_hist_pos = 0u;
     while (true) {
       if (self->private_impl.f_chunk_type_array[0u] == 73u) {
         v_pass_width = (16777215u & ((((uint32_t)(WUFFS_PNG__INTERLACING[self->private_impl.f_interlace_pass][1u])) + self->private_impl.f_width) >> WUFFS_PNG__INTERLACING[self->private_impl.f_interlace_pass][0u]));
         v_pass_height = (16777215u & ((((uint32_t)(WUFFS_PNG__INTERLACING[self->private_impl.f_interlace_pass][4u])) + self->private_impl.f_height) >> WUFFS_PNG__INTERLACING[self->private_impl.f_interlace_pass][3u]));
+        self->private_impl.f_oraat_phase = 0u;
+        self->private_impl.f_row_strip_y = ((uint32_t)(WUFFS_PNG__INTERLACING[self->private_impl.f_interlace_pass][5u]));
       } else {
         v_pass_width = (16777215u & ((uint32_t)(self->private_impl.f_frame_rect_x1 - self->private_impl.f_frame_rect_x0)));
         v_pass_height = (16777215u & ((uint32_t)(self->private_impl.f_frame_rect_y1 - self->private_impl.f_frame_rect_y0)));
+        self->private_impl.f_oraat_phase = 0u;
+        self->private_impl.f_row_strip_y = self->private_impl.f_frame_rect_y0;
       }
       if ((v_pass_width > 0u) && (v_pass_height > 0u)) {
         self->private_impl.f_pass_bytes_per_row = wuffs_png__decoder__calculate_bytes_per_row(self, v_pass_width);
         self->private_impl.f_pass_workbuf_length = (((uint64_t)(v_pass_height)) * (1u + self->private_impl.f_pass_bytes_per_row));
-        while (true) {
-          {
-            if (a_src) {
-              a_src->meta.ri = ((size_t)(iop_a_src - a_src->data.ptr));
-            }
-            wuffs_base__status t_1 = wuffs_png__decoder__decode_pass(self, a_src, a_workbuf);
-            v_status = t_1;
-            if (a_src) {
-              iop_a_src = a_src->data.ptr + a_src->meta.ri;
-            }
+        while (self->private_impl.f_row_strip_y < self->private_impl.f_frame_rect_y1) {
+          if (self->private_impl.f_one_row_at_a_time) {
+            wuffs_png__decoder__calculate_oraat_fields(self);
           }
-          if (wuffs_base__status__is_ok(&v_status)) {
-            break;
-          } else if (wuffs_base__status__is_error(&v_status) || ((v_status.repr == wuffs_base__suspension__short_read) && (a_src && a_src->meta.closed))) {
-            if (self->private_impl.f_workbuf_wi <= ((uint64_t)(a_workbuf.len))) {
-              wuffs_png__decoder__filter_and_swizzle(self, a_dst, wuffs_base__slice_u8__subslice_j(a_workbuf, self->private_impl.f_workbuf_wi));
+          while (true) {
+            {
+              if (a_src) {
+                a_src->meta.ri = ((size_t)(iop_a_src - a_src->data.ptr));
+              }
+              wuffs_base__status t_1 = wuffs_png__decoder__decode_zlib(self, a_src, a_workbuf);
+              v_status = t_1;
+              if (a_src) {
+                iop_a_src = a_src->data.ptr + a_src->meta.ri;
+              }
             }
-            if (v_status.repr == wuffs_base__suspension__short_read) {
-              status = wuffs_base__make_status(wuffs_png__error__truncated_input);
+            if (wuffs_base__status__is_ok(&v_status)) {
+              break;
+            } else if (wuffs_base__status__is_error(&v_status) || ((v_status.repr == wuffs_base__suspension__short_read) && (a_src && a_src->meta.closed))) {
+              if ((((uint64_t)(self->private_impl.f_oraat_curr_row_workbuf0)) <= self->private_impl.f_workbuf_wi) && (self->private_impl.f_workbuf_wi <= ((uint64_t)(a_workbuf.len)))) {
+                wuffs_png__decoder__filter_and_swizzle(self, a_dst, wuffs_base__slice_u8__subslice_ij(a_workbuf,
+                    ((uint64_t)(self->private_impl.f_oraat_curr_row_workbuf0)),
+                    self->private_impl.f_workbuf_wi));
+              }
+              if (v_status.repr == wuffs_base__suspension__short_read) {
+                status = wuffs_base__make_status(wuffs_png__error__truncated_input);
+                goto exit;
+              }
+            }
+            status = v_status;
+            WUFFS_BASE__COROUTINE_SUSPENSION_POINT_MAYBE_SUSPEND(6);
+          }
+          v_status = wuffs_png__decoder__filter_and_swizzle(self, a_dst, a_workbuf);
+          if ( ! wuffs_base__status__is_ok(&v_status)) {
+            status = v_status;
+            if (wuffs_base__status__is_error(&status)) {
+              goto exit;
+            } else if (wuffs_base__status__is_suspension(&status)) {
+              status = wuffs_base__make_status(wuffs_base__error__cannot_return_a_suspension);
               goto exit;
             }
+            goto ok;
           }
-          status = v_status;
-          WUFFS_BASE__COROUTINE_SUSPENSION_POINT_MAYBE_SUSPEND(6);
         }
-        v_status = wuffs_png__decoder__filter_and_swizzle(self, a_dst, a_workbuf);
-        if ( ! wuffs_base__status__is_ok(&v_status)) {
-          status = v_status;
-          if (wuffs_base__status__is_error(&status)) {
-            goto exit;
-          } else if (wuffs_base__status__is_suspension(&status)) {
-            status = wuffs_base__make_status(wuffs_base__error__cannot_return_a_suspension);
-            goto exit;
-          }
-          goto ok;
-        }
-        self->private_impl.f_workbuf_hist_pos_base += self->private_impl.f_pass_workbuf_length;
       }
       if ((self->private_impl.f_interlace_pass == 0u) || (self->private_impl.f_interlace_pass >= 7u)) {
         break;
@@ -79484,16 +79547,18 @@ wuffs_png__decoder__do_decode_frame(
   return status;
 }
 
-// -------- func png.decoder.decode_pass
+// -------- func png.decoder.decode_zlib
 
 WUFFS_BASE__GENERATED_C_CODE
 static wuffs_base__status
-wuffs_png__decoder__decode_pass(
+wuffs_png__decoder__decode_zlib(
     wuffs_png__decoder* self,
     wuffs_base__io_buffer* a_src,
     wuffs_base__slice_u8 a_workbuf) {
   wuffs_base__status status = wuffs_base__make_status(NULL);
 
+  uint64_t v_workbuf0 = 0;
+  uint64_t v_workbuf1 = 0;
   wuffs_base__io_buffer u_w = wuffs_base__empty_io_buffer();
   wuffs_base__io_buffer* v_w = &u_w;
   uint8_t* iop_v_w WUFFS_BASE__POTENTIALLY_UNUSED = NULL;
@@ -79503,6 +79568,7 @@ wuffs_png__decoder__decode_pass(
   uint64_t v_w_mark = 0;
   uint64_t v_r_mark = 0;
   wuffs_base__status v_zlib_status = wuffs_base__make_status(NULL);
+  uint64_t v_w_count = 0;
   uint32_t v_checksum_have = 0;
   uint32_t v_checksum_want = 0;
   uint32_t v_seq_num = 0;
@@ -79518,13 +79584,23 @@ wuffs_png__decoder__decode_pass(
     io2_a_src = io0_a_src + a_src->meta.wi;
   }
 
-  uint32_t coro_susp_point = self->private_impl.p_decode_pass;
+  uint32_t coro_susp_point = self->private_impl.p_decode_zlib;
+  if (coro_susp_point) {
+    v_workbuf1 = self->private_data.s_decode_zlib.v_workbuf1;
+  }
   switch (coro_susp_point) {
     WUFFS_BASE__COROUTINE_SUSPENSION_POINT_0;
 
-    self->private_impl.f_workbuf_wi = 0u;
+    if (self->private_impl.f_one_row_at_a_time) {
+      v_workbuf0 = ((uint64_t)(self->private_impl.f_oraat_curr_row_workbuf0));
+      v_workbuf1 = ((uint64_t)(self->private_impl.f_oraat_curr_row_workbuf1));
+    } else {
+      v_workbuf0 = 0u;
+      v_workbuf1 = self->private_impl.f_pass_workbuf_length;
+    }
+    self->private_impl.f_workbuf_wi = v_workbuf0;
     while (true) {
-      if ((self->private_impl.f_workbuf_wi > self->private_impl.f_pass_workbuf_length) || (self->private_impl.f_pass_workbuf_length > ((uint64_t)(a_workbuf.len)))) {
+      if ((self->private_impl.f_workbuf_wi > v_workbuf1) || (v_workbuf1 > ((uint64_t)(a_workbuf.len)))) {
         status = wuffs_base__make_status(wuffs_base__error__bad_workbuf_length);
         goto exit;
       }
@@ -79540,10 +79616,8 @@ wuffs_png__decoder__decode_pass(
             &io0_v_w,
             &io1_v_w,
             &io2_v_w,
-            wuffs_base__slice_u8__subslice_ij(a_workbuf,
-            self->private_impl.f_workbuf_wi,
-            self->private_impl.f_pass_workbuf_length),
-            ((uint64_t)(self->private_impl.f_workbuf_hist_pos_base + self->private_impl.f_workbuf_wi)));
+            wuffs_base__slice_u8__subslice_ij(a_workbuf, self->private_impl.f_workbuf_wi, v_workbuf1),
+            self->private_impl.f_workbuf_hist_pos);
         {
           const bool o_1_closed_a_src = a_src->meta.closed;
           const uint8_t* o_1_io2_a_src = io2_a_src;
@@ -79572,7 +79646,9 @@ wuffs_png__decoder__decode_pass(
             wuffs_crc32__ieee_hasher__update_u32(&self->private_data.f_crc32, wuffs_private_impl__io__since(v_r_mark, ((uint64_t)(iop_a_src - io0_a_src)), io0_a_src));
           }
           wuffs_private_impl__u32__sat_sub_indirect(&self->private_impl.f_chunk_length, ((uint32_t)(wuffs_private_impl__io__count_since(v_r_mark, ((uint64_t)(iop_a_src - io0_a_src))))));
-          wuffs_private_impl__u64__sat_add_indirect(&self->private_impl.f_workbuf_wi, wuffs_private_impl__io__count_since(v_w_mark, ((uint64_t)(iop_v_w - io0_v_w))));
+          v_w_count = wuffs_private_impl__io__count_since(v_w_mark, ((uint64_t)(iop_v_w - io0_v_w)));
+          wuffs_private_impl__u64__sat_add_indirect(&self->private_impl.f_workbuf_wi, v_w_count);
+          wuffs_private_impl__u64__sat_add_indirect(&self->private_impl.f_workbuf_hist_pos, v_w_count);
           io2_a_src = o_1_io2_a_src;
           if (a_src) {
             a_src->meta.closed = o_1_closed_a_src;
@@ -79597,14 +79673,14 @@ wuffs_png__decoder__decode_pass(
             t_1 = wuffs_base__peek_u32be__no_bounds_check(iop_a_src);
             iop_a_src += 4;
           } else {
-            self->private_data.s_decode_pass.scratch = 0;
+            self->private_data.s_decode_zlib.scratch = 0;
             WUFFS_BASE__COROUTINE_SUSPENSION_POINT(2);
             while (true) {
               if (WUFFS_BASE__UNLIKELY(iop_a_src == io2_a_src)) {
                 status = wuffs_base__make_status(wuffs_base__suspension__short_read);
                 goto suspend;
               }
-              uint64_t* scratch = &self->private_data.s_decode_pass.scratch;
+              uint64_t* scratch = &self->private_data.s_decode_zlib.scratch;
               uint32_t num_bits_1 = ((uint32_t)(*scratch & 0xFFu));
               *scratch >>= 8;
               *scratch <<= 8;
@@ -79630,6 +79706,8 @@ wuffs_png__decoder__decode_pass(
       } else if (v_zlib_status.repr == wuffs_base__suspension__short_write) {
         if ((1u <= self->private_impl.f_interlace_pass) && (self->private_impl.f_interlace_pass <= 6u)) {
           break;
+        } else if (self->private_impl.f_one_row_at_a_time && (((uint32_t)(self->private_impl.f_row_strip_y + 1u)) < self->private_impl.f_frame_rect_y1)) {
+          break;
         }
         status = wuffs_base__make_status(wuffs_base__error__too_much_data);
         goto exit;
@@ -79650,14 +79728,14 @@ wuffs_png__decoder__decode_pass(
             t_2 = wuffs_base__peek_u32be__no_bounds_check(iop_a_src);
             iop_a_src += 4;
           } else {
-            self->private_data.s_decode_pass.scratch = 0;
+            self->private_data.s_decode_zlib.scratch = 0;
             WUFFS_BASE__COROUTINE_SUSPENSION_POINT(4);
             while (true) {
               if (WUFFS_BASE__UNLIKELY(iop_a_src == io2_a_src)) {
                 status = wuffs_base__make_status(wuffs_base__suspension__short_read);
                 goto suspend;
               }
-              uint64_t* scratch = &self->private_data.s_decode_pass.scratch;
+              uint64_t* scratch = &self->private_data.s_decode_zlib.scratch;
               uint32_t num_bits_2 = ((uint32_t)(*scratch & 0xFFu));
               *scratch >>= 8;
               *scratch <<= 8;
@@ -79686,14 +79764,14 @@ wuffs_png__decoder__decode_pass(
             t_3 = wuffs_base__peek_u32be__no_bounds_check(iop_a_src);
             iop_a_src += 4;
           } else {
-            self->private_data.s_decode_pass.scratch = 0;
+            self->private_data.s_decode_zlib.scratch = 0;
             WUFFS_BASE__COROUTINE_SUSPENSION_POINT(6);
             while (true) {
               if (WUFFS_BASE__UNLIKELY(iop_a_src == io2_a_src)) {
                 status = wuffs_base__make_status(wuffs_base__suspension__short_read);
                 goto suspend;
               }
-              uint64_t* scratch = &self->private_data.s_decode_pass.scratch;
+              uint64_t* scratch = &self->private_data.s_decode_zlib.scratch;
               uint32_t num_bits_3 = ((uint32_t)(*scratch & 0xFFu));
               *scratch >>= 8;
               *scratch <<= 8;
@@ -79715,14 +79793,14 @@ wuffs_png__decoder__decode_pass(
             t_4 = wuffs_base__peek_u32le__no_bounds_check(iop_a_src);
             iop_a_src += 4;
           } else {
-            self->private_data.s_decode_pass.scratch = 0;
+            self->private_data.s_decode_zlib.scratch = 0;
             WUFFS_BASE__COROUTINE_SUSPENSION_POINT(8);
             while (true) {
               if (WUFFS_BASE__UNLIKELY(iop_a_src == io2_a_src)) {
                 status = wuffs_base__make_status(wuffs_base__suspension__short_read);
                 goto suspend;
               }
-              uint64_t* scratch = &self->private_data.s_decode_pass.scratch;
+              uint64_t* scratch = &self->private_data.s_decode_zlib.scratch;
               uint32_t num_bits_4 = ((uint32_t)(*scratch >> 56));
               *scratch <<= 8;
               *scratch >>= 8;
@@ -79760,14 +79838,14 @@ wuffs_png__decoder__decode_pass(
               t_5 = wuffs_base__peek_u32be__no_bounds_check(iop_a_src);
               iop_a_src += 4;
             } else {
-              self->private_data.s_decode_pass.scratch = 0;
+              self->private_data.s_decode_zlib.scratch = 0;
               WUFFS_BASE__COROUTINE_SUSPENSION_POINT(10);
               while (true) {
                 if (WUFFS_BASE__UNLIKELY(iop_a_src == io2_a_src)) {
                   status = wuffs_base__make_status(wuffs_base__suspension__short_read);
                   goto suspend;
                 }
-                uint64_t* scratch = &self->private_data.s_decode_pass.scratch;
+                uint64_t* scratch = &self->private_data.s_decode_zlib.scratch;
                 uint32_t num_bits_5 = ((uint32_t)(*scratch & 0xFFu));
                 *scratch >>= 8;
                 *scratch <<= 8;
@@ -79799,23 +79877,25 @@ wuffs_png__decoder__decode_pass(
       status = wuffs_base__make_status(wuffs_base__suspension__short_read);
       WUFFS_BASE__COROUTINE_SUSPENSION_POINT_MAYBE_SUSPEND(11);
     }
-    if (self->private_impl.f_workbuf_wi != self->private_impl.f_pass_workbuf_length) {
+    if (self->private_impl.f_workbuf_wi != v_workbuf1) {
       status = wuffs_base__make_status(wuffs_base__error__not_enough_data);
       goto exit;
-    } else if (0u < ((uint64_t)(a_workbuf.len))) {
+    }
+    if ((self->private_impl.f_oraat_prev_row_workbuf0 == self->private_impl.f_oraat_prev_row_workbuf1) && (0u < ((uint64_t)(a_workbuf.len)))) {
       if (a_workbuf.ptr[0u] == 4u) {
         a_workbuf.ptr[0u] = 1u;
       }
     }
 
     ok:
-    self->private_impl.p_decode_pass = 0;
+    self->private_impl.p_decode_zlib = 0;
     goto exit;
   }
 
   goto suspend;
   suspend:
-  self->private_impl.p_decode_pass = wuffs_base__status__is_suspension(&status) ? coro_susp_point : 0;
+  self->private_impl.p_decode_zlib = wuffs_base__status__is_suspension(&status) ? coro_susp_point : 0;
+  self->private_data.s_decode_zlib.v_workbuf1 = v_workbuf1;
 
   goto exit;
   exit:
@@ -79945,7 +80025,7 @@ wuffs_png__decoder__workbuf_len(
     return wuffs_base__utility__empty_range_ii_u64();
   }
 
-  return wuffs_base__utility__make_range_ii_u64(self->private_impl.f_overall_workbuf_length, self->private_impl.f_overall_workbuf_length);
+  return wuffs_base__utility__make_range_ii_u64(self->private_impl.f_workbuf_length_min_incl, self->private_impl.f_workbuf_length_max_incl);
 }
 
 // -------- func png.decoder.filter_and_swizzle
@@ -79973,10 +80053,15 @@ wuffs_png__decoder__filter_and_swizzle__choosy_default(
   wuffs_base__slice_u8 v_dst_palette = {0};
   wuffs_base__table_u8 v_tab = {0};
   uint32_t v_y = 0;
+  uint32_t v_y1 = 0;
   wuffs_base__slice_u8 v_dst = {0};
   uint8_t v_filter = 0;
   wuffs_base__slice_u8 v_curr_row = {0};
   wuffs_base__slice_u8 v_prev_row = {0};
+  uint64_t v_oraat_curr_row_workbuf0 = 0;
+  uint64_t v_oraat_curr_row_workbuf1 = 0;
+  uint64_t v_oraat_prev_row_workbuf0 = 0;
+  uint64_t v_oraat_prev_row_workbuf1 = 0;
 
   v_dst_pixfmt = wuffs_base__pixel_buffer__pixel_format(a_dst);
   v_dst_bits_per_pixel = wuffs_base__pixel_format__bits_per_pixel(&v_dst_pixfmt);
@@ -80008,8 +80093,26 @@ wuffs_png__decoder__filter_and_swizzle__choosy_default(
         0u,
         0u);
   }
-  v_y = self->private_impl.f_frame_rect_y0;
-  while (v_y < self->private_impl.f_frame_rect_y1) {
+  v_y = self->private_impl.f_row_strip_y;
+  v_y1 = self->private_impl.f_frame_rect_y1;
+  if (self->private_impl.f_one_row_at_a_time) {
+    v_y1 = wuffs_base__u32__min(v_y1, ((uint32_t)(v_y + 1u)));
+    v_oraat_curr_row_workbuf0 = ((uint64_t)(self->private_impl.f_oraat_curr_row_workbuf0));
+    v_oraat_curr_row_workbuf1 = ((uint64_t)(self->private_impl.f_oraat_curr_row_workbuf1));
+    v_oraat_prev_row_workbuf0 = ((uint64_t)(self->private_impl.f_oraat_prev_row_workbuf0));
+    v_oraat_prev_row_workbuf1 = ((uint64_t)(self->private_impl.f_oraat_prev_row_workbuf1));
+    if ((v_oraat_curr_row_workbuf0 > v_oraat_curr_row_workbuf1) ||
+        (v_oraat_curr_row_workbuf1 > ((uint64_t)(a_workbuf.len))) ||
+        (v_oraat_prev_row_workbuf0 > v_oraat_prev_row_workbuf1) ||
+        (v_oraat_prev_row_workbuf1 > ((uint64_t)(a_workbuf.len)))) {
+      return wuffs_base__make_status(wuffs_png__error__internal_error_inconsistent_workbuf_length);
+    }
+    v_prev_row = wuffs_base__slice_u8__subslice_ij(a_workbuf, v_oraat_prev_row_workbuf0, v_oraat_prev_row_workbuf1);
+    a_workbuf = wuffs_base__slice_u8__subslice_ij(a_workbuf, v_oraat_curr_row_workbuf0, v_oraat_curr_row_workbuf1);
+  }
+  while (v_y < v_y1) {
+    if (self->private_impl.f_width != 123666u) {
+    }
     v_dst = wuffs_private_impl__table_u8__row_u32(v_tab, v_y);
     if (1u > ((uint64_t)(a_workbuf.len))) {
       return wuffs_base__make_status(wuffs_png__error__internal_error_inconsistent_workbuf_length);
@@ -80037,6 +80140,7 @@ wuffs_png__decoder__filter_and_swizzle__choosy_default(
     v_prev_row = v_curr_row;
     v_y += 1u;
   }
+  self->private_impl.f_row_strip_y = v_y;
   return wuffs_base__make_status(NULL);
 }
 
@@ -80057,12 +80161,17 @@ wuffs_png__decoder__filter_and_swizzle_tricky(
   uint64_t v_src_bytes_per_pixel = 0;
   uint32_t v_x = 0;
   uint32_t v_y = 0;
+  uint32_t v_y1 = 0;
   uint64_t v_i = 0;
   wuffs_base__slice_u8 v_dst = {0};
   uint8_t v_filter = 0;
   wuffs_base__slice_u8 v_s = {0};
   wuffs_base__slice_u8 v_curr_row = {0};
   wuffs_base__slice_u8 v_prev_row = {0};
+  uint64_t v_oraat_curr_row_workbuf0 = 0;
+  uint64_t v_oraat_curr_row_workbuf1 = 0;
+  uint64_t v_oraat_prev_row_workbuf0 = 0;
+  uint64_t v_oraat_prev_row_workbuf1 = 0;
   uint8_t v_bits_unpacked[8] = {0};
   uint8_t v_bits_packed = 0;
   uint8_t v_packs_remaining = 0;
@@ -80082,12 +80191,26 @@ wuffs_png__decoder__filter_and_swizzle_tricky(
   if (self->private_impl.f_depth >= 8u) {
     v_src_bytes_per_pixel = (((uint64_t)(WUFFS_PNG__NUM_CHANNELS[self->private_impl.f_color_type])) * ((uint64_t)(((uint8_t)(self->private_impl.f_depth >> 3u)))));
   }
-  if (self->private_impl.f_chunk_type_array[0u] == 73u) {
-    v_y = ((uint32_t)(WUFFS_PNG__INTERLACING[self->private_impl.f_interlace_pass][5u]));
-  } else {
-    v_y = self->private_impl.f_frame_rect_y0;
+  v_y = self->private_impl.f_row_strip_y;
+  v_y1 = self->private_impl.f_frame_rect_y1;
+  if (self->private_impl.f_one_row_at_a_time) {
+    v_y1 = wuffs_base__u32__min(v_y1, ((uint32_t)(v_y + 1u)));
+    v_oraat_curr_row_workbuf0 = ((uint64_t)(self->private_impl.f_oraat_curr_row_workbuf0));
+    v_oraat_curr_row_workbuf1 = ((uint64_t)(self->private_impl.f_oraat_curr_row_workbuf1));
+    v_oraat_prev_row_workbuf0 = ((uint64_t)(self->private_impl.f_oraat_prev_row_workbuf0));
+    v_oraat_prev_row_workbuf1 = ((uint64_t)(self->private_impl.f_oraat_prev_row_workbuf1));
+    if ((v_oraat_curr_row_workbuf0 > v_oraat_curr_row_workbuf1) ||
+        (v_oraat_curr_row_workbuf1 > ((uint64_t)(a_workbuf.len))) ||
+        (v_oraat_prev_row_workbuf0 > v_oraat_prev_row_workbuf1) ||
+        (v_oraat_prev_row_workbuf1 > ((uint64_t)(a_workbuf.len)))) {
+      return wuffs_base__make_status(wuffs_png__error__internal_error_inconsistent_workbuf_length);
+    }
+    v_prev_row = wuffs_base__slice_u8__subslice_ij(a_workbuf, v_oraat_prev_row_workbuf0, v_oraat_prev_row_workbuf1);
+    a_workbuf = wuffs_base__slice_u8__subslice_ij(a_workbuf, v_oraat_curr_row_workbuf0, v_oraat_curr_row_workbuf1);
   }
-  while (v_y < self->private_impl.f_frame_rect_y1) {
+  if (self->private_impl.f_width != 123999u) {
+  }
+  while (v_y < v_y1) {
     v_dst = wuffs_private_impl__table_u8__row_u32(v_tab, v_y);
     if (v_dst_bytes_per_row1 < ((uint64_t)(v_dst.len))) {
       v_dst = wuffs_base__slice_u8__subslice_j(v_dst, v_dst_bytes_per_row1);
@@ -80302,6 +80425,7 @@ wuffs_png__decoder__filter_and_swizzle_tricky(
     v_prev_row = v_curr_row;
     v_y += (((uint32_t)(1u)) << WUFFS_PNG__INTERLACING[self->private_impl.f_interlace_pass][3u]);
   }
+  self->private_impl.f_row_strip_y = v_y;
   return wuffs_base__make_status(NULL);
 }
 

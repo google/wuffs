@@ -942,7 +942,30 @@ test_wuffs_png_decode_metadata_kvp() {
 }
 
 const char*  //
-test_wuffs_png_reject_line_feed_in_keyword() {
+test_wuffs_png_decode_minimum_workbuf_len() {
+  CHECK_FOCUS(__func__);
+
+  wuffs_png__decoder dec;
+
+  for (int q = 0; q < 2; q++) {
+    CHECK_STATUS("initialize",
+                 wuffs_png__decoder__initialize(
+                     &dec, sizeof dec, WUFFS_VERSION,
+                     WUFFS_INITIALIZE__LEAVE_INTERNAL_BUFFERS_UNINITIALIZED));
+
+    do_test__wuffs_base__image_decoder__options options = {0};
+    options.use_the_minimum_workbuf_len = (q != 0);
+
+    CHECK_STRING(do_test__wuffs_base__image_decoder(
+        wuffs_png__decoder__upcast_as__wuffs_base__image_decoder(&dec),
+        "test/data/mona-lisa.21x32.png", 21, 32, 0xFF160A22, &options));
+  }
+
+  return NULL;
+}
+
+const char*  //
+test_wuffs_png_decode_reject_line_feed_in_keyword() {
   CHECK_FOCUS(__func__);
   wuffs_base__io_buffer src = ((wuffs_base__io_buffer){
       .data = g_src_slice_u8,
@@ -1238,6 +1261,7 @@ do_bench_wuffs_png_decode_filter(uint8_t filter,
   uint64_t n_bytes = 0;
   uint64_t iters = iters_unscaled * g_flags.iterscale;
   for (uint64_t i = 0; i < iters; i++) {
+    dec.private_impl.f_row_strip_y = 0;
     CHECK_STATUS(
         "filter_and_swizzle",
         wuffs_png__decoder__filter_and_swizzle(
@@ -1371,8 +1395,9 @@ proc g_tests[] = {
     test_wuffs_png_decode_metadata_exif,
     test_wuffs_png_decode_metadata_iccp,
     test_wuffs_png_decode_metadata_kvp,
-    test_wuffs_png_reject_line_feed_in_keyword,
+    test_wuffs_png_decode_minimum_workbuf_len,
     test_wuffs_png_decode_multiple_idats,
+    test_wuffs_png_decode_reject_line_feed_in_keyword,
     test_wuffs_png_decode_restart_frame,
     test_wuffs_png_decode_truncated_input,
 

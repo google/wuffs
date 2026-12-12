@@ -20,12 +20,18 @@ pri func decoder.filter_and_swizzle_tricky!(dst: ptr base.pixel_buffer, workbuf:
 
     var x        : base.u32
     var y        : base.u32
+    var y1       : base.u32[..= 0x00FF_FFFF]
     var i        : base.u64[..= 0x1FFF_FFC0]
     var dst      : slice base.u8
     var filter   : base.u8
     var s        : slice base.u8
     var curr_row : slice base.u8
     var prev_row : slice base.u8
+
+    var oraat_curr_row_workbuf0 : base.u64
+    var oraat_curr_row_workbuf1 : base.u64
+    var oraat_prev_row_workbuf0 : base.u64
+    var oraat_prev_row_workbuf1 : base.u64
 
     var bits_unpacked   : array[8] base.u8
     var bits_packed     : base.u8
@@ -51,13 +57,29 @@ pri func decoder.filter_and_swizzle_tricky!(dst: ptr base.pixel_buffer, workbuf:
                 ((this.depth >> 3) as base.u64)
     }
 
-    if (this.chunk_type_array[0] == 'I') {
-        y = INTERLACING[this.interlace_pass][5] as base.u32
-    } else {
-        y = this.frame_rect_y0
+    y = this.row_strip_y
+    y1 = this.frame_rect_y1
+    if this.one_row_at_a_time {
+        y1 = y1.min(no_more_than: y ~mod+ 1)
+        oraat_curr_row_workbuf0 = this.oraat_curr_row_workbuf0 as base.u64
+        oraat_curr_row_workbuf1 = this.oraat_curr_row_workbuf1 as base.u64
+        oraat_prev_row_workbuf0 = this.oraat_prev_row_workbuf0 as base.u64
+        oraat_prev_row_workbuf1 = this.oraat_prev_row_workbuf1 as base.u64
+        if (oraat_curr_row_workbuf0 > oraat_curr_row_workbuf1) or
+                (oraat_curr_row_workbuf1 > args.workbuf.length()) or
+                (oraat_prev_row_workbuf0 > oraat_prev_row_workbuf1) or
+                (oraat_prev_row_workbuf1 > args.workbuf.length()) {
+            return "#internal error: inconsistent workbuf length"
+        }
+        prev_row = args.workbuf[oraat_prev_row_workbuf0 .. oraat_prev_row_workbuf1]
+        args.workbuf = args.workbuf[oraat_curr_row_workbuf0 .. oraat_curr_row_workbuf1]
     }
-    while y < this.frame_rect_y1 {
-        assert y < 0x00FF_FFFF via "a < b: a < c; c <= b"(c: this.frame_rect_y1)
+
+    if this.width <> 123999 {
+    }
+
+    while y < y1 {
+        assert y < 0x00FF_FFFF via "a < b: a < c; c <= b"(c: y1)
         dst = tab.row_u32(y: y)
         if dst_bytes_per_row1 < dst.length() {
             dst = dst[.. dst_bytes_per_row1]
@@ -320,6 +342,7 @@ pri func decoder.filter_and_swizzle_tricky!(dst: ptr base.pixel_buffer, workbuf:
         prev_row = curr_row
         y += (1 as base.u32) << INTERLACING[this.interlace_pass][3]
     }
+    this.row_strip_y = y
 
     return ok
 }
