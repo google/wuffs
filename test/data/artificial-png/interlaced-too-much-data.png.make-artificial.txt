@@ -1,0 +1,51 @@
+# Feed this file to script/make-artificial.go
+
+# This 3x3 Adam7-interlaced image's zlib-compressed IDAT data holds 16 bytes,
+# one more than the 15 bytes (filter bytes included) that the seven interlace
+# passes need. Decoding it should fail with "#too much data".
+#
+# The height is deliberately odd. Adam7's seventh pass covers every second row
+# starting at row 1, so for a 3 pixel high image that pass's only row is row 1
+# and the row after it (row 2) is still inside the frame rectangle.
+#
+# The IDAT payload is written out by hand (as a single stored DEFLATE block)
+# instead of using this script's "zlib" command, so that the 16th byte stays
+# exactly one byte past the end of the last pass.
+
+make png
+
+magic
+
+IHDR {
+	raw {
+		# Width, height.
+		0x00 0x00 0x00 0x03
+		0x00 0x00 0x00 0x03
+		# Depth, color, compression, filter, interlace.
+		0x08 0x00 0x00 0x00 0x01
+	}
+}
+
+IDAT {
+	raw {
+		# zlib header.
+		0x78 0x01
+		# Stored DEFLATE block: BFINAL=1, BTYPE=0, LEN=16, NLEN=~16.
+		0x01 0x10 0x00 0xEF 0xFF
+		# 3x3 gray pixels (with filter bytes), interlace pass by interlace pass:
+		# 1, 4, 5, 6, 6 and 7. Passes 2 and 3 are empty.
+		0x00 0x11
+		0x00 0x22
+		0x00 0x33 0x44
+		0x00 0x55
+		0x00 0x66
+		0x00 0x77 0x88 0x99
+		# One byte more than the image needs.
+		0x00
+		# Adler-32 checksum of the 16 bytes above.
+		0x11 0x54 0x02 0xFE
+	}
+}
+
+IEND {
+}
