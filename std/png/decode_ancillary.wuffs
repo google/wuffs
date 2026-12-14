@@ -395,7 +395,7 @@ pri func decoder.decode_trns?(src: base.io_reader) {
     var u : base.u64
 
     if this.color_type == 0 {
-        choose filter_and_swizzle = [filter_and_swizzle_tricky]
+        choose filter_and_swizzle_rows = [filter_and_swizzle_tricky_rows]
         if this.depth <= 8 {
             this.dst_pixfmt = base.PIXEL_FORMAT__BGRA_NONPREMUL
             this.src_pixfmt = base.PIXEL_FORMAT__BGRA_NONPREMUL
@@ -422,7 +422,7 @@ pri func decoder.decode_trns?(src: base.io_reader) {
         }
 
     } else if this.color_type == 2 {
-        choose filter_and_swizzle = [filter_and_swizzle_tricky]
+        choose filter_and_swizzle_rows = [filter_and_swizzle_tricky_rows]
         if this.depth <= 8 {
             this.dst_pixfmt = base.PIXEL_FORMAT__BGRA_NONPREMUL
             this.src_pixfmt = base.PIXEL_FORMAT__BGRA_NONPREMUL
