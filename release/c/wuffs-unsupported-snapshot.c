@@ -79738,7 +79738,7 @@ wuffs_png__decoder__decode_zlib(
       } else if (v_zlib_status.repr == wuffs_base__suspension__short_write) {
         if ((1u <= self->private_impl.f_interlace_pass) && (self->private_impl.f_interlace_pass <= 6u)) {
           break;
-        } else if (self->private_impl.f_one_row_at_a_time && (((uint32_t)(self->private_impl.f_row_strip_y + 1u)) < self->private_impl.f_frame_rect_y1)) {
+        } else if (self->private_impl.f_one_row_at_a_time && (((uint32_t)(self->private_impl.f_row_strip_y + (((uint32_t)(1u)) << WUFFS_PNG__INTERLACING[self->private_impl.f_interlace_pass][3u]))) < self->private_impl.f_frame_rect_y1)) {
           break;
         }
         status = wuffs_base__make_status(wuffs_base__error__too_much_data);
