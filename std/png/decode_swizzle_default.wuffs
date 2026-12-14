@@ -8,7 +8,18 @@
 //
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 
-pri func decoder.filter_and_swizzle!(dst: ptr base.pixel_buffer, workbuf: slice base.u8) base.status,
+pri func decoder.filter_and_swizzle!(dst: ptr base.pixel_buffer, workbuf: slice base.u8) base.status {
+    var status : base.status
+    status = this.filter_and_swizzle_rows!(
+            dst: args.dst,
+            workbuf: args.workbuf,
+            prev_row: this.util.empty_slice_u8(),
+            pass_y: 0,
+            max_rows: 0x00FF_FFFF)
+    return status
+}
+
+pri func decoder.filter_and_swizzle_rows!(dst: ptr base.pixel_buffer, workbuf: slice base.u8, prev_row: slice base.u8, pass_y: base.u32[..= 0x00FF_FFFF], max_rows: base.u32) base.status,
         choosy,
 {
     var dst_pixfmt          : base.pixel_format
@@ -19,17 +30,12 @@ pri func decoder.filter_and_swizzle!(dst: ptr base.pixel_buffer, workbuf: slice 
     var dst_palette         : slice base.u8
     var tab                 : table base.u8
 
-    var y        : base.u32
-    var y1       : base.u32[..= 0x00FF_FFFF]
-    var dst      : slice base.u8
-    var filter   : base.u8
-    var curr_row : slice base.u8
-    var prev_row : slice base.u8
-
-    var oraat_curr_row_workbuf0 : base.u64
-    var oraat_curr_row_workbuf1 : base.u64
-    var oraat_prev_row_workbuf0 : base.u64
-    var oraat_prev_row_workbuf1 : base.u64
+    var y              : base.u32
+    var rows_remaining : base.u32
+    var dst            : slice base.u8
+    var filter         : base.u8
+    var curr_row       : slice base.u8
+    var prev_row       : slice base.u8
 
     // TODO: the dst_pixfmt variable shouldn't be necessary. We should be able
     // to chain the two calls: "args.dst.pixel_format().bits_per_pixel()".
@@ -66,29 +72,11 @@ pri func decoder.filter_and_swizzle!(dst: ptr base.pixel_buffer, workbuf: slice 
                 max_incl_y: 0)
     }
 
-    y = this.row_strip_y
-    y1 = this.frame_rect_y1
-    if this.one_row_at_a_time {
-        y1 = y1.min(no_more_than: y ~mod+ 1)
-        oraat_curr_row_workbuf0 = this.oraat_curr_row_workbuf0 as base.u64
-        oraat_curr_row_workbuf1 = this.oraat_curr_row_workbuf1 as base.u64
-        oraat_prev_row_workbuf0 = this.oraat_prev_row_workbuf0 as base.u64
-        oraat_prev_row_workbuf1 = this.oraat_prev_row_workbuf1 as base.u64
-        if (oraat_curr_row_workbuf0 > oraat_curr_row_workbuf1) or
-                (oraat_curr_row_workbuf1 > args.workbuf.length()) or
-                (oraat_prev_row_workbuf0 > oraat_prev_row_workbuf1) or
-                (oraat_prev_row_workbuf1 > args.workbuf.length()) {
-            return "#internal error: inconsistent workbuf length"
-        }
-        prev_row = args.workbuf[oraat_prev_row_workbuf0 .. oraat_prev_row_workbuf1]
-        args.workbuf = args.workbuf[oraat_curr_row_workbuf0 .. oraat_curr_row_workbuf1]
-    }
-
-    while y < y1 {
-        if this.width <> 123666 {
-        }
-
-        assert y < 0x00FF_FFFF via "a < b: a < c; c <= b"(c: y1)
+    prev_row = args.prev_row
+    rows_remaining = args.max_rows
+    y = this.frame_rect_y0 ~sat+ args.pass_y
+    while (y < this.frame_rect_y1) and (rows_remaining > 0) {
+        assert y < 0x00FF_FFFF via "a < b: a < c; c <= b"(c: this.frame_rect_y1)
         dst = tab.row_u32(y: y)
 
         if 1 > args.workbuf.length() {
@@ -111,7 +99,13 @@ pri func decoder.filter_and_swizzle!(dst: ptr base.pixel_buffer, workbuf: slice 
         } else if filter == 3 {
             this.filter_3!(curr: curr_row, prev: prev_row)
         } else if filter == 4 {
-            this.filter_4!(curr: curr_row, prev: prev_row)
+            // For the top row of a pass (prev_row is empty), Paeth (4) is
+            // equivalent to Sub (1), and Paeth SIMD assumes prev.length() >= curr.
+            if prev_row.length() == 0 {
+                this.filter_1!(curr: curr_row)
+            } else {
+                this.filter_4!(curr: curr_row, prev: prev_row)
+            }
         } else {
             return "#bad filter"
         }
@@ -123,8 +117,8 @@ pri func decoder.filter_and_swizzle!(dst: ptr base.pixel_buffer, workbuf: slice 
 
         prev_row = curr_row
         y += 1
+        rows_remaining -= 1
     }
-    this.row_strip_y = y
 
     return ok
 }

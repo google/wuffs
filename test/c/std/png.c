@@ -941,24 +941,185 @@ test_wuffs_png_decode_metadata_kvp() {
   return NULL;
 }
 
+static void  //
+png_test_append_chunk(uint8_t* dst,
+                      size_t* len,
+                      const char type[4],
+                      const uint8_t* data,
+                      uint32_t data_len) {
+  wuffs_base__poke_u32be__no_bounds_check(dst + *len, data_len);
+  *len += 4;
+  memcpy(dst + *len, type, 4);
+  *len += 4;
+  if (data_len > 0) {
+    memcpy(dst + *len, data, data_len);
+    *len += data_len;
+  }
+  wuffs_crc32__ieee_hasher hasher;
+  wuffs_base__status st = wuffs_crc32__ieee_hasher__initialize(
+      &hasher, sizeof hasher, WUFFS_VERSION,
+      WUFFS_INITIALIZE__DEFAULT_OPTIONS);
+  (void)st;
+  wuffs_crc32__ieee_hasher__update_u32(
+      &hasher, wuffs_base__make_slice_u8((uint8_t*)type, 4));
+  uint32_t crc = wuffs_crc32__ieee_hasher__update_u32(
+      &hasher, wuffs_base__make_slice_u8((uint8_t*)data, data_len));
+  wuffs_base__poke_u32be__no_bounds_check(dst + *len, crc);
+  *len += 4;
+}
+
+static size_t  //
+png_test_zlib_store(uint8_t* out, const uint8_t* raw, uint16_t raw_len) {
+  size_t n = 0;
+  out[n++] = 0x78;
+  out[n++] = 0x01;
+  out[n++] = 0x01;
+  out[n++] = (uint8_t)(raw_len & 0xFF);
+  out[n++] = (uint8_t)((raw_len >> 8) & 0xFF);
+  uint16_t nlen = (uint16_t)(~raw_len);
+  out[n++] = (uint8_t)(nlen & 0xFF);
+  out[n++] = (uint8_t)((nlen >> 8) & 0xFF);
+  if (raw_len > 0) {
+    memcpy(out + n, raw, raw_len);
+    n += raw_len;
+  }
+  wuffs_adler32__hasher hasher;
+  wuffs_base__status st = wuffs_adler32__hasher__initialize(
+      &hasher, sizeof hasher, WUFFS_VERSION,
+      WUFFS_INITIALIZE__DEFAULT_OPTIONS);
+  (void)st;
+  uint32_t adler = wuffs_adler32__hasher__update_u32(
+      &hasher, wuffs_base__make_slice_u8((uint8_t*)raw, raw_len));
+  wuffs_base__poke_u32be__no_bounds_check(out + n, adler);
+  n += 4;
+  return n;
+}
+
 const char*  //
 test_wuffs_png_decode_minimum_workbuf_len() {
   CHECK_FOCUS(__func__);
 
   wuffs_png__decoder dec;
 
-  for (int q = 0; q < 2; q++) {
+  const char* files[] = {
+      "test/data/mona-lisa.21x32.png",
+      "test/data/hippopotamus.regular.png",
+      "test/data/hippopotamus.interlaced.png",
+      "test/data/bricks-color.png",
+      "test/data/hibiscus.primitive.png",
+  };
+  for (size_t fi = 0; fi < WUFFS_TESTLIB_ARRAY_SIZE(files); fi++) {
+    wuffs_base__io_buffer file_buf = ((wuffs_base__io_buffer){
+        .data = g_src_slice_u8,
+    });
+    CHECK_STRING(read_file(&file_buf, files[fi]));
+
+    // Reference full-frame decode at max_incl.
+    wuffs_base__image_config ic = ((wuffs_base__image_config){});
+    wuffs_base__range_ii_u64 wb_range = ((wuffs_base__range_ii_u64){});
+    size_t pix_len = 0;
+    {
+      CHECK_STATUS("initialize",
+                   wuffs_png__decoder__initialize(
+                       &dec, sizeof dec, WUFFS_VERSION,
+                       WUFFS_INITIALIZE__LEAVE_INTERNAL_BUFFERS_UNINITIALIZED));
+      wuffs_base__io_buffer s = wuffs_base__ptr_u8__reader(
+          file_buf.data.ptr, file_buf.meta.wi, true);
+      CHECK_STATUS("decode_image_config",
+                   wuffs_png__decoder__decode_image_config(&dec, &ic, &s));
+      wb_range = wuffs_png__decoder__workbuf_len(&dec);
+      pix_len = (size_t)wuffs_base__pixel_config__pixbuf_len(&ic.pixcfg);
+      wuffs_base__pixel_buffer pb = ((wuffs_base__pixel_buffer){});
+      CHECK_STATUS("set_from_slice",
+                   wuffs_base__pixel_buffer__set_from_slice(
+                       &pb, &ic.pixcfg,
+                       wuffs_base__make_slice_u8(g_want_slice_u8.ptr, pix_len)));
+      CHECK_STATUS("decode_frame",
+                   wuffs_png__decoder__decode_frame(
+                       &dec, &pb, &s, WUFFS_BASE__PIXEL_BLEND__SRC,
+                       wuffs_base__make_slice_u8(g_work_slice_u8.ptr,
+                                                 (size_t)wb_range.max_incl),
+                       NULL));
+    }
+
+    // Compare min_incl, min_incl+17, and 64 KiB chunked streaming against full.
+    uint64_t sizes[3] = {
+        wb_range.min_incl,
+        (wb_range.min_incl + 17 < wb_range.max_incl) ? (wb_range.min_incl + 17)
+                                                     : wb_range.max_incl,
+        (65536 < wb_range.max_incl && 65536 >= wb_range.min_incl)
+            ? 65536
+            : wb_range.min_incl,
+    };
+    for (size_t si = 0; si < 3; si++) {
+      CHECK_STATUS("initialize",
+                   wuffs_png__decoder__initialize(
+                       &dec, sizeof dec, WUFFS_VERSION,
+                       WUFFS_INITIALIZE__LEAVE_INTERNAL_BUFFERS_UNINITIALIZED));
+      wuffs_base__io_buffer s = wuffs_base__ptr_u8__reader(
+          file_buf.data.ptr, file_buf.meta.wi, true);
+      wuffs_base__image_config ic2 = ((wuffs_base__image_config){});
+      CHECK_STATUS("decode_image_config",
+                   wuffs_png__decoder__decode_image_config(&dec, &ic2, &s));
+      memset(g_have_slice_u8.ptr, 0xCC, pix_len);
+      wuffs_base__pixel_buffer pb = ((wuffs_base__pixel_buffer){});
+      CHECK_STATUS("set_from_slice",
+                   wuffs_base__pixel_buffer__set_from_slice(
+                       &pb, &ic2.pixcfg,
+                       wuffs_base__make_slice_u8(g_have_slice_u8.ptr, pix_len)));
+      CHECK_STATUS("decode_frame",
+                   wuffs_png__decoder__decode_frame(
+                       &dec, &pb, &s, WUFFS_BASE__PIXEL_BLEND__SRC,
+                       wuffs_base__make_slice_u8(g_work_slice_u8.ptr,
+                                                 (size_t)sizes[si]),
+                       NULL));
+      if (memcmp(g_have_slice_u8.ptr, g_want_slice_u8.ptr, pix_len) != 0) {
+        RETURN_FAIL("%s: streaming mismatch at workbuf=%" PRIu64, files[fi],
+                    sizes[si]);
+      }
+    }
+  }
+
+  // Regression test: odd-height (2x5) Adam7 interlaced PNG with 1 extra
+  // uncompressed trailing byte must return #base: too much data even at
+  // min_incl workbuf.
+  {
+    static const uint8_t kSig[8] = {0x89, 'P', 'N', 'G', 0x0D, 0x0A, 0x1A, 0x0A};
+    const uint8_t ihdr[13] = {0, 0, 0, 2, 0, 0, 0, 5, 8, 6, 0, 0, 1};
+    // 2x5 RGBA8 Adam7 total uncompressed bytes = 5+5+5+15+18 = 48; add 1 extra.
+    uint8_t raw[49] = {0};
+    uint8_t zbuf[128];
+    size_t zlen = png_test_zlib_store(zbuf, raw, 49);
+    uint8_t png[256];
+    size_t n = 0;
+    memcpy(png, kSig, 8);
+    n = 8;
+    png_test_append_chunk(png, &n, "IHDR", ihdr, 13);
+    png_test_append_chunk(png, &n, "IDAT", zbuf, (uint32_t)zlen);
+    png_test_append_chunk(png, &n, "IEND", NULL, 0);
+
     CHECK_STATUS("initialize",
                  wuffs_png__decoder__initialize(
                      &dec, sizeof dec, WUFFS_VERSION,
                      WUFFS_INITIALIZE__LEAVE_INTERNAL_BUFFERS_UNINITIALIZED));
-
-    do_test__wuffs_base__image_decoder__options options = {0};
-    options.use_the_minimum_workbuf_len = (q != 0);
-
-    CHECK_STRING(do_test__wuffs_base__image_decoder(
-        wuffs_png__decoder__upcast_as__wuffs_base__image_decoder(&dec),
-        "test/data/mona-lisa.21x32.png", 21, 32, 0xFF160A22, &options));
+    wuffs_base__io_buffer s = wuffs_base__ptr_u8__reader(png, n, true);
+    wuffs_base__image_config ic = ((wuffs_base__image_config){});
+    CHECK_STATUS("decode_image_config",
+                 wuffs_png__decoder__decode_image_config(&dec, &ic, &s));
+    wuffs_base__range_ii_u64 wb = wuffs_png__decoder__workbuf_len(&dec);
+    wuffs_base__pixel_buffer pb = ((wuffs_base__pixel_buffer){});
+    CHECK_STATUS("set_from_slice",
+                 wuffs_base__pixel_buffer__set_from_slice(
+                     &pb, &ic.pixcfg,
+                     wuffs_base__make_slice_u8(g_have_slice_u8.ptr, 40)));
+    wuffs_base__status st = wuffs_png__decoder__decode_frame(
+        &dec, &pb, &s, WUFFS_BASE__PIXEL_BLEND__SRC,
+        wuffs_base__make_slice_u8(g_work_slice_u8.ptr, (size_t)wb.min_incl),
+        NULL);
+    if (st.repr != wuffs_base__error__too_much_data) {
+      RETURN_FAIL("2x5 Adam7 +1 extra byte at min_incl: got %s, want #too much data",
+                  st.repr);
+    }
   }
 
   return NULL;
@@ -1261,7 +1422,6 @@ do_bench_wuffs_png_decode_filter(uint8_t filter,
   uint64_t n_bytes = 0;
   uint64_t iters = iters_unscaled * g_flags.iterscale;
   for (uint64_t i = 0; i < iters; i++) {
-    dec.private_impl.f_row_strip_y = 0;
     CHECK_STATUS(
         "filter_and_swizzle",
         wuffs_png__decoder__filter_and_swizzle(
