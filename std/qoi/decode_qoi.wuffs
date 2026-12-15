@@ -235,13 +235,12 @@ pri func decoder.do_decode_frame?(dst: ptr base.pixel_buffer, src: base.io_reade
 }
 
 pri func decoder.from_src_to_buffer?(src: base.io_reader) {
-    var c8    : base.u8
-    var dg    : base.u8
-    var bi    : base.u32[..= 8192]
-    var bj    : base.u32[..= 8188]
-    var bk    : base.u32[..= 7936]
-    var ci    : base.u32[..= 252]
-    var hash4 : base.u32[..= 252]
+    var c8 : base.u8
+    var dg : base.u8
+    var bi : base.u32[..= 8192]
+    var bj : base.u32[..= 8188]
+    var bk : base.u32[..= 7936]
+    var ci : base.u32[..= 252]
 
     bk = 7936  // 4 * (2048 - 64), so we always have room for a QOI_OP_RUN.
     if this.remaining_pixels_times_4 < 7936 {
@@ -288,6 +287,8 @@ pri func decoder.from_src_to_buffer?(src: base.io_reader) {
             this.pixel[0] ~mod+= (dg ~mod+ 0xF8) ~mod+ (0x0F & (c8 >> 0))
 
         } else {  // QOI_OP_RUN.
+            // An initial run is the first occurrence of opaque black.
+            this.cache_pixel!()
             bj = bi + (4 * (0x3F & (1 + (c8 as base.u32))))
             while bi < bj {
                 assert bi < 8188 via "a < b: a < c; c <= b"(c: bj)
@@ -300,15 +301,7 @@ pri func decoder.from_src_to_buffer?(src: base.io_reader) {
             continue
         }
 
-        hash4 = 4 * (63 & (
-                ((this.pixel[2] as base.u32) * 3) +
-                ((this.pixel[1] as base.u32) * 5) +
-                ((this.pixel[0] as base.u32) * 7) +
-                ((this.pixel[3] as base.u32) * 11)))
-        this.cache[hash4 + 0] = this.pixel[0]
-        this.cache[hash4 + 1] = this.pixel[1]
-        this.cache[hash4 + 2] = this.pixel[2]
-        this.cache[hash4 + 3] = this.pixel[3]
+        this.cache_pixel!()
 
         this.buffer[bi + 0] = this.pixel[0]
         this.buffer[bi + 1] = this.pixel[1]
@@ -318,6 +311,20 @@ pri func decoder.from_src_to_buffer?(src: base.io_reader) {
     }
 
     this.buffer_index = bi
+}
+
+pri func decoder.cache_pixel!() {
+    var hash4 : base.u32[..= 252]
+
+    hash4 = 4 * (63 & (
+            ((this.pixel[2] as base.u32) * 3) +
+            ((this.pixel[1] as base.u32) * 5) +
+            ((this.pixel[0] as base.u32) * 7) +
+            ((this.pixel[3] as base.u32) * 11)))
+    this.cache[hash4 + 0] = this.pixel[0]
+    this.cache[hash4 + 1] = this.pixel[1]
+    this.cache[hash4 + 2] = this.pixel[2]
+    this.cache[hash4 + 3] = this.pixel[3]
 }
 
 pri func decoder.from_buffer_to_dst!(dst: ptr base.pixel_buffer) base.status {
