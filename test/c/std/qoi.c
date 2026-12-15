@@ -132,6 +132,37 @@ test_wuffs_qoi_decode_frame_config() {
   return NULL;
 }
 
+const char*  //
+test_wuffs_qoi_decode_initial_run() {
+  CHECK_FOCUS(__func__);
+  // Two opaque black pixels, one red pixel, then opaque black by index.
+  uint8_t data[] = {
+      'q',  'o',  'i',  'f', 0, 0,  0, 4, 0, 0, 0, 1, 4, 0,
+      0xC1, 0xFE, 0xFF, 0,   0, 53, 0, 0, 0, 0, 0, 0, 0, 1,
+  };
+  wuffs_base__io_buffer src =
+      wuffs_base__ptr_u8__reader(data, sizeof(data), true);
+  wuffs_qoi__decoder dec;
+  CHECK_STATUS("initialize",
+               wuffs_qoi__decoder__initialize(
+                   &dec, sizeof dec, WUFFS_VERSION,
+                   WUFFS_INITIALIZE__LEAVE_INTERNAL_BUFFERS_UNINITIALIZED));
+  CHECK_STRING(do_run__wuffs_base__image_decoder(
+      wuffs_qoi__decoder__upcast_as__wuffs_base__image_decoder(&dec), NULL,
+      NULL,
+      wuffs_base__make_pixel_format(WUFFS_BASE__PIXEL_FORMAT__BGRA_NONPREMUL),
+      NULL, 0, &src));
+  uint32_t want[] = {0xFF000000, 0xFF000000, 0xFFFF0000, 0xFF000000};
+  for (size_t i = 0; i < 4; i++) {
+    uint32_t have =
+        wuffs_base__peek_u32le__no_bounds_check(&g_pixel_array_u8[4 * i]);
+    if (have != want[i]) {
+      RETURN_FAIL("pixel %zu: have 0x%08X, want 0x%08X", i, have, want[i]);
+    }
+  }
+  return NULL;
+}
+
 // ---------------- Mimic Tests
 
 #ifdef WUFFS_MIMIC
@@ -157,6 +188,7 @@ test_wuffs_qoi_decode_frame_config() {
 proc g_tests[] = {
 
     test_wuffs_qoi_decode_frame_config,
+    test_wuffs_qoi_decode_initial_run,
     test_wuffs_qoi_decode_interface,
     test_wuffs_qoi_decode_truncated_input,
 
