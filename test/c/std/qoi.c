@@ -78,6 +78,83 @@ test_wuffs_qoi_decode_interface() {
       "test/data/bricks-color.qoi", 160, 120, 0xFF022460, NULL);
 }
 
+// test_wuffs_qoi_decode_index_array checks that a pixel produced by a
+// QOI_OP_INDEX or QOI_OP_RUN chunk also lands in the 64 entry running index
+// array, which is what the reference decoder does for every chunk it reads.
+const char*  //
+test_wuffs_qoi_decode_index_array() {
+  CHECK_FOCUS(__func__);
+
+  struct {
+    const char* src;
+    size_t src_len;
+    uint32_t width;
+    wuffs_base__color_u32_argb_premul wants[3];
+  } test_cases[] = {
+      {
+          // QOI_OP_RGBA's (25, 0, 0, 255) hashes to index 0. QOI_OP_INDEX 1
+          // reads the array's still-initial all-zero pixel, which hashes to
+          // index 0, so the closing QOI_OP_INDEX 0 is transparent black.
+          .src = "qoif\x00\x00\x00\x03\x00\x00\x00\x01\x04\x00"
+                 "\xFF\x19\x00\x00\xFF\x01\x00"
+                 "\x00\x00\x00\x00\x00\x00\x00\x01",
+          .src_len = 29,
+          .width = 3,
+          .wants = {0xFF190000u, 0x00000000u, 0x00000000u},
+      },
+      {
+          // QOI_OP_RUN emits the initial (0, 0, 0, 255) pixel, which hashes to
+          // index 53, so QOI_OP_INDEX 53 repeats it.
+          .src = "qoif\x00\x00\x00\x02\x00\x00\x00\x01\x04\x00"
+                 "\xC0\x35"
+                 "\x00\x00\x00\x00\x00\x00\x00\x01",
+          .src_len = 24,
+          .width = 2,
+          .wants = {0xFF000000u, 0xFF000000u, 0x00000000u},
+      },
+  };
+
+  for (size_t tc = 0; tc < WUFFS_TESTLIB_ARRAY_SIZE(test_cases); tc++) {
+    wuffs_base__io_buffer src = wuffs_base__slice_u8__reader(
+        wuffs_base__make_slice_u8((uint8_t*)(void*)(test_cases[tc].src),
+                                  test_cases[tc].src_len),
+        true);
+
+    wuffs_qoi__decoder dec;
+    CHECK_STATUS("initialize",
+                 wuffs_qoi__decoder__initialize(
+                     &dec, sizeof dec, WUFFS_VERSION,
+                     WUFFS_INITIALIZE__LEAVE_INTERNAL_BUFFERS_UNINITIALIZED));
+
+    wuffs_base__image_config ic = ((wuffs_base__image_config){});
+    CHECK_STATUS("decode_image_config",
+                 wuffs_qoi__decoder__decode_image_config(&dec, &ic, &src));
+    wuffs_base__pixel_buffer pb = ((wuffs_base__pixel_buffer){});
+    CHECK_STATUS("set_from_slice", wuffs_base__pixel_buffer__set_from_slice(
+                                       &pb, &ic.pixcfg, g_pixel_slice_u8));
+    CHECK_STATUS("decode_frame",
+                 wuffs_qoi__decoder__decode_frame(
+                     &dec, &pb, &src, WUFFS_BASE__PIXEL_BLEND__SRC,
+                     wuffs_base__empty_slice_u8(), NULL));
+
+    if (src.meta.ri != test_cases[tc].src_len) {
+      RETURN_FAIL("tc=%zu: num_src: have %zu, want %zu", tc, src.meta.ri,
+                  test_cases[tc].src_len);
+    }
+
+    for (uint32_t x = 0; x < test_cases[tc].width; x++) {
+      wuffs_base__color_u32_argb_premul have =
+          wuffs_base__pixel_buffer__color_u32_at(&pb, x, 0);
+      if (have != test_cases[tc].wants[x]) {
+        RETURN_FAIL("tc=%zu: x=%" PRIu32 ": color: have 0x%08" PRIX32
+                    ", want 0x%08" PRIX32,
+                    tc, x, have, test_cases[tc].wants[x]);
+      }
+    }
+  }
+  return NULL;
+}
+
 const char*  //
 test_wuffs_qoi_decode_truncated_input() {
   CHECK_FOCUS(__func__);
@@ -157,6 +234,7 @@ test_wuffs_qoi_decode_frame_config() {
 proc g_tests[] = {
 
     test_wuffs_qoi_decode_frame_config,
+    test_wuffs_qoi_decode_index_array,
     test_wuffs_qoi_decode_interface,
     test_wuffs_qoi_decode_truncated_input,
 

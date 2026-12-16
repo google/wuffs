@@ -81490,12 +81490,6 @@ wuffs_qoi__decoder__from_src_to_buffer(
         self->private_data.f_pixel[1u] = self->private_data.f_cache[(v_ci + 1u)];
         self->private_data.f_pixel[2u] = self->private_data.f_cache[(v_ci + 2u)];
         self->private_data.f_pixel[3u] = self->private_data.f_cache[(v_ci + 3u)];
-        self->private_data.f_buffer[v_bi] = self->private_data.f_pixel[0u];
-        self->private_data.f_buffer[(v_bi + 1u)] = self->private_data.f_pixel[1u];
-        self->private_data.f_buffer[(v_bi + 2u)] = self->private_data.f_pixel[2u];
-        self->private_data.f_buffer[(v_bi + 3u)] = self->private_data.f_pixel[3u];
-        v_bi += 4u;
-        continue;
       } else if (((uint8_t)(v_c8 >> 6u)) == 1u) {
 #if defined(__GNUC__)
 #pragma GCC diagnostic push
@@ -81529,6 +81523,14 @@ wuffs_qoi__decoder__from_src_to_buffer(
 #pragma GCC diagnostic pop
 #endif
       } else {
+        v_hash4 = (4u * (63u & ((((uint32_t)(self->private_data.f_pixel[2u])) * 3u) +
+            (((uint32_t)(self->private_data.f_pixel[1u])) * 5u) +
+            (((uint32_t)(self->private_data.f_pixel[0u])) * 7u) +
+            (((uint32_t)(self->private_data.f_pixel[3u])) * 11u))));
+        self->private_data.f_cache[v_hash4] = self->private_data.f_pixel[0u];
+        self->private_data.f_cache[(v_hash4 + 1u)] = self->private_data.f_pixel[1u];
+        self->private_data.f_cache[(v_hash4 + 2u)] = self->private_data.f_pixel[2u];
+        self->private_data.f_cache[(v_hash4 + 3u)] = self->private_data.f_pixel[3u];
         v_bj = (v_bi + (4u * (63u & (1u + ((uint32_t)(v_c8))))));
         while (v_bi < v_bj) {
           self->private_data.f_buffer[v_bi] = self->private_data.f_pixel[0u];
