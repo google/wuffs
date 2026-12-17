@@ -268,12 +268,6 @@ pri func decoder.from_src_to_buffer?(src: base.io_reader) {
             this.pixel[1] = this.cache[ci + 1]
             this.pixel[2] = this.cache[ci + 2]
             this.pixel[3] = this.cache[ci + 3]
-            this.buffer[bi + 0] = this.pixel[0]
-            this.buffer[bi + 1] = this.pixel[1]
-            this.buffer[bi + 2] = this.pixel[2]
-            this.buffer[bi + 3] = this.pixel[3]
-            bi += 4
-            continue
 
         } else if (c8 >> 6) == 1 {  // QOI_OP_DIFF.
             this.pixel[2] ~mod+= ((c8 >> 4) & 0x03) ~mod+ 0xFE
@@ -288,6 +282,16 @@ pri func decoder.from_src_to_buffer?(src: base.io_reader) {
             this.pixel[0] ~mod+= (dg ~mod+ 0xF8) ~mod+ (0x0F & (c8 >> 0))
 
         } else {  // QOI_OP_RUN.
+            hash4 = 4 * (63 & (
+                    ((this.pixel[2] as base.u32) * 3) +
+                    ((this.pixel[1] as base.u32) * 5) +
+                    ((this.pixel[0] as base.u32) * 7) +
+                    ((this.pixel[3] as base.u32) * 11)))
+            this.cache[hash4 + 0] = this.pixel[0]
+            this.cache[hash4 + 1] = this.pixel[1]
+            this.cache[hash4 + 2] = this.pixel[2]
+            this.cache[hash4 + 3] = this.pixel[3]
+
             bj = bi + (4 * (0x3F & (1 + (c8 as base.u32))))
             while bi < bj {
                 assert bi < 8188 via "a < b: a < c; c <= b"(c: bj)
