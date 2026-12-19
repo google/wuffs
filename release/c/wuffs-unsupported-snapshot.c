@@ -40041,6 +40041,10 @@ wuffs_bmp__decoder__do_decode_frame(
         }
         goto ok;
       }
+      self->private_impl.f_rle_state = 0u;
+      self->private_impl.f_rle_length = 0u;
+      self->private_impl.f_rle_delta_x = 0u;
+      self->private_impl.f_rle_padded = false;
       while (true) {
         if (self->private_impl.f_compression == 0u) {
           if (a_src) {
