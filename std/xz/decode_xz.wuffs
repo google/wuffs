@@ -604,6 +604,12 @@ pri func decoder.decode_block_header_sans_padding?(src: base.io_reader) {
             return "#bad filter"
 
         } else if filter_id == 0x03 {  // Delta.
+            // A BCJ filter can only be the first filter (see below) and it
+            // must be the only one other than LZMA2. Reject a Delta after it.
+            if (f > 0) and ((this.filters[0] & 0xFF) <> 0x03) {
+                return "#unsupported filter combination"
+            }
+
             // Delta's "Size of Properties" should be 1.
             c8 = args.src.read_u8?()
             if c8 <> 0x01 {

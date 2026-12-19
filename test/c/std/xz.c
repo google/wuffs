@@ -191,6 +191,63 @@ test_wuffs_xz_decode_romeo() {
                             UINT64_MAX);
 }
 
+const char*  //
+do_test_wuffs_xz_decode_unsupported_filter_combination(const char* label,
+                                                       uint8_t* src_ptr,
+                                                       size_t src_len) {
+  wuffs_base__io_buffer have = ((wuffs_base__io_buffer){
+      .data = g_have_slice_u8,
+  });
+  wuffs_base__io_buffer src =
+      wuffs_base__ptr_u8__reader(src_ptr, src_len, true);
+  const char* status = wuffs_xz_decode(&have, &src,
+                                       WUFFS_INITIALIZE__DEFAULT_OPTIONS,
+                                       UINT64_MAX, UINT64_MAX);
+  if (status != wuffs_xz__error__unsupported_filter_combination) {
+    RETURN_FAIL("%s: have \"%s\", want \"%s\"", label, status,
+                wuffs_xz__error__unsupported_filter_combination);
+  }
+  return NULL;
+}
+
+const char*  //
+test_wuffs_xz_decode_unsupported_filter_combination() {
+  CHECK_FOCUS(__func__);
+
+  // std/xz supports a BCJ (Branch, Call, Jump) filter only if it's the only
+  // filter other than LZMA2. Both src_bytes arrays hold "Hello, BCJ then
+  // Delta.\n" with no check, so a skipped filter can't be caught by the
+  // checksum. They were made by xz 5.8.4:
+  //
+  // xz --check=none --x86 --delta=dist=1 --lzma2=preset=0
+  uint8_t src_bytes_bcj_delta[80] = {
+      0xFD, 0x37, 0x7A, 0x58, 0x5A, 0x00, 0x00, 0x00, 0xFF, 0x12, 0xD9, 0x41,
+      0x04, 0xC2, 0x1B, 0x17, 0x04, 0x00, 0x03, 0x01, 0x00, 0x21, 0x01, 0x0C,
+      0x00, 0x00, 0x00, 0x00, 0x35, 0x02, 0xA2, 0x6C, 0x01, 0x00, 0x16, 0x48,
+      0x1D, 0x07, 0x00, 0x03, 0xBD, 0xF4, 0x22, 0x01, 0x07, 0xD6, 0x54, 0xF4,
+      0xFD, 0x09, 0xB2, 0x24, 0x21, 0x07, 0x08, 0xED, 0xCD, 0xDC, 0x00, 0x00,
+      0x00, 0x01, 0x2F, 0x17, 0x81, 0x08, 0x49, 0xB1, 0x06, 0x72, 0x9E, 0x7A,
+      0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x59, 0x5A,
+  };
+  CHECK_STRING(do_test_wuffs_xz_decode_unsupported_filter_combination(
+      "BCJ then Delta", src_bytes_bcj_delta, sizeof src_bytes_bcj_delta));
+
+  // xz --check=none --delta=dist=1 --x86 --lzma2=preset=0
+  uint8_t src_bytes_delta_bcj[80] = {
+      0xFD, 0x37, 0x7A, 0x58, 0x5A, 0x00, 0x00, 0x00, 0xFF, 0x12, 0xD9, 0x41,
+      0x04, 0xC2, 0x1B, 0x17, 0x03, 0x01, 0x00, 0x04, 0x00, 0x21, 0x01, 0x0C,
+      0x00, 0x00, 0x00, 0x00, 0x36, 0xCA, 0x14, 0x78, 0x01, 0x00, 0x16, 0x48,
+      0x1D, 0x07, 0x00, 0x03, 0xBD, 0xF4, 0x22, 0x01, 0x07, 0xD6, 0x54, 0xF4,
+      0xFD, 0x09, 0xB2, 0x24, 0x21, 0x07, 0x08, 0xED, 0xCD, 0xDC, 0x00, 0x00,
+      0x00, 0x01, 0x2F, 0x17, 0x81, 0x08, 0x49, 0xB1, 0x06, 0x72, 0x9E, 0x7A,
+      0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x59, 0x5A,
+  };
+  CHECK_STRING(do_test_wuffs_xz_decode_unsupported_filter_combination(
+      "Delta then BCJ", src_bytes_delta_bcj, sizeof src_bytes_delta_bcj));
+
+  return NULL;
+}
+
 // ---------------- Mimic Tests
 
 #ifdef WUFFS_MIMIC
@@ -244,6 +301,7 @@ proc g_tests[] = {
     test_wuffs_xz_decode_one_byte_reads_sans_history,
     test_wuffs_xz_decode_one_byte_reads_with_history,
     test_wuffs_xz_decode_romeo,
+    test_wuffs_xz_decode_unsupported_filter_combination,
 
 #ifdef WUFFS_MIMIC
 
