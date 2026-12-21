@@ -23822,7 +23822,7 @@ wuffs_private_impl__high_prec_dec__parse(wuffs_private_impl__high_prec_dec* h,
   //  - Other (invalid input).
   uint32_t nd = 0;
   int32_t dp = 0;
-  bool no_digits_before_separator = false;
+  bool no_digits = false;
   if (('0' == *p) &&
       !(options &
         WUFFS_BASE__PARSE_NUMBER_XXX__ALLOW_MULTIPLE_LEADING_ZEROES)) {
@@ -23891,7 +23891,7 @@ wuffs_private_impl__high_prec_dec__parse(wuffs_private_impl__high_prec_dec* h,
                         ? ','
                         : '.')) {
     p++;
-    no_digits_before_separator = true;
+    no_digits = true;
 
   } else {
     return wuffs_base__make_status(wuffs_base__error__bad_argument);
@@ -23902,6 +23902,7 @@ after_sep:
     if (p >= q) {
       goto after_all;
     } else if ('0' == *p) {
+      no_digits = false;
       if (nd == 0) {
         // Track leading zeroes implicitly.
         dp--;
@@ -23909,6 +23910,7 @@ after_sep:
         h->digits[nd++] = (uint8_t)(*p - '0');
       }
     } else if (('0' < *p) && (*p <= '9')) {
+      no_digits = false;
       if (nd < WUFFS_PRIVATE_IMPL__HPD__DIGITS_PRECISION) {
         h->digits[nd++] = (uint8_t)(*p - '0');
       } else {
@@ -23977,7 +23979,7 @@ after_all:
   }
   h->num_digits = nd;
   if (nd == 0) {
-    if (no_digits_before_separator) {
+    if (no_digits) {
       return wuffs_base__make_status(wuffs_base__error__bad_argument);
     }
     h->decimal_point = 0;
