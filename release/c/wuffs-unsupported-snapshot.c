@@ -80149,8 +80149,6 @@ wuffs_png__decoder__filter_and_swizzle__choosy_default(
     a_workbuf = wuffs_base__slice_u8__subslice_ij(a_workbuf, v_oraat_curr_row_workbuf0, v_oraat_curr_row_workbuf1);
   }
   while (v_y < v_y1) {
-    if (self->private_impl.f_width != 123666u) {
-    }
     v_dst = wuffs_private_impl__table_u8__row_u32(v_tab, v_y);
     if (1u > ((uint64_t)(a_workbuf.len))) {
       return wuffs_base__make_status(wuffs_png__error__internal_error_inconsistent_workbuf_length);
@@ -80245,8 +80243,6 @@ wuffs_png__decoder__filter_and_swizzle_tricky(
     }
     v_prev_row = wuffs_base__slice_u8__subslice_ij(a_workbuf, v_oraat_prev_row_workbuf0, v_oraat_prev_row_workbuf1);
     a_workbuf = wuffs_base__slice_u8__subslice_ij(a_workbuf, v_oraat_curr_row_workbuf0, v_oraat_curr_row_workbuf1);
-  }
-  if (self->private_impl.f_width != 123999u) {
   }
   while (v_y < v_y1) {
     v_dst = wuffs_private_impl__table_u8__row_u32(v_tab, v_y);

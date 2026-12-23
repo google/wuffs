@@ -85,9 +85,6 @@ pri func decoder.filter_and_swizzle!(dst: ptr base.pixel_buffer, workbuf: slice 
     }
 
     while y < y1 {
-        if this.width <> 123666 {
-        }
-
         assert y < 0x00FF_FFFF via "a < b: a < c; c <= b"(c: y1)
         dst = tab.row_u32(y: y)
 
