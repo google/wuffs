@@ -152,12 +152,12 @@ test_wuffs_qoi_decode_initial_run() {
       NULL,
       wuffs_base__make_pixel_format(WUFFS_BASE__PIXEL_FORMAT__BGRA_NONPREMUL),
       NULL, 0, &src));
-  uint32_t want[] = {0xFF000000, 0xFF000000, 0xFFFF0000, 0xFF000000};
+  uint32_t wants[] = {0xFF000000, 0xFF000000, 0xFFFF0000, 0xFF000000};
   for (size_t i = 0; i < 4; i++) {
     uint32_t have =
         wuffs_base__peek_u32le__no_bounds_check(&g_pixel_array_u8[4 * i]);
-    if (have != want[i]) {
-      RETURN_FAIL("pixel %zu: have 0x%08X, want 0x%08X", i, have, want[i]);
+    if (have != wants[i]) {
+      RETURN_FAIL("pixel %zu: have 0x%08X, want 0x%08X", i, have, wants[i]);
     }
   }
   return NULL;

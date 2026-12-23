@@ -200,9 +200,8 @@ do_test_wuffs_xz_decode_unsupported_filter_combination(const char* label,
   });
   wuffs_base__io_buffer src =
       wuffs_base__ptr_u8__reader(src_ptr, src_len, true);
-  const char* status = wuffs_xz_decode(&have, &src,
-                                       WUFFS_INITIALIZE__DEFAULT_OPTIONS,
-                                       UINT64_MAX, UINT64_MAX);
+  const char* status = wuffs_xz_decode(
+      &have, &src, WUFFS_INITIALIZE__DEFAULT_OPTIONS, UINT64_MAX, UINT64_MAX);
   if (status != wuffs_xz__error__unsupported_filter_combination) {
     RETURN_FAIL("%s: have \"%s\", want \"%s\"", label, status,
                 wuffs_xz__error__unsupported_filter_combination);

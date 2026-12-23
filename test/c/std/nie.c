@@ -317,8 +317,8 @@ test_wuffs_nie_decode_animation_odd_dimensions() {
       if (i >= 2) {
         if (status.repr != wuffs_base__note__end_of_data) {
           RETURN_FAIL(
-              "c=%d: i=%d: decode_frame_config: have \"%s\", want \"%s\"", c,
-              i, status.repr, wuffs_base__note__end_of_data);
+              "c=%d: i=%d: decode_frame_config: have \"%s\", want \"%s\"", c, i,
+              status.repr, wuffs_base__note__end_of_data);
         }
         break;
       }
