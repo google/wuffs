@@ -143,6 +143,21 @@ static void  //
 ignore_return_value(int ignored) {}
 
 const char*  //
+initialize_decoder(wuffs_gzip__decoder* dec) {
+  wuffs_base__status status =
+      wuffs_gzip__decoder__initialize(dec, sizeof *dec, WUFFS_VERSION, 0);
+  if (!wuffs_base__status__is_ok(&status)) {
+    return wuffs_base__status__message(&status);
+  }
+
+  if (g_flags.ignore_checksum) {
+    wuffs_gzip__decoder__set_quirk_u64(dec, WUFFS_BASE__QUIRK_IGNORE_CHECKSUM,
+                                       1);
+  }
+  return NULL;
+}
+
+const char*  //
 main1(int argc, char** argv) {
   const char* z = parse_flags(argc, argv);
   if (z) {
@@ -154,16 +169,11 @@ main1(int argc, char** argv) {
   }
 
   wuffs_gzip__decoder dec;
-  wuffs_base__status status =
-      wuffs_gzip__decoder__initialize(&dec, sizeof dec, WUFFS_VERSION, 0);
-  if (!wuffs_base__status__is_ok(&status)) {
-    return wuffs_base__status__message(&status);
+  z = initialize_decoder(&dec);
+  if (z) {
+    return z;
   }
-
-  if (g_flags.ignore_checksum) {
-    wuffs_gzip__decoder__set_quirk_u64(&dec, WUFFS_BASE__QUIRK_IGNORE_CHECKSUM,
-                                       1);
-  }
+  bool finished_member = false;
 
   wuffs_base__io_buffer dst;
   dst.data.ptr = g_dst_buffer_array;
@@ -196,8 +206,28 @@ main1(int argc, char** argv) {
       src.meta.closed = true;
     }
 
+    // Ignore any trailing data that doesn't start with the magic bytes of
+    // another gzip member.
+    if (finished_member) {
+      if (wuffs_base__io_buffer__reader_length(&src) < 2) {
+        if (src.meta.closed) {
+          return NULL;
+        }
+        continue;
+      }
+      if (memcmp(wuffs_base__io_buffer__reader_pointer(&src), "\x1F\x8B", 2)) {
+        return NULL;
+      }
+      z = initialize_decoder(&dec);
+      if (z) {
+        return z;
+      }
+      dst.meta = wuffs_base__empty_io_buffer_meta();
+      finished_member = false;
+    }
+
     while (true) {
-      status = wuffs_gzip__decoder__transform_io(
+      wuffs_base__status status = wuffs_gzip__decoder__transform_io(
           &dec, &dst, &src,
           wuffs_base__make_slice_u8(g_work_buffer_array,
                                     WORK_BUFFER_ARRAY_SIZE));
@@ -224,7 +254,14 @@ main1(int argc, char** argv) {
       if (status.repr == wuffs_base__suspension__short_write) {
         continue;
       }
-      return wuffs_base__status__message(&status);
+      if (status.repr) {
+        return wuffs_base__status__message(&status);
+      }
+
+      // Gzip files can hold concatenated members but wuffs_gzip__decoder stops
+      // after the first one.
+      finished_member = true;
+      break;
     }
 
     wuffs_base__io_buffer__compact(&src);
