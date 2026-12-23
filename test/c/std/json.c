@@ -964,6 +964,8 @@ test_wuffs_strconv_parse_number_f64_regular() {
       // script/print-render-number-f64-tests.go
 
       {.want = 0x0000000000000000, .str = "+0.0"},
+      {.want = 0x0000000000000000, .str = ".0"},
+      {.want = 0x0000000000000000, .str = ".00e5"},
       {.want = 0x0000000000000000, .str = "0"},
       {.want = 0x0000000000000000, .str = "0e0"},
       {.want = 0x0000000000000000, .str = "0e99"},
@@ -1059,6 +1061,7 @@ test_wuffs_strconv_parse_number_f64_regular() {
       {.want = 0x7FFFFFFFFFFFFFFF, .str = "+nan"},
       {.want = 0x7FFFFFFFFFFFFFFF, .str = "_+_NaN_"},
       {.want = 0x7FFFFFFFFFFFFFFF, .str = "nan"},
+      {.want = 0x8000000000000000, .str = "-.0"},
       {.want = 0x8000000000000000, .str = "-0.000e0"},
       {.want = 0xC008000000000000, .str = "-3"},
       {.want = 0xFFF0000000000000, .str = "-2e308"},
@@ -1071,6 +1074,7 @@ test_wuffs_strconv_parse_number_f64_regular() {
       {.want = fail, .str = " 0"},
       {.want = fail, .str = ""},
       {.want = fail, .str = "."},
+      {.want = fail, .str = ".e5"},
       {.want = fail, .str = "00"},
       {.want = fail, .str = "001.2"},
       {.want = fail, .str = "06.44"},
