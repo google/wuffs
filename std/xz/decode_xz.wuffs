@@ -594,6 +594,7 @@ pri func decoder.decode_block_header_sans_padding?(src: base.io_reader) {
 
     // Configure the non-final filters.
 
+    this.bcj_undo_index = 0
     this.bcj_x86_prev_mask = 0
     choose apply_non_final_filters = [apply_non_final_filters]
     f = 0

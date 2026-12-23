@@ -100125,6 +100125,7 @@ wuffs_xz__decoder__decode_block_header_sans_padding(
         break;
       }
     }
+    self->private_impl.f_bcj_undo_index = 0u;
     self->private_impl.f_bcj_x86_prev_mask = 0u;
     self->private_impl.choosy_apply_non_final_filters = (
         &wuffs_xz__decoder__apply_non_final_filters__choosy_default);
