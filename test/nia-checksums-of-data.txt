@@ -37,6 +37,7 @@ OK. 96bdbbb3 test/data/artificial-jpeg/hippopotamus-bad-comment-length.jpeg
 OK. 96bdbbb3 test/data/artificial-jpeg/hippopotamus-sof-dht-swap.jpeg
 OK. 0564b364 test/data/artificial-png/apng-skip-idat.png
 OK. e08a7cc8 test/data/artificial-png/exif.png
+BAD 93f4286e test/data/artificial-png/interlaced-too-much-data.png
 OK. e08a7cc8 test/data/artificial-png/key-value-pairs.png
 OK. 755ee422 test/data/artificial-thumbhash/1QcSHQRnh493V4dIh4eXh1h4kJUI.png
 OK. 2b606fe3 test/data/artificial-thumbhash/1QcSHQRnh493V4dIh4eXh1h4kJUI.th
