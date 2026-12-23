@@ -100141,6 +100141,10 @@ wuffs_xz__decoder__decode_block_header_sans_padding(
         status = wuffs_base__make_status(wuffs_xz__error__bad_filter);
         goto exit;
       } else if (v_filter_id == 3u) {
+        if ((v_f > 0u) && ((self->private_impl.f_filters[0u] & 255u) != 3u)) {
+          status = wuffs_base__make_status(wuffs_xz__error__unsupported_filter_combination);
+          goto exit;
+        }
         {
           WUFFS_BASE__COROUTINE_SUSPENSION_POINT(5);
           if (WUFFS_BASE__UNLIKELY(iop_a_src == io2_a_src)) {
