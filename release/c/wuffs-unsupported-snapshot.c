@@ -40043,10 +40043,6 @@ wuffs_bmp__decoder__do_decode_frame(
         }
         goto ok;
       }
-      self->private_impl.f_rle_state = 0u;
-      self->private_impl.f_rle_length = 0u;
-      self->private_impl.f_rle_delta_x = 0u;
-      self->private_impl.f_rle_padded = false;
       while (true) {
         if (self->private_impl.f_compression == 0u) {
           if (a_src) {
@@ -40950,6 +40946,10 @@ wuffs_bmp__decoder__restart_frame(
   if (a_index != 0u) {
     return wuffs_base__make_status(wuffs_base__error__bad_argument);
   }
+  self->private_impl.f_rle_state = 0u;
+  self->private_impl.f_rle_length = 0u;
+  self->private_impl.f_rle_delta_x = 0u;
+  self->private_impl.f_rle_padded = false;
   self->private_impl.f_call_sequence = 40u;
   self->private_impl.f_frame_config_io_position = a_io_position;
   return wuffs_base__make_status(NULL);
