@@ -191,6 +191,57 @@ test_wuffs_png_decode_interface() {
 }
 
 const char*  //
+test_wuffs_png_decode_interlaced_too_much_data() {
+  CHECK_FOCUS(__func__);
+
+  // The image is 3 pixels high and Adam7-interlaced. Its seventh interlace
+  // pass therefore covers only row 1, with row 2 still inside the frame
+  // rectangle. Its IDAT data holds one byte more than the passes need.
+  wuffs_base__io_buffer src = ((wuffs_base__io_buffer){
+      .data = g_src_slice_u8,
+  });
+  CHECK_STRING(
+      read_file(&src, "test/data/artificial-png/interlaced-too-much-data.png"));
+
+  wuffs_png__decoder dec;
+
+  for (int q = 0; q < 2; q++) {
+    src.meta.ri = 0;
+    CHECK_STATUS("initialize",
+                 wuffs_png__decoder__initialize(
+                     &dec, sizeof dec, WUFFS_VERSION,
+                     WUFFS_INITIALIZE__LEAVE_INTERNAL_BUFFERS_UNINITIALIZED));
+
+    wuffs_base__image_config ic = ((wuffs_base__image_config){});
+    CHECK_STATUS("decode_image_config",
+                 wuffs_png__decoder__decode_image_config(&dec, &ic, &src));
+
+    wuffs_base__pixel_buffer pb = ((wuffs_base__pixel_buffer){});
+    CHECK_STATUS("set_from_slice", wuffs_base__pixel_buffer__set_from_slice(
+                                       &pb, &ic.pixcfg, g_pixel_slice_u8));
+
+    // q == 1 uses the minimum work buffer length, which decodes one row at a
+    // time.
+    wuffs_base__slice_u8 workbuf = g_work_slice_u8;
+    wuffs_base__range_ii_u64 workbuf_len =
+        wuffs_png__decoder__workbuf_len(&dec);
+    if (workbuf_len.max_incl > workbuf.len) {
+      RETURN_FAIL("q=%d: workbuf_len is too large", q);
+    }
+    workbuf.len = (q != 0) ? workbuf_len.min_incl : workbuf_len.max_incl;
+
+    wuffs_base__status status = wuffs_png__decoder__decode_frame(
+        &dec, &pb, &src, WUFFS_BASE__PIXEL_BLEND__SRC, workbuf, NULL);
+    if (status.repr != wuffs_base__error__too_much_data) {
+      RETURN_FAIL("q=%d: decode_frame: have \"%s\", want \"%s\"", q,
+                  status.repr, wuffs_base__error__too_much_data);
+    }
+  }
+
+  return NULL;
+}
+
+const char*  //
 test_wuffs_png_decode_truncated_input() {
   CHECK_FOCUS(__func__);
 
@@ -1391,6 +1442,7 @@ proc g_tests[] = {
     test_wuffs_png_decode_frame_config,
     test_wuffs_png_decode_ignore_animation,
     test_wuffs_png_decode_interface,
+    test_wuffs_png_decode_interlaced_too_much_data,
     test_wuffs_png_decode_metadata_chrm_gama_srgb,
     test_wuffs_png_decode_metadata_exif,
     test_wuffs_png_decode_metadata_iccp,

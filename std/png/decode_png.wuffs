@@ -988,7 +988,9 @@ pri func decoder.decode_zlib?(src: base.io_reader, workbuf: slice base.u8) {
             if (1 <= this.interlace_pass) and (this.interlace_pass <= 6) {
                 break
             } else if this.one_row_at_a_time and
-                    ((this.row_strip_y ~mod+ 1) < this.frame_rect_y1) {
+                    ((this.row_strip_y ~mod+
+                    ((1 as base.u32) << INTERLACING[this.interlace_pass][3])) <
+                    this.frame_rect_y1) {
                 break
             }
             return base."#too much data"
