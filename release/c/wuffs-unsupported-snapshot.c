@@ -80510,11 +80510,6 @@ wuffs_qoi__decoder__from_src_to_buffer(
     wuffs_base__io_buffer* a_src);
 
 WUFFS_BASE__GENERATED_C_CODE
-static wuffs_base__empty_struct
-wuffs_qoi__decoder__cache_pixel(
-    wuffs_qoi__decoder* self);
-
-WUFFS_BASE__GENERATED_C_CODE
 static wuffs_base__status
 wuffs_qoi__decoder__from_buffer_to_dst(
     wuffs_qoi__decoder* self,
@@ -81390,6 +81385,7 @@ wuffs_qoi__decoder__from_src_to_buffer(
   uint32_t v_bj = 0;
   uint32_t v_bk = 0;
   uint32_t v_ci = 0;
+  uint32_t v_hash4 = 0;
 
   const uint8_t* iop_a_src = NULL;
   const uint8_t* io0_a_src WUFFS_BASE__POTENTIALLY_UNUSED = NULL;
@@ -81496,12 +81492,6 @@ wuffs_qoi__decoder__from_src_to_buffer(
         self->private_data.f_pixel[1u] = self->private_data.f_cache[(v_ci + 1u)];
         self->private_data.f_pixel[2u] = self->private_data.f_cache[(v_ci + 2u)];
         self->private_data.f_pixel[3u] = self->private_data.f_cache[(v_ci + 3u)];
-        self->private_data.f_buffer[v_bi] = self->private_data.f_pixel[0u];
-        self->private_data.f_buffer[(v_bi + 1u)] = self->private_data.f_pixel[1u];
-        self->private_data.f_buffer[(v_bi + 2u)] = self->private_data.f_pixel[2u];
-        self->private_data.f_buffer[(v_bi + 3u)] = self->private_data.f_pixel[3u];
-        v_bi += 4u;
-        continue;
       } else if (((uint8_t)(v_c8 >> 6u)) == 1u) {
 #if defined(__GNUC__)
 #pragma GCC diagnostic push
@@ -81535,7 +81525,14 @@ wuffs_qoi__decoder__from_src_to_buffer(
 #pragma GCC diagnostic pop
 #endif
       } else {
-        wuffs_qoi__decoder__cache_pixel(self);
+        v_hash4 = (4u * (63u & ((((uint32_t)(self->private_data.f_pixel[2u])) * 3u) +
+            (((uint32_t)(self->private_data.f_pixel[1u])) * 5u) +
+            (((uint32_t)(self->private_data.f_pixel[0u])) * 7u) +
+            (((uint32_t)(self->private_data.f_pixel[3u])) * 11u))));
+        self->private_data.f_cache[v_hash4] = self->private_data.f_pixel[0u];
+        self->private_data.f_cache[(v_hash4 + 1u)] = self->private_data.f_pixel[1u];
+        self->private_data.f_cache[(v_hash4 + 2u)] = self->private_data.f_pixel[2u];
+        self->private_data.f_cache[(v_hash4 + 3u)] = self->private_data.f_pixel[3u];
         v_bj = (v_bi + (4u * (63u & (1u + ((uint32_t)(v_c8))))));
         while (v_bi < v_bj) {
           self->private_data.f_buffer[v_bi] = self->private_data.f_pixel[0u];
@@ -81546,7 +81543,14 @@ wuffs_qoi__decoder__from_src_to_buffer(
         }
         continue;
       }
-      wuffs_qoi__decoder__cache_pixel(self);
+      v_hash4 = (4u * (63u & ((((uint32_t)(self->private_data.f_pixel[2u])) * 3u) +
+          (((uint32_t)(self->private_data.f_pixel[1u])) * 5u) +
+          (((uint32_t)(self->private_data.f_pixel[0u])) * 7u) +
+          (((uint32_t)(self->private_data.f_pixel[3u])) * 11u))));
+      self->private_data.f_cache[v_hash4] = self->private_data.f_pixel[0u];
+      self->private_data.f_cache[(v_hash4 + 1u)] = self->private_data.f_pixel[1u];
+      self->private_data.f_cache[(v_hash4 + 2u)] = self->private_data.f_pixel[2u];
+      self->private_data.f_cache[(v_hash4 + 3u)] = self->private_data.f_pixel[3u];
       self->private_data.f_buffer[v_bi] = self->private_data.f_pixel[0u];
       self->private_data.f_buffer[(v_bi + 1u)] = self->private_data.f_pixel[1u];
       self->private_data.f_buffer[(v_bi + 2u)] = self->private_data.f_pixel[2u];
@@ -81575,25 +81579,6 @@ wuffs_qoi__decoder__from_src_to_buffer(
   }
 
   return status;
-}
-
-// -------- func qoi.decoder.cache_pixel
-
-WUFFS_BASE__GENERATED_C_CODE
-static wuffs_base__empty_struct
-wuffs_qoi__decoder__cache_pixel(
-    wuffs_qoi__decoder* self) {
-  uint32_t v_hash4 = 0;
-
-  v_hash4 = (4u * (63u & ((((uint32_t)(self->private_data.f_pixel[2u])) * 3u) +
-      (((uint32_t)(self->private_data.f_pixel[1u])) * 5u) +
-      (((uint32_t)(self->private_data.f_pixel[0u])) * 7u) +
-      (((uint32_t)(self->private_data.f_pixel[3u])) * 11u))));
-  self->private_data.f_cache[v_hash4] = self->private_data.f_pixel[0u];
-  self->private_data.f_cache[(v_hash4 + 1u)] = self->private_data.f_pixel[1u];
-  self->private_data.f_cache[(v_hash4 + 2u)] = self->private_data.f_pixel[2u];
-  self->private_data.f_cache[(v_hash4 + 3u)] = self->private_data.f_pixel[3u];
-  return wuffs_base__make_empty_struct();
 }
 
 // -------- func qoi.decoder.from_buffer_to_dst
