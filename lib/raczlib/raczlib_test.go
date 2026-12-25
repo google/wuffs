@@ -18,6 +18,7 @@ import (
 	"io"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/google/wuffs/lib/rac"
 )
@@ -373,4 +374,85 @@ func TestReadSeekerSansReadAt(tt *testing.T) {
 
 func TestReadSeekerWithReadAt(tt *testing.T) {
 	testReadSeeker(tt, &rsWithReadAt{strings.NewReader(encodedSheep)})
+}
+
+// TestInvalidIndexNode tests that corrupting a RAC file's index leads to Read
+// returning an error (instead of panicking or blocking forever), regardless of
+// the Concurrency.
+func TestInvalidIndexNode(tt *testing.T) {
+	// Use enough chunks so that the index has multiple levels: a root node and
+	// multiple child branch nodes.
+	original := make([]byte, 60000)
+	for i := range original {
+		original[i] = uint8(i * 7)
+	}
+	compressed, err := racCompress(original, 0, 100, nil)
+	if err != nil {
+		tt.Fatalf("racCompress: %v", err)
+	}
+
+	// Find the index nodes, other than the root node. Each one starts with a 3
+	// byte magic and then a 1 byte arity, which is repeated at its end.
+	nodes := []int(nil)
+	for i := 4; i+4 <= len(compressed); i++ {
+		if string(compressed[i:i+3]) != "\x72\xC3\x63" {
+			continue
+		}
+		arity := int(compressed[i+3])
+		end := i + (16 * arity) + 16
+		if (arity != 0) && (end <= len(compressed)) && (int(compressed[end-1]) == arity) {
+			nodes = append(nodes, i)
+		}
+	}
+	if len(nodes) < 2 {
+		tt.Fatalf("got %d index nodes, want at least 2", len(nodes))
+	}
+
+	for i, node := range nodes {
+		corrupted := append([]byte(nil), compressed...)
+		corrupted[node+4] ^= 0xFF // Invalidate the node's checksum.
+
+		wantN := int64(-1)
+		for _, concurrency := range []int{0, 1, 2, 4} {
+			r := &rac.Reader{
+				ReadSeeker:     bytes.NewReader(corrupted),
+				CompressedSize: int64(len(corrupted)),
+				CodecReaders:   []rac.CodecReader{&CodecReader{}},
+				Concurrency:    concurrency,
+			}
+
+			type result struct {
+				n        int64
+				err      error
+				panicked any
+			}
+			resultc := make(chan result, 1)
+			go func() {
+				res := result{}
+				defer func() {
+					res.panicked = recover()
+					resultc <- res
+				}()
+				res.n, res.err = io.Copy(io.Discard, r)
+			}()
+
+			select {
+			case res := <-resultc:
+				if res.panicked != nil {
+					tt.Errorf("i=%d, concurrency=%d: panic: %v", i, concurrency, res.panicked)
+					continue
+				} else if res.err == nil {
+					tt.Errorf("i=%d, concurrency=%d: got nil error, want non-nil", i, concurrency)
+				}
+				if wantN < 0 {
+					wantN = res.n
+				} else if res.n != wantN {
+					tt.Errorf("i=%d, concurrency=%d: got %d bytes, want %d", i, concurrency, res.n, wantN)
+				}
+				r.Close()
+			case <-time.After(5 * time.Second):
+				tt.Errorf("i=%d, concurrency=%d: timed out", i, concurrency)
+			}
+		}
+	}
 }
