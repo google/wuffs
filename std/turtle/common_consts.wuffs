@@ -1,0 +1,92 @@
+// Copyright 2026 The Wuffs Authors.
+//
+// Licensed under the Apache License, Version 2.0 <LICENSE-APACHE or
+// https://www.apache.org/licenses/LICENSE-2.0> or the MIT license
+// <LICENSE-MIT or https://opensource.org/licenses/MIT>, at your
+// option. This file may not be copied, modified, or distributed
+// except according to those terms.
+//
+// SPDX-License-Identifier: Apache-2.0 OR MIT
+
+pub status "#bad UTF-8"
+pub status "#bad backslash-escape"
+pub status "#bad input"
+pub status "#unsupported recursion depth"
+
+pri status "#internal error: inconsistent I/O"
+
+// DECODER_WORKBUF_LEN_MAX_INCL_WORST_CASE is the largest workbuf length that a
+// decoder will request.
+pub const DECODER_WORKBUF_LEN_MAX_INCL_WORST_CASE : base.u64 = 0
+
+// DECODER_DEPTH_MAX_INCL is the maximum supported nesting depth for blank node
+// property lists ("[...]") and collections ("(...)"). The Turtle specification
+// does not define a limit. A fixed limit keeps decoding allocation-free.
+pub const DECODER_DEPTH_MAX_INCL : base.u64 = 1024
+
+// DECODER_DST_TOKEN_BUFFER_LENGTH_MIN_INCL is the minimum token-buffer length.
+pub const DECODER_DST_TOKEN_BUFFER_LENGTH_MIN_INCL : base.u64 = 1
+
+// DECODER_SRC_IO_BUFFER_LENGTH_MIN_INCL is the minimum source I/O-buffer
+// capacity. The decoder needs at most 10 bytes to inspect a "\\U12345678"
+// escape, plus one byte to determine whether a keyword has a delimiter.
+pub const DECODER_SRC_IO_BUFFER_LENGTH_MIN_INCL : base.u64 = 16
+
+// TOKEN_VALUE_MAJOR is the base38 encoding of "turt".
+pub const TOKEN_VALUE_MAJOR : base.u32 = 0x19_D172
+
+// Text tokens (IRI through DOUBLE) may be split into multiple tokens. Every
+// non-final fragment has its continued bit set. Concatenating the source bytes
+// covered by a fragment chain reconstructs the original lexical form. Splitting
+// at I/O-buffer boundaries keeps token lengths bounded without limiting IRI,
+// literal, name or number lengths. For a fragmented number, the final fragment
+// carries the authoritative INTEGER, DECIMAL or DOUBLE minor; earlier fragments
+// can carry the provisional numeric minor at their position in the lexical form.
+pub const TOKEN_VALUE_MINOR__IRI              : base.u32 = 0x01
+pub const TOKEN_VALUE_MINOR__PNAME            : base.u32 = 0x02
+pub const TOKEN_VALUE_MINOR__PREFIX_NAME      : base.u32 = 0x03
+pub const TOKEN_VALUE_MINOR__BLANK_NODE_LABEL : base.u32 = 0x04
+pub const TOKEN_VALUE_MINOR__STRING           : base.u32 = 0x05
+pub const TOKEN_VALUE_MINOR__LANGTAG          : base.u32 = 0x06
+pub const TOKEN_VALUE_MINOR__INTEGER          : base.u32 = 0x07
+pub const TOKEN_VALUE_MINOR__DECIMAL          : base.u32 = 0x08
+pub const TOKEN_VALUE_MINOR__DOUBLE           : base.u32 = 0x09
+pub const TOKEN_VALUE_MINOR__BOOLEAN          : base.u32 = 0x0A
+
+pub const TOKEN_VALUE_MINOR__DIRECTIVE_PREFIX : base.u32 = 0x10
+pub const TOKEN_VALUE_MINOR__DIRECTIVE_BASE   : base.u32 = 0x11
+pub const TOKEN_VALUE_MINOR__VERB_A           : base.u32 = 0x12
+pub const TOKEN_VALUE_MINOR__DOT              : base.u32 = 0x13
+pub const TOKEN_VALUE_MINOR__SEMICOLON        : base.u32 = 0x14
+pub const TOKEN_VALUE_MINOR__COMMA            : base.u32 = 0x15
+pub const TOKEN_VALUE_MINOR__OPEN_BNODE       : base.u32 = 0x16
+pub const TOKEN_VALUE_MINOR__CLOSE_BNODE      : base.u32 = 0x17
+pub const TOKEN_VALUE_MINOR__OPEN_COLLECTION  : base.u32 = 0x18
+pub const TOKEN_VALUE_MINOR__CLOSE_COLLECTION : base.u32 = 0x19
+pub const TOKEN_VALUE_MINOR__DATATYPE         : base.u32 = 0x1A
+pub const TOKEN_VALUE_MINOR__ANON_NAME        : base.u32 = 0x1B
+
+pri const FRAME_ROOT       : base.u32 = 0
+pri const FRAME_BNODE      : base.u32 = 1
+pri const FRAME_COLLECTION : base.u32 = 2
+
+pri const STATE_STATEMENT                : base.u32 = 0
+pri const STATE_PREDICATE                : base.u32 = 1
+pri const STATE_PREDICATE_OR_END         : base.u32 = 2
+pri const STATE_OBJECT                   : base.u32 = 3
+pri const STATE_OBJECT_OR_COLLECTION_END : base.u32 = 4
+pri const STATE_AFTER_OBJECT             : base.u32 = 5
+pri const STATE_BNODE_INITIAL            : base.u32 = 6
+pri const STATE_AFTER_BNODE_SUBJECT      : base.u32 = 7
+pri const STATE_PREFIX_NAME              : base.u32 = 8
+pri const STATE_PREFIX_IRI               : base.u32 = 9
+pri const STATE_BASE_IRI                 : base.u32 = 10
+pri const STATE_DIRECTIVE_DOT            : base.u32 = 11
+pri const STATE_ANON_NAME                : base.u32 = 12
+pri const STATE_ANON_NAME_SEMICOLON      : base.u32 = 13
+
+pri const NAME_INVALID : base.u32 = 0
+pri const NAME_PNAME   : base.u32 = 1
+pri const NAME_A       : base.u32 = 2
+pri const NAME_TRUE    : base.u32 = 3
+pri const NAME_FALSE   : base.u32 = 4
