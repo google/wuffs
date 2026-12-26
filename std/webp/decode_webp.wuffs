@@ -337,6 +337,11 @@ pri func decoder.do_decode_image_config_limited_vp8l?(src: base.io_reader) {
         return "#bad header"
     }
     c32 = args.src.read_u32le?()
+    if (this.variant <> 0x02) and (
+            (this.width <> ((c32 & 0x3FFF) + 1)) or
+            (this.height <> (((c32 >> 14) & 0x3FFF) + 1))) {
+        return "#bad VP8X chunk"
+    }
     this.width = (c32 & 0x3FFF) + 1
     c32 >>= 14
     this.height = (c32 & 0x3FFF) + 1
@@ -562,9 +567,12 @@ pri func decoder.do_decode_frame?(dst: ptr base.pixel_buffer, src: base.io_reade
             break
 
         } else if this.sub_chunk_type == 'VP8L'le {
-            if (this.vp8x_header_flags & 0x10) <> 0 {
+            if this.variant == 0x40 {
                 return "#bad ALPH+VP8L combination"
             }
+            // Consume the 5-byte VP8L header.
+            this.do_decode_image_config_limited_vp8l?(src: args.src)
+            this.sub_chunk_length ~sat-= 5
             this.variant = 0x82
             break
 

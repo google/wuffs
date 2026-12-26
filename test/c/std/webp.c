@@ -406,6 +406,66 @@ test_wuffs_webp_decode_filter_alph() {
   return NULL;
 }
 
+const char*  //
+test_wuffs_webp_decode_vp8x_lossless() {
+  CHECK_FOCUS(__func__);
+
+  wuffs_base__io_buffer simple = ((wuffs_base__io_buffer){
+      .data = g_src_slice_u8,
+  });
+  CHECK_STRING(read_file(&simple, "test/data/hippopotamus.lossless.webp"));
+  if (simple.meta.wi != 1880) {
+    RETURN_FAIL("file size: have %zu, want 1880", simple.meta.wi);
+  }
+
+  // Re-wrap the simple file's VP8L chunk (everything after the 12 byte RIFF
+  // header) with a VP8X chunk. The 0x0762 RIFF chunk length is 1890.
+  uint8_t extended_array[30 + 1868] = {
+      0x52, 0x49, 0x46, 0x46, 0x62, 0x07, 0x00, 0x00, 0x57, 0x45,  //
+      0x42, 0x50, 0x56, 0x50, 0x38, 0x58, 0x0A, 0x00, 0x00, 0x00,  //
+      0x00, 0x00, 0x00, 0x00, 0x23, 0x00, 0x00, 0x1B, 0x00, 0x00,  //
+  };
+  memcpy(&extended_array[30], &simple.data.ptr[12], 1868);
+
+  wuffs_base__io_buffer want = ((wuffs_base__io_buffer){
+      .data = g_want_slice_u8,
+  });
+  CHECK_STRING(wuffs_webp_decode(
+      NULL, &want, WUFFS_INITIALIZE__DEFAULT_OPTIONS,
+      wuffs_base__make_pixel_format(WUFFS_BASE__PIXEL_FORMAT__BGRA_NONPREMUL),
+      NULL, 0, &simple));
+
+  // Test with and without the VP8X chunk's alpha flag.
+  for (int alpha = 0; alpha < 2; alpha++) {
+    extended_array[20] = alpha ? 0x10 : 0x00;
+    wuffs_base__io_buffer extended = wuffs_base__ptr_u8__reader(
+        &extended_array[0], sizeof extended_array, true);
+    wuffs_base__io_buffer have = ((wuffs_base__io_buffer){
+        .data = g_have_slice_u8,
+    });
+    CHECK_STRING(wuffs_webp_decode(
+        NULL, &have, WUFFS_INITIALIZE__DEFAULT_OPTIONS,
+        wuffs_base__make_pixel_format(WUFFS_BASE__PIXEL_FORMAT__BGRA_NONPREMUL),
+        NULL, 0, &extended));
+    CHECK_STRING(check_io_buffers_equal("", &have, &want));
+  }
+
+  // Test inconsistent VP8X and VP8L widths.
+  extended_array[24]++;
+  wuffs_base__io_buffer extended = wuffs_base__ptr_u8__reader(
+      &extended_array[0], sizeof extended_array, true);
+  const char* have = wuffs_webp_decode(
+      NULL, NULL, WUFFS_INITIALIZE__DEFAULT_OPTIONS,
+      wuffs_base__make_pixel_format(WUFFS_BASE__PIXEL_FORMAT__BGRA_NONPREMUL),
+      NULL, 0, &extended);
+  if (!have || !strstr(have, wuffs_webp__error__bad_vp8x_chunk)) {
+    RETURN_FAIL("inconsistent widths: have \"%s\", want \"%s\"",
+                have ? have : "ok", wuffs_webp__error__bad_vp8x_chunk);
+  }
+
+  return NULL;
+}
+
 // ---------------- Mimic Tests
 
 #ifdef WUFFS_MIMIC
@@ -722,6 +782,7 @@ proc g_tests[] = {
     test_wuffs_webp_decode_interface_lossy,
     test_wuffs_webp_decode_interface_vp8x_alpha_lossy,
     test_wuffs_webp_decode_many_small_reads,
+    test_wuffs_webp_decode_vp8x_lossless,
 
 #ifdef WUFFS_MIMIC
 

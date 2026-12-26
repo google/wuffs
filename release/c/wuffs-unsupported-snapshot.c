@@ -96094,6 +96094,10 @@ wuffs_webp__decoder__do_decode_image_config_limited_vp8l(
       }
       v_c32 = t_1;
     }
+    if ((self->private_impl.f_variant != 2u) && ((self->private_impl.f_width != ((v_c32 & 16383u) + 1u)) || (self->private_impl.f_height != (((v_c32 >> 14u) & 16383u) + 1u)))) {
+      status = wuffs_base__make_status(wuffs_webp__error__bad_vp8x_chunk);
+      goto exit;
+    }
     self->private_impl.f_width = ((v_c32 & 16383u) + 1u);
     v_c32 >>= 14u;
     self->private_impl.f_height = ((v_c32 & 16383u) + 1u);
@@ -96692,10 +96696,22 @@ wuffs_webp__decoder__do_decode_frame(
         self->private_impl.f_variant = 129u;
         break;
       } else if (self->private_impl.f_sub_chunk_type == 1278758998u) {
-        if (((uint8_t)(self->private_impl.f_vp8x_header_flags & 16u)) != 0u) {
+        if (self->private_impl.f_variant == 64u) {
           status = wuffs_base__make_status(wuffs_webp__error__bad_alph_vp8l_combination);
           goto exit;
         }
+        if (a_src) {
+          a_src->meta.ri = ((size_t)(iop_a_src - a_src->data.ptr));
+        }
+        WUFFS_BASE__COROUTINE_SUSPENSION_POINT(7);
+        status = wuffs_webp__decoder__do_decode_image_config_limited_vp8l(self, a_src);
+        if (a_src) {
+          iop_a_src = a_src->data.ptr + a_src->meta.ri;
+        }
+        if (status.repr) {
+          goto suspend;
+        }
+        wuffs_private_impl__u32__sat_sub_indirect(&self->private_impl.f_sub_chunk_length, 5u);
         self->private_impl.f_variant = 130u;
         break;
       } else if (self->private_impl.f_sub_chunk_type == 542133592u) {
@@ -96710,7 +96726,7 @@ wuffs_webp__decoder__do_decode_frame(
         }
       }
       self->private_data.s_do_decode_frame.scratch = self->private_impl.f_sub_chunk_length;
-      WUFFS_BASE__COROUTINE_SUSPENSION_POINT(7);
+      WUFFS_BASE__COROUTINE_SUSPENSION_POINT(8);
       if (self->private_data.s_do_decode_frame.scratch > ((uint64_t)(io2_a_src - iop_a_src))) {
         self->private_data.s_do_decode_frame.scratch -= ((uint64_t)(io2_a_src - iop_a_src));
         iop_a_src = io2_a_src;
@@ -96719,7 +96735,7 @@ wuffs_webp__decoder__do_decode_frame(
       }
       iop_a_src += self->private_data.s_do_decode_frame.scratch;
       if (self->private_impl.f_sub_chunk_has_padding) {
-        WUFFS_BASE__COROUTINE_SUSPENSION_POINT(8);
+        WUFFS_BASE__COROUTINE_SUSPENSION_POINT(9);
         if (WUFFS_BASE__UNLIKELY(iop_a_src == io2_a_src)) {
           status = wuffs_base__make_status(wuffs_base__suspension__short_read);
           goto suspend;
@@ -96795,7 +96811,7 @@ wuffs_webp__decoder__do_decode_frame(
         goto exit;
       }
       status = v_status;
-      WUFFS_BASE__COROUTINE_SUSPENSION_POINT_MAYBE_SUSPEND(9);
+      WUFFS_BASE__COROUTINE_SUSPENSION_POINT_MAYBE_SUSPEND(10);
     }
 
     ok:
