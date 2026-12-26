@@ -36537,19 +36537,21 @@ wuffs_base__pixel_swizzler__swizzle_ycck(
     uint8_t ycc_model,
     uint8_t ycc_upsampling,
     wuffs_base__slice_u8 scratch_buffer_2k) {
+  // The 0x10008 = 65544 limit is 0xFFFF rounded up to a multiple of 24. With a
+  // sampling factor of 3, std/jpeg pads widths and heights to a multiple of 24.
   if (!p) {
     return wuffs_base__make_status(wuffs_base__error__bad_receiver);
   } else if (!dst ||                                                    //
              (x_max_excl > 0xFFFFu) ||                                  //
              (y_max_excl > 0xFFFFu) ||                                  //
-             (width0 > 0x10000u) ||                                     //
-             (width1 > 0x10000u) ||                                     //
-             (width2 > 0x10000u) ||                                     //
-             (width3 > 0x10000u) ||                                     //
-             (height0 > 0x10000u) ||                                    //
-             (height1 > 0x10000u) ||                                    //
-             (height2 > 0x10000u) ||                                    //
-             (height3 > 0x10000u) ||                                    //
+             (width0 > 0x10008u) ||                                     //
+             (width1 > 0x10008u) ||                                     //
+             (width2 > 0x10008u) ||                                     //
+             (width3 > 0x10008u) ||                                     //
+             (height0 > 0x10008u) ||                                    //
+             (height1 > 0x10008u) ||                                    //
+             (height2 > 0x10008u) ||                                    //
+             (height3 > 0x10008u) ||                                    //
              (src0.len < wuffs_private_impl__swizzle_flattened_length(  //
                              width0, height0, stride0)) ||              //
              (src1.len < wuffs_private_impl__swizzle_flattened_length(  //

@@ -96,6 +96,119 @@ test_wuffs_jpeg_decode_interface() {
 }
 
 const char*  //
+test_wuffs_jpeg_decode_large_3x_sampling() {
+  CHECK_FOCUS(__func__);
+
+  // A sampling factor of 3 means that MCUs (Minimum Coded Units) are 24 pixels
+  // wide (or high). Padding 65521 to a whole number of MCUs gives 65544, which
+  // is more than 0x10000 = 65536.
+  struct {
+    uint32_t width;
+    uint32_t height;
+    uint8_t sampling;
+  } test_cases[] = {
+      {.width = 65520, .height = 8, .sampling = 0x31},
+      {.width = 65521, .height = 8, .sampling = 0x31},
+      {.width = 65535, .height = 8, .sampling = 0x31},
+      {.width = 8, .height = 65520, .sampling = 0x13},
+      {.width = 8, .height = 65521, .sampling = 0x13},
+      {.width = 8, .height = 65535, .sampling = 0x13},
+  };
+
+  for (int tc = 0; tc < WUFFS_TESTLIB_ARRAY_SIZE(test_cases); tc++) {
+    const uint32_t w = test_cases[tc].width;
+    const uint32_t h = test_cases[tc].height;
+
+    // Every block's DC and AC coefficients are zero. Each block's encoding is
+    // two 1-bit Huffman codes. Both bits are zero.
+    const uint8_t dqt[4] = {0xFF, 0xDB, 0x00, 0x43};
+    const uint8_t dht[4] = {0xFF, 0xC4, 0x00, 0x14};
+    const uint8_t sos[14] = {0xFF, 0xDA, 0x00, 0x0C, 0x03, 0x01, 0x00,
+                             0x02, 0x00, 0x03, 0x00, 0x00, 0x3F, 0x00};
+    const uint8_t sof[19] = {
+        0xFF,
+        0xC0,
+        0x00,
+        0x11,
+        0x08,
+        (uint8_t)(h >> 8),
+        (uint8_t)(h >> 0),
+        (uint8_t)(w >> 8),
+        (uint8_t)(w >> 0),
+        0x03,
+        0x01,
+        test_cases[tc].sampling,
+        0x00,
+        0x02,
+        0x11,
+        0x00,
+        0x03,
+        0x11,
+        0x00,
+    };
+
+    uint8_t* ptr = g_src_slice_u8.ptr;
+    size_t n = 0;
+    ptr[n++] = 0xFF;  // SOI.
+    ptr[n++] = 0xD8;
+    memcpy(ptr + n, dqt, sizeof(dqt));
+    n += sizeof(dqt);
+    ptr[n++] = 0x00;
+    memset(ptr + n, 0x01, 64);
+    n += 64;
+    memcpy(ptr + n, sof, sizeof(sof));
+    n += sizeof(sof);
+    for (int i = 0; i < 2; i++) {
+      memcpy(ptr + n, dht, sizeof(dht));
+      n += sizeof(dht);
+      ptr[n++] = (uint8_t)(i << 4);  // DC and then AC.
+      ptr[n++] = 0x01;               // One 1-bit code, for the symbol 0x00.
+      memset(ptr + n, 0x00, 16);
+      n += 16;
+    }
+    memcpy(ptr + n, sos, sizeof(sos));
+    n += sizeof(sos);
+    // There are 5 blocks per MCU, 2 bits per block and at most 2731 MCUs. Any
+    // unused bits after the last MCU are ignored.
+    size_t num_mcus = (wuffs_base__u32__max(w, h) + 23u) / 24u;
+    size_t num_bytes = ((num_mcus * 5u * 2u) + 7u) / 8u;
+    memset(ptr + n, 0x00, num_bytes);
+    n += num_bytes;
+    ptr[n++] = 0xFF;  // EOI.
+    ptr[n++] = 0xD9;
+
+    wuffs_base__io_buffer src = wuffs_base__ptr_u8__reader(ptr, n, true);
+    wuffs_base__io_buffer have = ((wuffs_base__io_buffer){
+        .data = g_have_slice_u8,
+    });
+    memset(g_have_slice_u8.ptr, 0x00, 4u * (size_t)w * h);
+
+    uint64_t n_bytes = 0;
+    const char* status = wuffs_jpeg_decode(
+        &n_bytes, &have, WUFFS_INITIALIZE__DEFAULT_OPTIONS,
+        wuffs_base__make_pixel_format(WUFFS_BASE__PIXEL_FORMAT__BGRA_PREMUL),
+        NULL, 0, &src);
+    if (status) {
+      RETURN_FAIL("%" PRIu32 "x%" PRIu32 ": %s", w, h, status);
+    } else if (have.meta.wi != (4u * (size_t)w * h)) {
+      RETURN_FAIL("%" PRIu32 "x%" PRIu32 ": have.meta.wi: have %zu, want %zu",
+                  w, h, have.meta.wi, 4u * (size_t)w * h);
+    }
+    for (size_t i = 0; i < have.meta.wi; i += 4) {
+      uint32_t have_pixel =
+          wuffs_base__peek_u32le__no_bounds_check(have.data.ptr + i);
+      if (have_pixel != 0xFF808080) {
+        RETURN_FAIL("%" PRIu32 "x%" PRIu32 ": i=%zu: have 0x%08" PRIX32
+                    ", want 0x%08" PRIX32,
+                    w, h, i, have_pixel, 0xFF808080);
+      }
+    }
+  }
+
+  return NULL;
+}
+
+const char*  //
 test_wuffs_jpeg_decode_lower_quality() {
   CHECK_FOCUS(__func__);
 
@@ -1079,6 +1192,7 @@ proc g_tests[] = {
     test_wuffs_jpeg_decode_idct,
     test_wuffs_jpeg_decode_mcu,
     test_wuffs_jpeg_decode_interface,
+    test_wuffs_jpeg_decode_large_3x_sampling,
     test_wuffs_jpeg_decode_lower_quality,
     test_wuffs_jpeg_decode_truncated_input,
 
