@@ -77,7 +77,9 @@ func main1() error {
 		case err != nil:
 			return err
 		case dir.IsDir():
-			return filepath.Walk(arg, walk)
+			if err := filepath.Walk(arg, walk); err != nil {
+				return err
+			}
 		default:
 			if err := do(nil, arg); err != nil {
 				return err
