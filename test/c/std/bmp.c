@@ -98,6 +98,40 @@ test_wuffs_bmp_decode_interface() {
 }
 
 const char*  //
+test_wuffs_bmp_decode_rle_end_of_line_after_last_row() {
+  CHECK_FOCUS(__func__);
+
+  // A 2x1 BMP image, 8 bits per pixel, RLE compressed. Its End Of Line code
+  // moves past the only row, so that the End Of File code paints an empty row.
+  static uint8_t src_array[] = {
+      0x42, 0x4D, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x3A,
+      0x00, 0x00, 0x00, 0x28, 0x00, 0x00, 0x00, 0x02, 0x00, 0x00, 0x00,
+      0x01, 0x00, 0x00, 0x00, 0x01, 0x00, 0x08, 0x00, 0x01, 0x00, 0x00,
+      0x00, 0x06, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+      0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+      0x0A, 0x14, 0x1E, 0x00,  // Palette.
+      0x02, 0x00,              // Run of 2 pixels.
+      0x00, 0x00,              // End Of Line.
+      0x00, 0x01,              // End Of File.
+  };
+
+  wuffs_base__io_buffer have = wuffs_base__ptr_u8__writer(g_have_array_u8, 8);
+  wuffs_base__io_buffer src =
+      wuffs_base__ptr_u8__reader(src_array, sizeof src_array, true);
+  CHECK_STRING(wuffs_bmp_decode(
+      NULL, &have, WUFFS_INITIALIZE__LEAVE_INTERNAL_BUFFERS_UNINITIALIZED,
+      wuffs_base__make_pixel_format(WUFFS_BASE__PIXEL_FORMAT__BGRA_NONPREMUL),
+      NULL, 0, &src));
+
+  static uint8_t want_array[8] = {
+      0x0A, 0x14, 0x1E, 0xFF, 0x0A, 0x14, 0x1E, 0xFF,
+  };
+  wuffs_base__io_buffer want =
+      wuffs_base__ptr_u8__reader(want_array, sizeof want_array, true);
+  return check_io_buffers_equal("", &have, &want);
+}
+
+const char*  //
 test_wuffs_bmp_decode_truncated_input() {
   CHECK_FOCUS(__func__);
 
@@ -237,6 +271,7 @@ proc g_tests[] = {
     test_wuffs_bmp_decode_frame_config,
     test_wuffs_bmp_decode_interface,
     test_wuffs_bmp_decode_io_redirect,
+    test_wuffs_bmp_decode_rle_end_of_line_after_last_row,
     test_wuffs_bmp_decode_truncated_input,
 
 #ifdef WUFFS_MIMIC
