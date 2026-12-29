@@ -361,7 +361,11 @@ pub func decoder.transform_io?(dst: base.io_writer, src: base.io_reader, workbuf
 
     while true {
         mark = args.dst.mark()
-        dti_status =? this.do_transform_io?(dst: args.dst, src: args.src, workbuf: args.workbuf)
+        // The add_history call below copied any earlier output to args.workbuf.
+        // Forget what's still in args.dst, so that it isn't counted twice.
+        io_forget_history (io: args.dst) {
+            dti_status =? this.do_transform_io?(dst: args.dst, src: args.src, workbuf: args.workbuf)
+        }
         if not dti_status.is_suspension() {
             return dti_status
         } else if (dti_status == base."$short read") and args.src.is_closed() {

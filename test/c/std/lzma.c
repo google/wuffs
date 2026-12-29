@@ -91,18 +91,24 @@ test_wuffs_lzma_decode_interface() {
 }
 
 const char*  //
-wuffs_lzma_decode(wuffs_base__io_buffer* dst,
-                  wuffs_base__io_buffer* src,
-                  uint32_t wuffs_initialize_flags,
-                  uint64_t wlimit,
-                  uint64_t rlimit) {
+do_wuffs_lzma_decode(wuffs_base__io_buffer* dst,
+                     wuffs_base__io_buffer* src,
+                     uint32_t wuffs_initialize_flags,
+                     uint64_t wlimit,
+                     uint64_t rlimit,
+                     uint64_t history) {
   wuffs_lzma__decoder dec;
   CHECK_STATUS("initialize",
                wuffs_lzma__decoder__initialize(&dec, sizeof dec, WUFFS_VERSION,
                                                wuffs_initialize_flags));
 
   while (true) {
-    wuffs_base__io_buffer limited_dst = make_limited_writer(*dst, wlimit);
+    // Let limited_dst start with up to history bytes of the previous output.
+    uint64_t n = wuffs_base__u64__min(dst->meta.wi, history);
+    dst->meta.wi -= n;
+    wuffs_base__io_buffer limited_dst =
+        make_limited_writer(*dst, wuffs_base__u64__sat_add(wlimit, n));
+    limited_dst.meta.wi = n;
     wuffs_base__io_buffer limited_src = make_limited_reader(*src, rlimit);
 
     wuffs_base__status status = wuffs_lzma__decoder__transform_io(
@@ -119,6 +125,26 @@ wuffs_lzma_decode(wuffs_base__io_buffer* dst,
     }
     return status.repr;
   }
+}
+
+const char*  //
+wuffs_lzma_decode(wuffs_base__io_buffer* dst,
+                  wuffs_base__io_buffer* src,
+                  uint32_t wuffs_initialize_flags,
+                  uint64_t wlimit,
+                  uint64_t rlimit) {
+  return do_wuffs_lzma_decode(dst, src, wuffs_initialize_flags, wlimit, rlimit,
+                              0);
+}
+
+const char*  //
+wuffs_lzma_decode_with_history(wuffs_base__io_buffer* dst,
+                               wuffs_base__io_buffer* src,
+                               uint32_t wuffs_initialize_flags,
+                               uint64_t wlimit,
+                               uint64_t rlimit) {
+  return do_wuffs_lzma_decode(dst, src, wuffs_initialize_flags, wlimit, rlimit,
+                              1000);
 }
 
 const char*  //
@@ -173,6 +199,13 @@ test_wuffs_lzma_decode_romeo_lzma2() {
   return NULL;
 }
 
+const char*  //
+test_wuffs_lzma_decode_with_history() {
+  CHECK_FOCUS(__func__);
+  return do_test_io_buffers(wuffs_lzma_decode_with_history, &g_lzma_enwik5_gt,
+                            4096, UINT64_MAX);
+}
+
 // ---------------- Mimic Tests
 
 #ifdef WUFFS_MIMIC
@@ -225,6 +258,7 @@ proc g_tests[] = {
     test_wuffs_lzma_decode_interface,
     test_wuffs_lzma_decode_romeo_lzma1,
     test_wuffs_lzma_decode_romeo_lzma2,
+    test_wuffs_lzma_decode_with_history,
 
 #ifdef WUFFS_MIMIC
 
