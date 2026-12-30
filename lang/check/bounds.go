@@ -798,7 +798,16 @@ func (q *checker) bcheckWhile(n *a.While) error {
 		}
 	}
 
-	// Check the while condition.
+	// Check the while condition under the pre and inv conditions only. Entry
+	// facts may not hold when the condition is re-evaluated after an iteration
+	// or a continue.
+	q.facts = q.facts[:0]
+	for _, o := range n.Asserts() {
+		if o.AsAssert().Keyword() == t.IDPost {
+			continue
+		}
+		q.facts.appendFact(o.AsAssert().Condition())
+	}
 	if _, err := q.bcheckExpr(n.Condition(), 0); err != nil {
 		return err
 	}
@@ -1852,6 +1861,21 @@ func (q *checker) bcheckExprAssociativeOp(n *a.Expr, depth uint32) (bounds, erro
 		lb, err = q.bcheckExprBinaryOp1(op, lhs, lb, o.AsExpr(), depth)
 		if err != nil {
 			return bounds{}, err
+		}
+		// Addition and multiplication evaluate left-to-right in C, so each
+		// intermediate result must fit in the expression's type too. The
+		// whole-expression check below only catches the final result.
+		if ((op == t.IDXBinaryPlus) || (op == t.IDXBinaryStar)) && !n.MType().IsIdeal() && (i+1 < len(args)) {
+			tb, err := q.bcheckTypeExpr(n.MType())
+			if err != nil {
+				return bounds{}, err
+			}
+			if (lb[0].Cmp(tb[0]) < 0) || (lb[1].Cmp(tb[1]) > 0) {
+				prefix := a.NewExpr(n.AsNode().AsRaw().Flags(),
+					n.Operator(), n.Ident(), n.LHS(), n.MHS(), n.RHS(), args[:i+1])
+				return bounds{}, fmt.Errorf("check: expression %q bounds %v is not within bounds %v",
+					prefix.Str(q.tm), lb, tb)
+			}
 		}
 	}
 	return lb, nil
