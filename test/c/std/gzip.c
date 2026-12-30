@@ -302,6 +302,70 @@ test_wuffs_gzip_decode_infrequent_compaction() {
 }
 
 const char*  //
+test_wuffs_gzip_decode_concatenated_streams() {
+  CHECK_FOCUS(__func__);
+
+  wuffs_gzip__decoder dec;
+  CHECK_STATUS("initialize",
+               wuffs_gzip__decoder__initialize(
+                   &dec, sizeof dec, WUFFS_VERSION,
+                   WUFFS_INITIALIZE__LEAVE_INTERNAL_BUFFERS_UNINITIALIZED));
+  wuffs_gzip__decoder__set_quirk_u64(
+      &dec, WUFFS_GZIP__QUIRK_DECODE_CONCATENATED_STREAMS, 1);
+
+  wuffs_base__io_buffer dst = ((wuffs_base__io_buffer){
+      .data = g_have_slice_u8,
+  });
+
+  // src_bytes is gzip("hello ") followed by gzip("world\n"), made with
+  // Python's gzip module.
+  uint8_t src_bytes[52] = {
+      0x1F, 0x8B, 0x08, 0x00, 0x00, 0x00, 0x00, 0x00, 0x02, 0x03, 0xCB, 0x48,
+      0xCD, 0xC9, 0xC9, 0x57, 0x00, 0x00, 0xF6, 0xF9, 0x81, 0xED, 0x06, 0x00,
+      0x00, 0x00, 0x1F, 0x8B, 0x08, 0x00, 0x00, 0x00, 0x00, 0x00, 0x02, 0x03,
+      0x2B, 0xCF, 0x2F, 0xCA, 0x49, 0xE1, 0x02, 0x00, 0xA8, 0x61, 0x38, 0xDD,
+      0x06, 0x00, 0x00, 0x00,
+  };
+  wuffs_base__io_buffer src =
+      wuffs_base__ptr_u8__reader(src_bytes, sizeof src_bytes, true);
+
+  // Decode 1 source byte at a time, compacting dst after each step. The
+  // second stream used to fail with "base: bad I/O position" here, as dst
+  // compaction had moved its history position past the (reset) DEFLATE
+  // decoder's transformed history count.
+  uint8_t have[16];
+  size_t have_len = 0;
+  for (size_t i = 0; i <= src.data.len; i++) {
+    src.meta.wi = i;
+    src.meta.closed = (i == src.data.len);
+    wuffs_base__status status =
+        wuffs_gzip__decoder__transform_io(&dec, &dst, &src, g_work_slice_u8);
+    if (i < src.data.len) {
+      if (status.repr != wuffs_base__suspension__short_read) {
+        RETURN_FAIL("i=%zu: have \"%s\", want \"%s\"", i, status.repr,
+                    wuffs_base__suspension__short_read);
+      }
+    } else if (status.repr != NULL) {
+      RETURN_FAIL("final: have \"%s\", want NULL", status.repr);
+    }
+    if (have_len + (dst.meta.wi - dst.meta.ri) > sizeof have) {
+      RETURN_FAIL("decoded output was too long");
+    }
+    memcpy(have + have_len, dst.data.ptr + dst.meta.ri,
+           dst.meta.wi - dst.meta.ri);
+    have_len += dst.meta.wi - dst.meta.ri;
+    dst.meta.ri = dst.meta.wi;
+    wuffs_base__io_buffer__compact(&dst);
+  }
+
+  const char* want = "hello world\n";
+  if ((have_len != strlen(want)) || memcmp(have, want, have_len)) {
+    RETURN_FAIL("have \"%.*s\", want \"%s\"", (int)have_len, have, want);
+  }
+  return NULL;
+}
+
+const char*  //
 test_wuffs_gzip_decode_midsummer() {
   CHECK_FOCUS(__func__);
   return do_test_io_buffers(wuffs_gzip_decode, &g_gzip_midsummer_gt, UINT64_MAX,
@@ -384,6 +448,7 @@ proc g_tests[] = {
     test_wuffs_gzip_checksum_verify_bad0,
     test_wuffs_gzip_checksum_verify_bad7,
     test_wuffs_gzip_checksum_verify_good,
+    test_wuffs_gzip_decode_concatenated_streams,
     test_wuffs_gzip_decode_infrequent_compaction,
     test_wuffs_gzip_decode_interface,
     test_wuffs_gzip_decode_midsummer,

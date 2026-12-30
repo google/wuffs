@@ -249,6 +249,15 @@ pri func decoder.do_transform_io?(dst: base.io_writer, src: base.io_reader, work
 
     choose decode_huffman_fast64 = [decode_huffman_bmi2]
 
+    // After reset (e.g. between concatenated gzip streams), the dst buffer
+    // may already have been compacted, so its history position can be ahead
+    // of transformed_history_count. Re-align the two, or the Huffman decoders
+    // would reject the next stream with "#bad I/O position".
+    if this.transformed_history_count < args.dst.history_position() {
+        this.transformed_history_count = args.dst.history_position() ~sat+
+                args.dst.history_length()
+    }
+
     while true {
         mark = args.dst.mark()
         status =? this.decode_blocks?(dst: args.dst, src: args.src)
