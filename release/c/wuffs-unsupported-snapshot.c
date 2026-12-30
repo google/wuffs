@@ -3532,6 +3532,7 @@ typedef struct wuffs_base__io_buffer__struct {
   inline bool is_valid() const;
   inline size_t compact();
   inline size_t compact_retaining(uint64_t history_retain_length);
+  inline size_t copy_from_reader(wuffs_base__io_buffer__struct* that);
   inline size_t reader_length() const;
   inline uint8_t* reader_pointer() const;
   inline uint64_t reader_position() const;
@@ -3714,6 +3715,24 @@ wuffs_base__io_buffer__compact_retaining(wuffs_base__io_buffer* buf,
 }
 
 static inline size_t  //
+wuffs_base__io_buffer__copy_from_reader(wuffs_base__io_buffer* buf,
+                                        wuffs_base__io_buffer* that) {
+  if (!buf || !that) {
+    return 0;
+  }
+  size_t this_len = buf->data.len - buf->meta.wi;
+  size_t that_len = that->meta.wi - that->meta.ri;
+  size_t len = (this_len < that_len) ? this_len : that_len;
+  if (len <= 0) {
+    return 0;
+  }
+  memmove(buf->data.ptr + buf->meta.wi, that->data.ptr + that->meta.ri, len);
+  buf->meta.wi += len;
+  that->meta.ri += len;
+  return len;
+}
+
+static inline size_t  //
 wuffs_base__io_buffer__reader_length(const wuffs_base__io_buffer* buf) {
   return buf ? buf->meta.wi - buf->meta.ri : 0;
 }
@@ -3774,6 +3793,11 @@ wuffs_base__io_buffer::compact() {
 inline size_t  //
 wuffs_base__io_buffer::compact_retaining(uint64_t history_retain_length) {
   return wuffs_base__io_buffer__compact_retaining(this, history_retain_length);
+}
+
+inline size_t  //
+wuffs_base__io_buffer::copy_from_reader(wuffs_base__io_buffer* that) {
+  return wuffs_base__io_buffer__copy_from_reader(this, that);
 }
 
 inline size_t  //
