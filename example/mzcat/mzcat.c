@@ -104,8 +104,6 @@ uint8_t g_workbuf_array[WORKBUF_ARRAY_SIZE];
 
 static bool g_sandboxed = false;
 
-int32_t g_fourcc = 0;
-
 wuffs_base__io_transformer* g_io_transformer = NULL;
 union {
   wuffs_bzip2__decoder bzip2;
@@ -178,14 +176,12 @@ ignore_return_value(int ignored) {}
 
 const char*  //
 initialize_io_transformer(uint8_t input_first_byte) {
-  int32_t fourcc = 0;
   wuffs_base__status status =
       wuffs_base__make_status("main: unrecognized input compression format");
   wuffs_base__io_transformer* io_transformer = NULL;
 
   switch (input_first_byte) {
     case 0x1F:
-      fourcc = WUFFS_BASE__FOURCC__GZ;
       status = wuffs_gzip__decoder__initialize(
           &g_potential_decoders.gzip, sizeof g_potential_decoders.gzip,
           WUFFS_VERSION, WUFFS_INITIALIZE__DEFAULT_OPTIONS);
@@ -197,7 +193,6 @@ initialize_io_transformer(uint8_t input_first_byte) {
       break;
 
     case 0x42:
-      fourcc = WUFFS_BASE__FOURCC__BZ2;
       status = wuffs_bzip2__decoder__initialize(
           &g_potential_decoders.bzip2, sizeof g_potential_decoders.bzip2,
           WUFFS_VERSION, WUFFS_INITIALIZE__DEFAULT_OPTIONS);
@@ -209,7 +204,6 @@ initialize_io_transformer(uint8_t input_first_byte) {
       break;
 
     case 0x4C:
-      fourcc = WUFFS_BASE__FOURCC__LZIP;
       status = wuffs_lzip__decoder__initialize(
           &g_potential_decoders.lzip, sizeof g_potential_decoders.lzip,
           WUFFS_VERSION, WUFFS_INITIALIZE__DEFAULT_OPTIONS);
@@ -219,7 +213,6 @@ initialize_io_transformer(uint8_t input_first_byte) {
       break;
 
     case 0x5D:
-      fourcc = WUFFS_BASE__FOURCC__LZMA;
       status = wuffs_lzma__decoder__initialize(
           &g_potential_decoders.lzma, sizeof g_potential_decoders.lzma,
           WUFFS_VERSION, WUFFS_INITIALIZE__DEFAULT_OPTIONS);
@@ -229,7 +222,6 @@ initialize_io_transformer(uint8_t input_first_byte) {
       break;
 
     case 0x78:
-      fourcc = WUFFS_BASE__FOURCC__ZLIB;
       status = wuffs_zlib__decoder__initialize(
           &g_potential_decoders.zlib, sizeof g_potential_decoders.zlib,
           WUFFS_VERSION, WUFFS_INITIALIZE__DEFAULT_OPTIONS);
@@ -239,7 +231,6 @@ initialize_io_transformer(uint8_t input_first_byte) {
       break;
 
     case 0xFD:
-      fourcc = WUFFS_BASE__FOURCC__XZ;
       status = wuffs_xz__decoder__initialize(
           &g_potential_decoders.xz, sizeof g_potential_decoders.xz,
           WUFFS_VERSION, WUFFS_INITIALIZE__DEFAULT_OPTIONS);
@@ -259,7 +250,6 @@ initialize_io_transformer(uint8_t input_first_byte) {
   if (!wuffs_base__status__is_ok(&status)) {
     return wuffs_base__status__message(&status);
   }
-  g_fourcc = fourcc;
   g_io_transformer = io_transformer;
   return NULL;
 }
@@ -306,7 +296,7 @@ main1(int argc, char** argv) {
       src.meta.closed = true;
     }
 
-    if (g_fourcc) {
+    if (g_io_transformer) {
       // No-op.
     } else if (src.meta.ri == src.meta.wi) {
       return "main: invalid empty input";
@@ -325,25 +315,6 @@ main1(int argc, char** argv) {
     }
 
     while (true) {
-      if (!g_io_transformer) {
-        // We've already decoded one or more streams. Ignore any trailing data
-        // that doesn't start with the magic bytes of another stream of the
-        // same format.
-        int32_t guess = wuffs_base__magic_number_guess_fourcc(
-            wuffs_base__io_buffer__reader_slice(&src), src.meta.closed);
-        if (guess == g_fourcc) {
-          const char* z = initialize_io_transformer(src.data.ptr[src.meta.ri]);
-          if (z) {
-            return z;
-          }
-          dst.meta = wuffs_base__empty_io_buffer_meta();
-        } else if (guess >= 0) {
-          return NULL;
-        } else {
-          break;
-        }
-      }
-
       wuffs_base__status status = wuffs_base__io_transformer__transform_io(
           g_io_transformer, &dst, &src,
           wuffs_base__make_slice_u8(&g_workbuf_array[0],
