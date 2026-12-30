@@ -96273,6 +96273,9 @@ wuffs_webp__decoder__do_decode_image_config_limited_vp8x(
       status = wuffs_base__make_status(wuffs_webp__error__unsupported_webp_file);
       goto exit;
     }
+    if (((uint8_t)(self->private_impl.f_vp8x_header_flags & 16u)) != 0u) {
+      wuffs_vp8__decoder__set_quirk_u64(&self->private_data.f_vp8, 1836840960u, 1u);
+    }
 
     goto ok;
     ok:
@@ -96686,9 +96689,11 @@ wuffs_webp__decoder__do_decode_frame(
         if (status.repr) {
           goto suspend;
         }
-        wuffs_vp8__decoder__set_quirk_u64(&self->private_data.f_vp8, 1836840960u, 1u);
       } else if (self->private_impl.f_sub_chunk_type == 540561494u) {
         wuffs_vp8__decoder__set_quirk_u64(&self->private_data.f_vp8, 5u, ((((uint64_t)(self->private_impl.f_sub_chunk_length)) << 1u) | 1u));
+        if (self->private_impl.f_variant != 64u) {
+          wuffs_vp8__decoder__set_quirk_u64(&self->private_data.f_vp8, 1836840960u, 0u);
+        }
         self->private_impl.f_variant = 129u;
         break;
       } else if (self->private_impl.f_sub_chunk_type == 1278758998u) {

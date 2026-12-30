@@ -225,6 +225,85 @@ test_wuffs_webp_decode_many_small_reads() {
 }
 
 const char*  //
+do_test_wuffs_webp_decode_exact_workbuf_len(const uint8_t* src_ptr,
+                                            size_t src_len,
+                                            uint8_t want_alpha) {
+  wuffs_webp__decoder* dec = &g_webp_decoder;
+  CHECK_STATUS("initialize", wuffs_webp__decoder__initialize(
+                                 dec, sizeof *dec, WUFFS_VERSION,
+                                 WUFFS_INITIALIZE__DEFAULT_OPTIONS));
+
+  wuffs_base__io_buffer src =
+      wuffs_base__ptr_u8__reader((uint8_t*)src_ptr, src_len, true);
+  wuffs_base__image_config ic = ((wuffs_base__image_config){});
+  CHECK_STATUS("decode_image_config",
+               wuffs_webp__decoder__decode_image_config(dec, &ic, &src));
+  wuffs_base__pixel_config__set(&ic.pixcfg,
+                                WUFFS_BASE__PIXEL_FORMAT__BGRA_NONPREMUL,
+                                WUFFS_BASE__PIXEL_SUBSAMPLING__NONE, 8, 8);
+
+  uint8_t pixels[8 * 8 * 4] = {0};
+  wuffs_base__pixel_buffer pb = ((wuffs_base__pixel_buffer){});
+  CHECK_STATUS("set_from_slice",
+               wuffs_base__pixel_buffer__set_from_slice(
+                   &pb, &ic.pixcfg,
+                   wuffs_base__make_slice_u8(&pixels[0], sizeof pixels)));
+
+  // Pass a workbuf that's exactly as long as workbuf_len asked for. Its initial
+  // contents are arbitrary.
+  uint64_t n = wuffs_webp__decoder__workbuf_len(dec).min_incl;
+  if (n > g_work_slice_u8.len) {
+    RETURN_FAIL("workbuf_len: have %" PRIu64 ", want <= %zu", n,
+                g_work_slice_u8.len);
+  }
+  wuffs_base__slice_u8 workbuf =
+      wuffs_base__make_slice_u8(g_work_slice_u8.ptr, (size_t)n);
+  memset(workbuf.ptr, 0x55, workbuf.len);
+  CHECK_STATUS("decode_frame", wuffs_webp__decoder__decode_frame(
+                                   dec, &pb, &src, WUFFS_BASE__PIXEL_BLEND__SRC,
+                                   workbuf, NULL));
+
+  for (int i = 0; i < 64; i++) {
+    uint8_t have = pixels[(4 * i) + 3];
+    if (have != want_alpha) {
+      RETURN_FAIL("alpha: i=%d: have 0x%02X, want 0x%02X", i, have, want_alpha);
+    }
+  }
+  return NULL;
+}
+
+const char*  //
+test_wuffs_webp_decode_exact_workbuf_len() {
+  CHECK_FOCUS(__func__);
+
+  // An 8x8 lossy image whose alpha is 0x80 everywhere. Its chunks are VP8X (at
+  // offset 12), ALPH (at offset 30) and VP8 (at offset 48).
+  uint8_t src[102] = {
+      0x52, 0x49, 0x46, 0x46, 0x5E, 0x00, 0x00, 0x00, 0x57, 0x45, 0x42,  //
+      0x50, 0x56, 0x50, 0x38, 0x58, 0x0A, 0x00, 0x00, 0x00, 0x10, 0x00,  //
+      0x00, 0x00, 0x07, 0x00, 0x00, 0x07, 0x00, 0x00, 0x41, 0x4C, 0x50,  //
+      0x48, 0x0A, 0x00, 0x00, 0x00, 0x01, 0x07, 0x50, 0xC0, 0x88, 0x08,  //
+      0x44, 0x44, 0xFF, 0x03, 0x56, 0x50, 0x38, 0x20, 0x2E, 0x00, 0x00,  //
+      0x00, 0xD0, 0x01, 0x00, 0x9D, 0x01, 0x2A, 0x08, 0x00, 0x08, 0x00,  //
+      0x01, 0x40, 0x26, 0x25, 0xA0, 0x02, 0x74, 0xBA, 0x01, 0xF8, 0x00,  //
+      0x03, 0xB0, 0x00, 0xFE, 0xEE, 0x76, 0x7F, 0xFE, 0x52, 0xAF, 0x05,  //
+      0x8D, 0xDC, 0xCF, 0xFF, 0x6D, 0x0F, 0xEB, 0x43, 0xFA, 0xD0, 0xFF,  //
+      0xA5, 0x00, 0x00,                                                  //
+  };
+  CHECK_STRING(
+      do_test_wuffs_webp_decode_exact_workbuf_len(&src[0], sizeof src, 0x80));
+
+  // Remove the 18-byte ALPH chunk but keep the VP8X chunk's alpha flag. The
+  // image is now opaque.
+  memmove(&src[30], &src[48], (sizeof src) - 48);
+  src[4] = 0x4C;
+  CHECK_STRING(do_test_wuffs_webp_decode_exact_workbuf_len(
+      &src[0], (sizeof src) - 18, 0xFF));
+
+  return NULL;
+}
+
+const char*  //
 test_wuffs_webp_decode_filter_alph() {
   CHECK_FOCUS(__func__);
 
@@ -717,6 +796,7 @@ bench_mimic_webp_lossy_decode_image_4002k_24bpp() {
 
 proc g_tests[] = {
 
+    test_wuffs_webp_decode_exact_workbuf_len,
     test_wuffs_webp_decode_filter_alph,
     test_wuffs_webp_decode_interface_lossless,
     test_wuffs_webp_decode_interface_lossy,
