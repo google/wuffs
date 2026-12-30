@@ -33395,7 +33395,9 @@ wuffs_private_impl__swizzle_transparent_black_src(
   if (n > num_pixels) {
     n = num_pixels;
   }
-  memset(dst_ptr, 0, ((size_t)(n * dst_pixfmt_bytes_per_pixel)));
+  if (n > 0) {  // dst_ptr can be NULL if n is zero.
+    memset(dst_ptr, 0, ((size_t)(n * dst_pixfmt_bytes_per_pixel)));
+  }
   return n;
 }
 
