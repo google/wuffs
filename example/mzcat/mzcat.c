@@ -178,12 +178,14 @@ ignore_return_value(int ignored) {}
 
 const char*  //
 initialize_io_transformer(uint8_t input_first_byte) {
+  int32_t fourcc = 0;
   wuffs_base__status status =
       wuffs_base__make_status("main: unrecognized input compression format");
   wuffs_base__io_transformer* io_transformer = NULL;
 
   switch (input_first_byte) {
     case 0x1F:
+      fourcc = WUFFS_BASE__FOURCC__GZ;
       status = wuffs_gzip__decoder__initialize(
           &g_potential_decoders.gzip, sizeof g_potential_decoders.gzip,
           WUFFS_VERSION, WUFFS_INITIALIZE__DEFAULT_OPTIONS);
@@ -193,6 +195,7 @@ initialize_io_transformer(uint8_t input_first_byte) {
       break;
 
     case 0x42:
+      fourcc = WUFFS_BASE__FOURCC__BZ2;
       status = wuffs_bzip2__decoder__initialize(
           &g_potential_decoders.bzip2, sizeof g_potential_decoders.bzip2,
           WUFFS_VERSION, WUFFS_INITIALIZE__DEFAULT_OPTIONS);
@@ -202,6 +205,7 @@ initialize_io_transformer(uint8_t input_first_byte) {
       break;
 
     case 0x4C:
+      fourcc = WUFFS_BASE__FOURCC__LZIP;
       status = wuffs_lzip__decoder__initialize(
           &g_potential_decoders.lzip, sizeof g_potential_decoders.lzip,
           WUFFS_VERSION, WUFFS_INITIALIZE__DEFAULT_OPTIONS);
@@ -211,6 +215,7 @@ initialize_io_transformer(uint8_t input_first_byte) {
       break;
 
     case 0x5D:
+      fourcc = WUFFS_BASE__FOURCC__LZMA;
       status = wuffs_lzma__decoder__initialize(
           &g_potential_decoders.lzma, sizeof g_potential_decoders.lzma,
           WUFFS_VERSION, WUFFS_INITIALIZE__DEFAULT_OPTIONS);
@@ -220,6 +225,7 @@ initialize_io_transformer(uint8_t input_first_byte) {
       break;
 
     case 0x78:
+      fourcc = WUFFS_BASE__FOURCC__ZLIB;
       status = wuffs_zlib__decoder__initialize(
           &g_potential_decoders.zlib, sizeof g_potential_decoders.zlib,
           WUFFS_VERSION, WUFFS_INITIALIZE__DEFAULT_OPTIONS);
@@ -229,6 +235,7 @@ initialize_io_transformer(uint8_t input_first_byte) {
       break;
 
     case 0xFD:
+      fourcc = WUFFS_BASE__FOURCC__XZ;
       status = wuffs_xz__decoder__initialize(
           &g_potential_decoders.xz, sizeof g_potential_decoders.xz,
           WUFFS_VERSION, WUFFS_INITIALIZE__DEFAULT_OPTIONS);
@@ -248,6 +255,7 @@ initialize_io_transformer(uint8_t input_first_byte) {
   if (!wuffs_base__status__is_ok(&status)) {
     return wuffs_base__status__message(&status);
   }
+  g_fourcc = fourcc;
   g_io_transformer = io_transformer;
   return NULL;
 }
@@ -279,8 +287,6 @@ main1(int argc, char** argv) {
   src.meta.pos = 0;
   src.meta.closed = false;
 
-  uint8_t first_byte = 0;
-
   while (true) {
     const int stdin_fd = 0;
     ssize_t n =
@@ -296,13 +302,12 @@ main1(int argc, char** argv) {
       src.meta.closed = true;
     }
 
-    if (first_byte) {
+    if (g_fourcc) {
       // No-op.
     } else if (src.meta.ri == src.meta.wi) {
       return "main: invalid empty input";
     } else {
-      first_byte = src.data.ptr[src.meta.ri];
-      const char* z = initialize_io_transformer(first_byte);
+      const char* z = initialize_io_transformer(src.data.ptr[src.meta.ri]);
       if (z) {
         return z;
       } else if (g_flags.output_crc32_digest) {
@@ -318,24 +323,21 @@ main1(int argc, char** argv) {
     while (true) {
       if (!g_io_transformer) {
         // We've already decoded one or more streams. Ignore any trailing data
-        // that doesn't start with the magic bytes of another stream.
-        const char* magic = (first_byte == 0x1F) ? "\x1F\x8B" : "BZh";
-        size_t magic_len = strlen(magic);
-        if (wuffs_base__io_buffer__reader_length(&src) < magic_len) {
-          if (src.meta.closed) {
-            return NULL;
+        // that doesn't start with the magic bytes of another stream of the
+        // same format.
+        int32_t guess = wuffs_base__magic_number_guess_fourcc(
+            wuffs_base__io_buffer__reader_slice(&src), src.meta.closed);
+        if (guess == g_fourcc) {
+          const char* z = initialize_io_transformer(src.data.ptr[src.meta.ri]);
+          if (z) {
+            return z;
           }
+          dst.meta = wuffs_base__empty_io_buffer_meta();
+        } else if (guess >= 0) {
+          return NULL;
+        } else {
           break;
         }
-        if (memcmp(wuffs_base__io_buffer__reader_pointer(&src), magic,
-                   magic_len)) {
-          return NULL;
-        }
-        const char* z = initialize_io_transformer(first_byte);
-        if (z) {
-          return z;
-        }
-        dst.meta = wuffs_base__empty_io_buffer_meta();
       }
 
       wuffs_base__status status = wuffs_base__io_transformer__transform_io(
@@ -366,17 +368,18 @@ main1(int argc, char** argv) {
 
       if (status.repr == wuffs_base__suspension__short_read) {
         break;
-      }
-      if (status.repr == wuffs_base__suspension__short_write) {
+      } else if (status.repr == wuffs_base__suspension__short_write) {
+        continue;
+      } else if (status.repr != NULL) {
+        // No-op.
+      } else if ((g_fourcc == WUFFS_BASE__FOURCC__BZ2) ||
+                 (g_fourcc == WUFFS_BASE__FOURCC__GZ)) {
+        // bz2 and gz files can hold concatenated streams but, unlike lzip and
+        // xz, Wuffs' decoders stop after the first one.
+        g_io_transformer = NULL;
         continue;
       }
-      if (status.repr || ((first_byte != 0x1F) && (first_byte != 0x42))) {
-        return wuffs_base__status__message(&status);
-      }
-
-      // Gzip (0x1F) and bzip2 (0x42) files can hold concatenated streams but,
-      // unlike lzip and xz, their decoders stop after the first one.
-      g_io_transformer = NULL;
+      return wuffs_base__status__message(&status);
     }
 
     wuffs_base__io_buffer__compact(&src);
