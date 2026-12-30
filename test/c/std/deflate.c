@@ -172,6 +172,46 @@ test_wuffs_deflate_decode_interface(void) {
 }
 
 const char*  //
+test_wuffs_deflate_decode_out_of_stream_distance(void) {
+  CHECK_FOCUS(__func__);
+
+  // src_bytes is a single static-Huffman block holding one length-3
+  // distance-10 copy and then an end-of-block code. There is nothing decoded
+  // before that copy, so the distance reaches back past the start of the
+  // DEFLATE stream.
+  uint8_t src_bytes[3] = {0x03, 0xB2, 0x00};
+
+  // The destination buffer starts off holding bytes that the decoder did not
+  // write, which the copy must not reach into.
+  const char* prefix = "0123456789ABCDEF";
+  size_t prefix_len = strlen(prefix);
+  memcpy(g_have_array_u8, prefix, prefix_len);
+  wuffs_base__io_buffer have =
+      wuffs_base__ptr_u8__writer(g_have_array_u8, IO_BUFFER_ARRAY_SIZE);
+  have.meta.ri = prefix_len;
+  have.meta.wi = prefix_len;
+  wuffs_base__io_buffer src =
+      wuffs_base__ptr_u8__reader(src_bytes, sizeof src_bytes, true);
+
+  wuffs_deflate__decoder dec;
+  CHECK_STATUS("initialize",
+               wuffs_deflate__decoder__initialize(
+                   &dec, sizeof dec, WUFFS_VERSION,
+                   WUFFS_INITIALIZE__LEAVE_INTERNAL_BUFFERS_UNINITIALIZED));
+
+  wuffs_base__status status =
+      wuffs_deflate__decoder__transform_io(&dec, &have, &src, g_work_slice_u8);
+  if (status.repr != wuffs_deflate__error__bad_distance) {
+    RETURN_FAIL("have \"%s\", want \"%s\"", status.repr,
+                wuffs_deflate__error__bad_distance);
+  }
+  if (have.meta.wi != prefix_len) {
+    RETURN_FAIL("wi: have %zu, want %zu", have.meta.wi, prefix_len);
+  }
+  return NULL;
+}
+
+const char*  //
 test_wuffs_deflate_decode_truncated_input(void) {
   CHECK_FOCUS(__func__);
 
@@ -948,6 +988,7 @@ proc g_tests[] = {
     test_wuffs_deflate_decode_deflate_huffman_primlen_9,
     test_wuffs_deflate_decode_interface,
     test_wuffs_deflate_decode_midsummer,
+    test_wuffs_deflate_decode_out_of_stream_distance,
     test_wuffs_deflate_decode_pi_just_one_read,
     test_wuffs_deflate_decode_pi_many_big_reads,
     test_wuffs_deflate_decode_pi_many_medium_reads,

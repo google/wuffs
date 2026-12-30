@@ -365,6 +365,72 @@ test_wuffs_gzip_decode_concatenated_streams(void) {
 }
 
 const char*  //
+test_wuffs_gzip_decode_concatenated_streams_cross_member(void) {
+  CHECK_FOCUS(__func__);
+
+  wuffs_gzip__decoder dec;
+  CHECK_STATUS("initialize",
+               wuffs_gzip__decoder__initialize(
+                   &dec, sizeof dec, WUFFS_VERSION,
+                   WUFFS_INITIALIZE__LEAVE_INTERNAL_BUFFERS_UNINITIALIZED));
+  wuffs_gzip__decoder__set_quirk_u64(
+      &dec, WUFFS_GZIP__QUIRK_DECODE_CONCATENATED_STREAMS, 1);
+
+  // src_bytes holds two gzip members, each gzipped using Python's gzip module
+  // and then concatenated. The second member's payload ends with a
+  // length-distance copy, which must resolve within that member and not reach
+  // back into the first member's output.
+  uint8_t src_bytes[87] = {
+      0x1F, 0x8B, 0x08, 0x00, 0x0A, 0x10, 0x35, 0x6B, 0x02, 0xFF, 0x73,
+      0x74, 0x72, 0x76, 0x71, 0x75, 0x73, 0xF7, 0xF0, 0xF4, 0xF2, 0xF6,
+      0xF1, 0xF5, 0xF3, 0x0F, 0x08, 0x0C, 0x0A, 0x0E, 0x09, 0x0D, 0x0B,
+      0x8F, 0x88, 0x8C, 0x32, 0x30, 0x34, 0x32, 0x36, 0x31, 0x05, 0x00,
+      0xA3, 0xF8, 0x35, 0xF5, 0x20, 0x00, 0x00, 0x00, 0x1F, 0x8B, 0x08,
+      0x00, 0x0A, 0x10, 0x35, 0x6B, 0x02, 0xFF, 0xCB, 0x48, 0xCD, 0xC9,
+      0xC9, 0x57, 0x28, 0xCF, 0x2F, 0xCA, 0x49, 0x51, 0xC8, 0xC0, 0xCE,
+      0x06, 0x00, 0xBB, 0xFE, 0x42, 0x0F, 0x23, 0x00, 0x00, 0x00,
+  };
+  const char* want =
+      "ABCDEFGHIJKLMNOPQRSTUVWXYZ012345hello world hello world hello world";
+  size_t want_len = strlen(want);
+
+  wuffs_base__io_buffer src =
+      wuffs_base__ptr_u8__reader(src_bytes, sizeof src_bytes, true);
+
+  // Decode into a buffer that cannot hold both members' output at once, so
+  // that the second member starts while the first member's output is still
+  // there.
+  uint8_t dst_array[48];
+  wuffs_base__io_buffer dst =
+      wuffs_base__ptr_u8__writer(dst_array, sizeof dst_array);
+  size_t have_len = 0;
+  while (true) {
+    wuffs_base__status status =
+        wuffs_gzip__decoder__transform_io(&dec, &dst, &src, g_work_slice_u8);
+    size_t n = dst.meta.wi - dst.meta.ri;
+    if ((have_len + n) > want_len) {
+      RETURN_FAIL("too much output: have %zu, want %zu", have_len + n,
+                  want_len);
+    }
+    if (memcmp(dst.data.ptr + dst.meta.ri, want + have_len, n) != 0) {
+      RETURN_FAIL("output differs at byte %zu", have_len);
+    }
+    have_len += n;
+    dst.meta.ri = dst.meta.wi;
+    wuffs_base__io_buffer__compact(&dst);
+    if (status.repr == wuffs_base__suspension__short_write) {
+      continue;
+    }
+    CHECK_STATUS("transform_io", status);
+    break;
+  }
+  if (have_len != want_len) {
+    RETURN_FAIL("output length: have %zu, want %zu", have_len, want_len);
+  }
+  return NULL;
+}
+
+const char*  //
 test_wuffs_gzip_decode_midsummer(void) {
   CHECK_FOCUS(__func__);
   return do_test_io_buffers(wuffs_gzip_decode, &g_gzip_midsummer_gt, UINT64_MAX,
@@ -448,6 +514,7 @@ proc g_tests[] = {
     test_wuffs_gzip_checksum_verify_bad7,
     test_wuffs_gzip_checksum_verify_good,
     test_wuffs_gzip_decode_concatenated_streams,
+    test_wuffs_gzip_decode_concatenated_streams_cross_member,
     test_wuffs_gzip_decode_infrequent_compaction,
     test_wuffs_gzip_decode_interface,
     test_wuffs_gzip_decode_midsummer,
