@@ -176,12 +176,14 @@ test_wuffs_jpeg_decode_large_3x_sampling() {
     n += num_bytes;
     ptr[n++] = 0xFF;  // EOI.
     ptr[n++] = 0xD9;
+    if (n > g_src_slice_u8.len) {
+      RETURN_FAIL("generated src data is too long");
+    }
 
     wuffs_base__io_buffer src = wuffs_base__ptr_u8__reader(ptr, n, true);
-    wuffs_base__io_buffer have = ((wuffs_base__io_buffer){
-        .data = g_have_slice_u8,
-    });
-    memset(g_have_slice_u8.ptr, 0x00, 4u * (size_t)w * h);
+    wuffs_base__io_buffer have = wuffs_base__slice_u8__writer(g_have_slice_u8);
+    size_t wh4 = 4u * w * h;
+    memset(g_have_slice_u8.ptr, 0x00, wh4);
 
     uint64_t n_bytes = 0;
     const char* status = wuffs_jpeg_decode(
@@ -190,9 +192,9 @@ test_wuffs_jpeg_decode_large_3x_sampling() {
         NULL, 0, &src);
     if (status) {
       RETURN_FAIL("%" PRIu32 "x%" PRIu32 ": %s", w, h, status);
-    } else if (have.meta.wi != (4u * (size_t)w * h)) {
+    } else if (have.meta.wi != wh4) {
       RETURN_FAIL("%" PRIu32 "x%" PRIu32 ": have.meta.wi: have %zu, want %zu",
-                  w, h, have.meta.wi, 4u * (size_t)w * h);
+                  w, h, have.meta.wi, wh4);
     }
     for (size_t i = 0; i < have.meta.wi; i += 4) {
       uint32_t have_pixel =
