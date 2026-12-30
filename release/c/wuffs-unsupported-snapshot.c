@@ -11338,6 +11338,8 @@ extern const char wuffs_gzip__error__truncated_input[];
 
 #define WUFFS_GZIP__DECODER_WORKBUF_LEN_MAX_INCL_WORST_CASE 1u
 
+#define WUFFS_GZIP__QUIRK_DECODE_CONCATENATED_STREAMS 1009209344u
+
 // ---------------- Struct Declarations
 
 typedef struct wuffs_gzip__decoder__struct wuffs_gzip__decoder;
@@ -11468,6 +11470,7 @@ struct wuffs_gzip__decoder__struct {
     wuffs_base__vtable vtable_for__wuffs_base__io_transformer;
     wuffs_base__vtable null_vtable;
 
+    bool f_decode_concatenated_streams;
     bool f_ignore_checksum;
 
     uint32_t p_transform_io;
@@ -53685,6 +53688,8 @@ const char wuffs_gzip__error__truncated_input[] = "#gzip: truncated input";
 
 // ---------------- Private Consts
 
+#define WUFFS_GZIP__QUIRKS_BASE 1009209344u
+
 // ---------------- Private Initializer Prototypes
 
 // ---------------- Private Function Prototypes
@@ -53864,8 +53869,14 @@ wuffs_gzip__decoder__get_quirk_u64(
     return 0;
   }
 
-  if ((a_key == 2u) && self->private_impl.f_ignore_checksum) {
-    return 1u;
+  if (a_key == 2u) {
+    if (self->private_impl.f_ignore_checksum) {
+      return 1u;
+    }
+  } else if (a_key == 1009209344u) {
+    if (self->private_impl.f_decode_concatenated_streams) {
+      return 1u;
+    }
   }
   return 0u;
 }
@@ -53890,6 +53901,9 @@ wuffs_gzip__decoder__set_quirk_u64(
 
   if (a_key == 2u) {
     self->private_impl.f_ignore_checksum = (a_value > 0u);
+    return wuffs_base__make_status(NULL);
+  } else if (a_key == 1009209344u) {
+    self->private_impl.f_decode_concatenated_streams = (a_value > 0u);
     return wuffs_base__make_status(NULL);
   }
   return wuffs_base__make_status(wuffs_base__error__unsupported_option);
@@ -54029,6 +54043,7 @@ wuffs_gzip__decoder__do_transform_io(
   wuffs_base__status status = wuffs_base__make_status(NULL);
 
   uint8_t v_c8 = 0;
+  uint32_t v_c32 = 0;
   uint8_t v_flags = 0;
   uint16_t v_xlen = 0;
   uint64_t v_mark = 0;
@@ -54072,7 +54087,7 @@ wuffs_gzip__decoder__do_transform_io(
   switch (coro_susp_point) {
     WUFFS_BASE__COROUTINE_SUSPENSION_POINT_0;
 
-    do {
+    while (true) {
       {
         WUFFS_BASE__COROUTINE_SUSPENSION_POINT(1);
         if (WUFFS_BASE__UNLIKELY(iop_a_src == io2_a_src)) {
@@ -54217,6 +54232,7 @@ wuffs_gzip__decoder__do_transform_io(
         status = wuffs_base__make_status(wuffs_gzip__error__bad_encoding_flags);
         goto exit;
       }
+      v_decoded_length_have = 0u;
       while (true) {
         v_mark = ((uint64_t)(iop_a_dst - io0_a_dst));
         {
@@ -54307,7 +54323,26 @@ wuffs_gzip__decoder__do_transform_io(
         status = wuffs_base__make_status(wuffs_gzip__error__bad_checksum);
         goto exit;
       }
-    } while (0);
+      if ( ! self->private_impl.f_decode_concatenated_streams) {
+        break;
+      }
+      while (((uint64_t)(io2_a_src - iop_a_src)) < 3u) {
+        if (a_src && a_src->meta.closed) {
+          goto label__streams__break;
+        }
+        status = wuffs_base__make_status(wuffs_base__suspension__short_read);
+        WUFFS_BASE__COROUTINE_SUSPENSION_POINT_MAYBE_SUSPEND(17);
+      }
+      v_c32 = ((uint32_t)(wuffs_base__peek_u24le__no_bounds_check(iop_a_src)));
+      if (v_c32 != 559903u) {
+        break;
+      }
+      wuffs_private_impl__ignore_status(wuffs_crc32__ieee_hasher__initialize(&self->private_data.f_checksum,
+          sizeof (wuffs_crc32__ieee_hasher), WUFFS_VERSION, WUFFS_INITIALIZE__LEAVE_INTERNAL_BUFFERS_UNINITIALIZED));
+      wuffs_private_impl__ignore_status(wuffs_deflate__decoder__initialize(&self->private_data.f_flate,
+          sizeof (wuffs_deflate__decoder), WUFFS_VERSION, WUFFS_INITIALIZE__LEAVE_INTERNAL_BUFFERS_UNINITIALIZED));
+    }
+    label__streams__break:;
 
     ok:
     self->private_impl.p_do_transform_io = 0;

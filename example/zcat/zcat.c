@@ -150,6 +150,9 @@ initialize_decoder(wuffs_gzip__decoder* dec) {
     return wuffs_base__status__message(&status);
   }
 
+  wuffs_gzip__decoder__set_quirk_u64(
+      &dec, WUFFS_GZIP__QUIRK_DECODE_CONCATENATED_STREAMS, 1);
+
   if (g_flags.ignore_checksum) {
     wuffs_gzip__decoder__set_quirk_u64(dec, WUFFS_BASE__QUIRK_IGNORE_CHECKSUM,
                                        1);
