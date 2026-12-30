@@ -202,6 +202,8 @@ initialize_io_transformer(uint8_t input_first_byte) {
       io_transformer =
           wuffs_bzip2__decoder__upcast_as__wuffs_base__io_transformer(
               &g_potential_decoders.bzip2);
+      wuffs_base__io_transformer__set_quirk_u64(
+          io_transformer, WUFFS_BZIP2__QUIRK_DECODE_CONCATENATED_STREAMS, 1);
       break;
 
     case 0x4C:
@@ -372,9 +374,8 @@ main1(int argc, char** argv) {
         continue;
       } else if (status.repr != NULL) {
         // No-op.
-      } else if ((g_fourcc == WUFFS_BASE__FOURCC__BZ2) ||
-                 (g_fourcc == WUFFS_BASE__FOURCC__GZ)) {
-        // bz2 and gz files can hold concatenated streams but, unlike lzip and
+      } else if (g_fourcc == WUFFS_BASE__FOURCC__GZ) {
+        // gz files can hold concatenated streams but, unlike bz2, lzip and
         // xz, Wuffs' decoders stop after the first one.
         g_io_transformer = NULL;
         continue;

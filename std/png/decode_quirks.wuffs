@@ -10,6 +10,14 @@
 
 // --------
 
+// Quirks are discussed in (/doc/note/quirks.md).
+//
+// The base38 encoding of "png." is 0x16_4ED6. Left shifting by 10 gives
+// 0x593B_5800.
+pri const QUIRKS_BASE : base.u32 = 0x593B_5800
+
+// --------
+
 // The base.QUIRK_IGNORE_ANIMATION key is defined in the base package, not this
 // package. Still, here's some documentation on how this package responds to
 // that (key, value) quirk pair.
