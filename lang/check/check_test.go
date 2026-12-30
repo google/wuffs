@@ -319,3 +319,91 @@ func TestBuiltInTypeMap(tt *testing.T) {
 		}
 	}
 }
+
+func TestAssociativeIntermediateBounds(tt *testing.T) {
+	const filename = "test.wuffs"
+	testCases := []struct {
+		name    string
+		src     string
+		wantErr string
+	}{
+		{
+			name: "product_overflow",
+			src: `pub struct foo?(
+	v : base.u16,
+)
+
+pub func foo.bar!(a: base.u16, b: base.u16) {
+	this.v = args.a * args.b * 0
+}
+`,
+			wantErr: `expression "args.a * args.b" bounds [0 ..= 4294836225] is not within bounds [0 ..= 65535]`,
+		},
+		{
+			name: "sum_overflow",
+			src: `pub struct foo?()
+
+pub func foo.bar!(
+	a: base.i32[0 ..= 0x4000_0000],
+	b: base.i32[0 ..= 0x4000_0000],
+	c: base.i32[-0x8000_0000 ..= -0x4000_0000],
+) base.i32 {
+	return args.a + args.b + args.c
+}
+`,
+			wantErr: `expression "args.a + args.b" bounds [0 ..= 2147483648] is not within bounds [-2147483648 ..= 2147483647]`,
+		},
+		{
+			name: "while_condition_overflow",
+			src: `pub struct foo?()
+
+pub func foo.bar!(
+	b: base.i32[0x4000_0000 ..= 0x4000_0000],
+	c: base.i32[-0x4000_0000 ..= -0x4000_0000],
+) {
+	var x : base.i32
+
+	while (x + args.b + args.c) == 0,
+		inv x <= 0x4000_0000,
+	{
+		x = 0x4000_0000
+	}
+}
+`,
+			wantErr: `expression "x + args.b" bounds [-1073741824 ..= 2147483648] is not within bounds [-2147483648 ..= 2147483647]`,
+		},
+		{
+			name: "in_bounds_chain",
+			src: `pub struct foo?(
+	v : base.u16,
+)
+
+pub func foo.bar!(a: base.u16[..= 255], b: base.u16[..= 255]) {
+	this.v = args.a * args.b * 1
+}
+`,
+		},
+	}
+
+	tm := &t.Map{}
+	for _, tc := range testCases {
+		tokens, _, err := t.Tokenize(tm, filename, []byte(tc.src))
+		if err != nil {
+			tt.Errorf("%s: Tokenize: %v", tc.name, err)
+			continue
+		}
+		file, err := parse.Parse(tm, filename, tokens, nil)
+		if err != nil {
+			tt.Errorf("%s: Parse: %v", tc.name, err)
+			continue
+		}
+		_, err = Check(tm, []*a.File{file}, nil)
+		if tc.wantErr == "" {
+			if err != nil {
+				tt.Errorf("%s: Check: %v", tc.name, err)
+			}
+		} else if (err == nil) || !strings.Contains(err.Error(), tc.wantErr) {
+			tt.Errorf("%s: Check error got %v, want substring %q", tc.name, err, tc.wantErr)
+		}
+	}
+}
