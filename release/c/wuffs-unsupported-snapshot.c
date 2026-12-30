@@ -55582,12 +55582,12 @@ wuffs_handsum__decoder__decode_zigzag_coeffs(
   v_num_coeffs = WUFFS_HANDSUM__NUM_COEFFS[self->private_impl.f_quality];
   v_bo = ((uint32_t)(self->private_impl.f_bit_offset));
   v_nibble = ((uint8_t)(((uint8_t)(self->private_data.f_bits[((v_bo >> 3u) & 255u)] >> (v_bo & 4u))) & 15u));
-  self->private_impl.f_coeffs[0u] = ((uint16_t)(((uint16_t)(((uint16_t)(v_nibble)) * v_dcm)) - v_dcn));
+  self->private_impl.f_coeffs[0u] = ((uint16_t)(((uint16_t)((uint32_t)(((uint16_t)(v_nibble))) * (uint32_t)(v_dcm))) - v_dcn));
   v_bo += 4u;
   v_i = 1u;
   while (v_i < v_num_coeffs) {
     v_nibble = ((uint8_t)(((uint8_t)(self->private_data.f_bits[((v_bo >> 3u) & 255u)] >> (v_bo & 4u))) & 15u));
-    self->private_impl.f_coeffs[WUFFS_HANDSUM__ZIGZAG[v_z][v_i]] = ((uint16_t)(((uint16_t)(((uint16_t)(v_nibble)) * v_acm)) - v_acn));
+    self->private_impl.f_coeffs[WUFFS_HANDSUM__ZIGZAG[v_z][v_i]] = ((uint16_t)(((uint16_t)((uint32_t)(((uint16_t)(v_nibble))) * (uint32_t)(v_acm))) - v_acn));
     v_bo += 4u;
     v_i += 1u;
   }
