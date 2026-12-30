@@ -238,6 +238,9 @@ func (c *concReader) Read(p []byte) (int, error) {
 				return numRead, err
 			}
 			c.currWork = c.nextWork()
+			// Loop again, instead of falling through, as the new c.currWork
+			// might hold only an error, with a nil buffer.
+			continue
 		}
 
 		// Fill p from c.currWork.
@@ -427,6 +430,11 @@ func runRManager(stopc <-chan stopWork, roic <-chan Range, reqc chan<- rWork, ch
 	roi := Range{}
 	work := rWork{}
 
+	// pos is the DSpace position that follows any previously sent work. The
+	// concReader matches work to its own position, so that work holding an
+	// error also needs to say (via its dRange) where that error occurred.
+	pos := int64(0)
+
 loop:
 	for {
 		select {
@@ -446,11 +454,12 @@ loop:
 
 		case roi = <-input:
 			input, output = nil, reqc
+			pos = roi[0]
 			if err := chunkReader.SeekToChunkContaining(roi[0]); err != nil {
 				if err == io.EOF {
 					err = io.ErrUnexpectedEOF
 				}
-				work = rWork{err: err}
+				work = rWork{err: err, dRange: Range{pos, pos}}
 				continue loop
 			}
 
@@ -469,7 +478,7 @@ loop:
 				input, output = roic, nil
 				continue loop
 			} else if err != nil {
-				work = rWork{err: err}
+				work = rWork{err: err, dRange: Range{pos, pos}}
 				continue loop
 			}
 
@@ -479,6 +488,7 @@ loop:
 			}
 			if dr := chunk.DRange.Intersect(roi); !dr.Empty() {
 				work = rWork{dRange: dr}
+				pos = dr[1]
 				continue loop
 			}
 		}
