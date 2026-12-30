@@ -46390,6 +46390,7 @@ wuffs_deflate__decoder__do_transform_io(
         wuffs_base__cpu_arch__have_x86_bmi2() ? &wuffs_deflate__decoder__decode_huffman_bmi2 :
 #endif
         self->private_impl.choosy_decode_huffman_fast64);
+    self->private_impl.f_transformed_history_count = (a_dst ? a_dst->meta.pos : 0u);
     while (true) {
       v_mark = ((uint64_t)(iop_a_dst - io0_a_dst));
       {

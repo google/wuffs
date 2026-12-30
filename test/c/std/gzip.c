@@ -302,6 +302,69 @@ test_wuffs_gzip_decode_infrequent_compaction() {
 }
 
 const char*  //
+test_wuffs_gzip_decode_concatenated_streams() {
+  CHECK_FOCUS(__func__);
+
+  for (int q = 0; q < 2; q++) {
+    wuffs_gzip__decoder dec;
+    CHECK_STATUS("initialize",
+                 wuffs_gzip__decoder__initialize(
+                     &dec, sizeof dec, WUFFS_VERSION,
+                     WUFFS_INITIALIZE__LEAVE_INTERNAL_BUFFERS_UNINITIALIZED));
+    wuffs_gzip__decoder__set_quirk_u64(
+        &dec, WUFFS_GZIP__QUIRK_DECODE_CONCATENATED_STREAMS, 1);
+
+    uint8_t dst_arr[16];
+    wuffs_base__io_buffer dst = wuffs_base__ptr_u8__writer(&dst_arr[0], 16);
+
+    wuffs_base__io_buffer have = wuffs_base__slice_u8__writer(g_have_slice_u8);
+    memset(g_have_slice_u8.ptr, 'x',
+           ((size_t)wuffs_base__u64__min(g_have_slice_u8.len, 12)));
+
+    // src_bytes is gzip("hello ") followed by gzip("world\n"), made with
+    // Python's gzip module.
+    uint8_t src_bytes[52] = {
+        0x1F, 0x8B, 0x08, 0x00, 0x00, 0x00, 0x00, 0x00, 0x02, 0x03, 0xCB,
+        0x48, 0xCD, 0xC9, 0xC9, 0x57, 0x00, 0x00, 0xF6, 0xF9, 0x81, 0xED,
+        0x06, 0x00, 0x00, 0x00, 0x1F, 0x8B, 0x08, 0x00, 0x00, 0x00, 0x00,
+        0x00, 0x02, 0x03, 0x2B, 0xCF, 0x2F, 0xCA, 0x49, 0xE1, 0x02, 0x00,
+        0xA8, 0x61, 0x38, 0xDD, 0x06, 0x00, 0x00, 0x00,
+    };
+    wuffs_base__io_buffer src =
+        wuffs_base__ptr_u8__reader(src_bytes, sizeof src_bytes, true);
+
+    // Decode one source byte at a time. Depending on q, we also compact dst
+    // after each step (and so copy, to have from dst, beforehand).
+    for (size_t i = 0; i <= src.data.len; i++) {
+      src.meta.wi = i;
+      src.meta.closed = (i == src.data.len);
+
+      wuffs_base__status status =
+          wuffs_gzip__decoder__transform_io(&dec, &dst, &src, g_work_slice_u8);
+      if (i < src.data.len) {
+        if (status.repr != wuffs_base__suspension__short_read) {
+          RETURN_FAIL("q=%d, i=%zu: have \"%s\", want \"%s\"", q, i,
+                      status.repr, wuffs_base__suspension__short_read);
+        }
+      } else if (status.repr != NULL) {
+        RETURN_FAIL("q=%d, i=final: have \"%s\", want NULL", q, status.repr);
+      }
+
+      wuffs_base__io_buffer__copy_from_reader(&have, &dst);
+      if (q > 0) {
+        wuffs_base__io_buffer__compact(&dst);
+      }
+    }
+
+    wuffs_base__io_buffer want =
+        make_io_buffer_from_string("hello world\n", 12);
+    CHECK_STRING(check_io_buffers_equal("", &have, &want));
+  }
+
+  return NULL;
+}
+
+const char*  //
 test_wuffs_gzip_decode_midsummer() {
   CHECK_FOCUS(__func__);
   return do_test_io_buffers(wuffs_gzip_decode, &g_gzip_midsummer_gt, UINT64_MAX,
@@ -384,6 +447,7 @@ proc g_tests[] = {
     test_wuffs_gzip_checksum_verify_bad0,
     test_wuffs_gzip_checksum_verify_bad7,
     test_wuffs_gzip_checksum_verify_good,
+    test_wuffs_gzip_decode_concatenated_streams,
     test_wuffs_gzip_decode_infrequent_compaction,
     test_wuffs_gzip_decode_interface,
     test_wuffs_gzip_decode_midsummer,
