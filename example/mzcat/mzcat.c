@@ -279,6 +279,8 @@ main1(int argc, char** argv) {
   src.meta.pos = 0;
   src.meta.closed = false;
 
+  uint8_t first_byte = 0;
+
   while (true) {
     const int stdin_fd = 0;
     ssize_t n =
@@ -294,12 +296,13 @@ main1(int argc, char** argv) {
       src.meta.closed = true;
     }
 
-    if (g_io_transformer) {
+    if (first_byte) {
       // No-op.
     } else if (src.meta.ri == src.meta.wi) {
       return "main: invalid empty input";
     } else {
-      const char* z = initialize_io_transformer(src.data.ptr[src.meta.ri]);
+      first_byte = src.data.ptr[src.meta.ri];
+      const char* z = initialize_io_transformer(first_byte);
       if (z) {
         return z;
       } else if (g_flags.output_crc32_digest) {
@@ -313,6 +316,28 @@ main1(int argc, char** argv) {
     }
 
     while (true) {
+      if (!g_io_transformer) {
+        // We've already decoded one or more streams. Ignore any trailing data
+        // that doesn't start with the magic bytes of another stream.
+        const char* magic = (first_byte == 0x1F) ? "\x1F\x8B" : "BZh";
+        size_t magic_len = strlen(magic);
+        if (wuffs_base__io_buffer__reader_length(&src) < magic_len) {
+          if (src.meta.closed) {
+            return NULL;
+          }
+          break;
+        }
+        if (memcmp(wuffs_base__io_buffer__reader_pointer(&src), magic,
+                   magic_len)) {
+          return NULL;
+        }
+        const char* z = initialize_io_transformer(first_byte);
+        if (z) {
+          return z;
+        }
+        dst.meta = wuffs_base__empty_io_buffer_meta();
+      }
+
       wuffs_base__status status = wuffs_base__io_transformer__transform_io(
           g_io_transformer, &dst, &src,
           wuffs_base__make_slice_u8(&g_workbuf_array[0],
@@ -345,7 +370,13 @@ main1(int argc, char** argv) {
       if (status.repr == wuffs_base__suspension__short_write) {
         continue;
       }
-      return wuffs_base__status__message(&status);
+      if (status.repr || ((first_byte != 0x1F) && (first_byte != 0x42))) {
+        return wuffs_base__status__message(&status);
+      }
+
+      // Gzip (0x1F) and bzip2 (0x42) files can hold concatenated streams but,
+      // unlike lzip and xz, their decoders stop after the first one.
+      g_io_transformer = NULL;
     }
 
     wuffs_base__io_buffer__compact(&src);
