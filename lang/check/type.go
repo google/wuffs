@@ -1023,9 +1023,8 @@ func evalConstValueBinaryOp(tm *t.Map, n *a.Expr, l *big.Int, r *big.Int) (*big.
 		if r.Sign() == 0 {
 			return nil, fmt.Errorf("check: division by zero in const expression %q", n.Str(tm))
 		}
-		// TODO: decide on Euclidean division vs other definitions. See "go doc
-		// math/big int.divmod" for details.
-		return big.NewInt(0).Div(l, r), nil
+		// Match C and the interval model's TryQuo: truncate toward zero.
+		return big.NewInt(0).Quo(l, r), nil
 	case t.IDXBinaryShiftL:
 		if r.Sign() < 0 || r.Cmp(ffff) > 0 {
 			return nil, fmt.Errorf("check: shift %q out of range in const expression %q",
@@ -1048,7 +1047,8 @@ func evalConstValueBinaryOp(tm *t.Map, n *a.Expr, l *big.Int, r *big.Int) (*big.
 		if r.Sign() == 0 {
 			return nil, fmt.Errorf("check: division by zero in const expression %q", n.Str(tm))
 		}
-		return big.NewInt(0).Mod(l, r), nil
+		// Match C's truncating division semantics.
+		return big.NewInt(0).Rem(l, r), nil
 	case t.IDXBinaryNotEq:
 		return btoi(l.Cmp(r) != 0), nil
 	case t.IDXBinaryLessThan:
