@@ -1435,7 +1435,9 @@ wuffs_base__pixel_swizzler__swizzle_ycck(
   if (!p) {
     return wuffs_base__make_status(wuffs_base__error__bad_receiver);
   } else if (!dst ||                                                    //
+             (x_min_incl > 0xFFFFu) ||                                  //
              (x_max_excl > 0xFFFFu) ||                                  //
+             (y_min_incl > 0xFFFFu) ||                                  //
              (y_max_excl > 0xFFFFu) ||                                  //
              (width0 > 0x10008u) ||                                     //
              (width1 > 0x10008u) ||                                     //

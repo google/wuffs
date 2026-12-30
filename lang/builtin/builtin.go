@@ -755,14 +755,14 @@ var funcsOther = [...]string{
 		"src1: slice u8," +
 		"src2: slice u8," +
 		"src3: slice u8," +
-		"width0: u32[..= 0x4_0000]," +
-		"width1: u32[..= 0x4_0000]," +
-		"width2: u32[..= 0x4_0000]," +
-		"width3: u32[..= 0x4_0000]," +
-		"height0: u32[..= 0x4_0000]," +
-		"height1: u32[..= 0x4_0000]," +
-		"height2: u32[..= 0x4_0000]," +
-		"height3: u32[..= 0x4_0000]," +
+		"width0: u32[..= 0x1_0008]," +
+		"width1: u32[..= 0x1_0008]," +
+		"width2: u32[..= 0x1_0008]," +
+		"width3: u32[..= 0x1_0008]," +
+		"height0: u32[..= 0x1_0008]," +
+		"height1: u32[..= 0x1_0008]," +
+		"height2: u32[..= 0x1_0008]," +
+		"height3: u32[..= 0x1_0008]," +
 		"stride0: u32," +
 		"stride1: u32," +
 		"stride2: u32," +
