@@ -293,10 +293,11 @@ test_wuffs_webp_decode_exact_workbuf_len() {
   CHECK_STRING(
       do_test_wuffs_webp_decode_exact_workbuf_len(&src[0], sizeof src, 0x80));
 
-  // Remove the 18-byte ALPH chunk but keep the VP8X chunk's alpha flag. The
-  // image is now opaque.
+  // Remove the 18-byte ALPH chunk (and adjust the containing VP8X chunk's
+  // size) but keep the VP8X chunk's flags unchanged (including the has-alpha
+  // bit). The image is now opaque.
   memmove(&src[30], &src[48], (sizeof src) - 48);
-  src[4] = 0x4C;
+  src[4] -= 18;
   CHECK_STRING(do_test_wuffs_webp_decode_exact_workbuf_len(
       &src[0], (sizeof src) - 18, 0xFF));
 
