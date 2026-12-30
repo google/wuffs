@@ -168,114 +168,118 @@ pri func decoder.do_transform_io?(dst: base.io_writer, src: base.io_reader, work
     var status              : base.status
     var final_checksum_want : base.u32
 
-    // Read the header.
-    c8 = args.src.read_u8?()
-    if c8 <> 0x42 {
-        return "#bad header"
-    }
-    c8 = args.src.read_u8?()
-    if c8 <> 0x5A {
-        return "#bad header"
-    }
-    c8 = args.src.read_u8?()
-    if c8 <> 0x68 {
-        return "#bad header"
-    }
-    c8 = args.src.read_u8?()
-    if (c8 < '1') or ('9' < c8) {
-        return "#bad header"
-    }
-    this.max_incl_block_size = ((c8 - '0') as base.u32) * 100000
+    while.streams true {
+        // Read the header.
+        c8 = args.src.read_u8?()
+        if c8 <> 0x42 {
+            return "#bad header"
+        }
+        c8 = args.src.read_u8?()
+        if c8 <> 0x5A {
+            return "#bad header"
+        }
+        c8 = args.src.read_u8?()
+        if c8 <> 0x68 {
+            return "#bad header"
+        }
+        c8 = args.src.read_u8?()
+        if (c8 < '1') or ('9' < c8) {
+            return "#bad header"
+        }
+        this.max_incl_block_size = ((c8 - '0') as base.u32) * 100000
 
-    while true {
-        // Read the 48-bit tag.
-        tag = 0
+        while true {
+            // Read the 48-bit tag.
+            tag = 0
+            i = 0
+            while i < 48 {
+                if this.n_bits <= 0 {
+                    c8 = args.src.read_u8?()
+                    this.bits = (c8 as base.u32) << 24
+                    this.n_bits = 8
+                    assert this.n_bits > 0
+                }
+                tag ~mod<<= 1
+                tag |= (this.bits >> 31) as base.u64
+                this.bits ~mod<<= 1
+                this.n_bits -= 1
+                i += 1
+            }
+
+            if tag == 0x1772_4538_5090 {
+                break
+            } else if tag <> 0x3141_5926_5359 {
+                return "#bad block header"
+            }
+
+            this.prepare_block?(src: args.src)
+
+            this.block_size = 0
+            this.decode_huffman_finished = false
+            this.decode_huffman_which = CLAMP_NO_MORE_THAN_5[this.huffman_selectors[0] & 7]
+            this.decode_huffman_ticks = 50
+            this.decode_huffman_section = 0
+            this.decode_huffman_run_shift = 0
+            while not this.decode_huffman_finished {
+                status = this.decode_huffman_fast!(src: args.src)
+                if status.is_error() {
+                    return status
+                } else if this.decode_huffman_finished {
+                    break
+                }
+                this.decode_huffman_slow?(src: args.src)
+            }
+
+            this.invert_bwt!()
+
+            this.block_checksum_have = 0xFFFF_FFFF
+            if this.original_pointer >= this.block_size {
+                return "#bad block length"
+            }
+            assert this.original_pointer < 900000 via "a < b: a < c; c <= b"(c: this.block_size)
+            this.flush_pointer = this.bwt[this.original_pointer] >> 12
+            this.flush_repeat_count = 0
+            this.flush_prev = 0
+
+            while this.block_size > 0 {
+                this.flush_fast!(dst: args.dst)
+                if this.block_size <= 0 {
+                    break
+                }
+                this.flush_slow?(dst: args.dst)
+            }
+
+            this.block_checksum_have ^= 0xFFFF_FFFF
+            if (not this.ignore_checksum) and (this.block_checksum_have <> this.block_checksum_want) {
+                return "#bad checksum"
+            }
+            this.final_checksum_have = this.block_checksum_have ^ (
+                    (this.final_checksum_have >> 31) |
+                    (this.final_checksum_have ~mod<< 1))
+        }
+
+        // Read the 32-bit final checksum.
+        final_checksum_want = 0
         i = 0
-        while i < 48 {
+        while i < 32 {
             if this.n_bits <= 0 {
                 c8 = args.src.read_u8?()
                 this.bits = (c8 as base.u32) << 24
                 this.n_bits = 8
                 assert this.n_bits > 0
             }
-            tag ~mod<<= 1
-            tag |= (this.bits >> 31) as base.u64
+            final_checksum_want ~mod<<= 1
+            final_checksum_want |= this.bits >> 31
             this.bits ~mod<<= 1
             this.n_bits -= 1
             i += 1
         }
-
-        if tag == 0x1772_4538_5090 {
-            break
-        } else if tag <> 0x3141_5926_5359 {
-            return "#bad block header"
-        }
-
-        this.prepare_block?(src: args.src)
-
-        this.block_size = 0
-        this.decode_huffman_finished = false
-        this.decode_huffman_which = CLAMP_NO_MORE_THAN_5[this.huffman_selectors[0] & 7]
-        this.decode_huffman_ticks = 50
-        this.decode_huffman_section = 0
-        this.decode_huffman_run_shift = 0
-        while not this.decode_huffman_finished {
-            status = this.decode_huffman_fast!(src: args.src)
-            if status.is_error() {
-                return status
-            } else if this.decode_huffman_finished {
-                break
-            }
-            this.decode_huffman_slow?(src: args.src)
-        }
-
-        this.invert_bwt!()
-
-        this.block_checksum_have = 0xFFFF_FFFF
-        if this.original_pointer >= this.block_size {
-            return "#bad block length"
-        }
-        assert this.original_pointer < 900000 via "a < b: a < c; c <= b"(c: this.block_size)
-        this.flush_pointer = this.bwt[this.original_pointer] >> 12
-        this.flush_repeat_count = 0
-        this.flush_prev = 0
-
-        while this.block_size > 0 {
-            this.flush_fast!(dst: args.dst)
-            if this.block_size <= 0 {
-                break
-            }
-            this.flush_slow?(dst: args.dst)
-        }
-
-        this.block_checksum_have ^= 0xFFFF_FFFF
-        if (not this.ignore_checksum) and (this.block_checksum_have <> this.block_checksum_want) {
+        if (not this.ignore_checksum) and (this.final_checksum_have <> final_checksum_want) {
             return "#bad checksum"
         }
-        this.final_checksum_have = this.block_checksum_have ^ (
-                (this.final_checksum_have >> 31) |
-                (this.final_checksum_have ~mod<< 1))
-    }
 
-    // Read the 32-bit final checksum.
-    final_checksum_want = 0
-    i = 0
-    while i < 32 {
-        if this.n_bits <= 0 {
-            c8 = args.src.read_u8?()
-            this.bits = (c8 as base.u32) << 24
-            this.n_bits = 8
-            assert this.n_bits > 0
-        }
-        final_checksum_want ~mod<<= 1
-        final_checksum_want |= this.bits >> 31
-        this.bits ~mod<<= 1
-        this.n_bits -= 1
-        i += 1
-    }
-    if (not this.ignore_checksum) and (this.final_checksum_have <> final_checksum_want) {
-        return "#bad checksum"
-    }
+        break.streams
+    }.streams
 }
 
 pri func decoder.prepare_block?(src: base.io_reader) {

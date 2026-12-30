@@ -41738,184 +41738,186 @@ wuffs_bzip2__decoder__do_transform_io(
   switch (coro_susp_point) {
     WUFFS_BASE__COROUTINE_SUSPENSION_POINT_0;
 
-    {
-      WUFFS_BASE__COROUTINE_SUSPENSION_POINT(1);
-      if (WUFFS_BASE__UNLIKELY(iop_a_src == io2_a_src)) {
-        status = wuffs_base__make_status(wuffs_base__suspension__short_read);
-        goto suspend;
+    do {
+      {
+        WUFFS_BASE__COROUTINE_SUSPENSION_POINT(1);
+        if (WUFFS_BASE__UNLIKELY(iop_a_src == io2_a_src)) {
+          status = wuffs_base__make_status(wuffs_base__suspension__short_read);
+          goto suspend;
+        }
+        uint8_t t_0 = *iop_a_src++;
+        v_c8 = t_0;
       }
-      uint8_t t_0 = *iop_a_src++;
-      v_c8 = t_0;
-    }
-    if (v_c8 != 66u) {
-      status = wuffs_base__make_status(wuffs_bzip2__error__bad_header);
-      goto exit;
-    }
-    {
-      WUFFS_BASE__COROUTINE_SUSPENSION_POINT(2);
-      if (WUFFS_BASE__UNLIKELY(iop_a_src == io2_a_src)) {
-        status = wuffs_base__make_status(wuffs_base__suspension__short_read);
-        goto suspend;
+      if (v_c8 != 66u) {
+        status = wuffs_base__make_status(wuffs_bzip2__error__bad_header);
+        goto exit;
       }
-      uint8_t t_1 = *iop_a_src++;
-      v_c8 = t_1;
-    }
-    if (v_c8 != 90u) {
-      status = wuffs_base__make_status(wuffs_bzip2__error__bad_header);
-      goto exit;
-    }
-    {
-      WUFFS_BASE__COROUTINE_SUSPENSION_POINT(3);
-      if (WUFFS_BASE__UNLIKELY(iop_a_src == io2_a_src)) {
-        status = wuffs_base__make_status(wuffs_base__suspension__short_read);
-        goto suspend;
+      {
+        WUFFS_BASE__COROUTINE_SUSPENSION_POINT(2);
+        if (WUFFS_BASE__UNLIKELY(iop_a_src == io2_a_src)) {
+          status = wuffs_base__make_status(wuffs_base__suspension__short_read);
+          goto suspend;
+        }
+        uint8_t t_1 = *iop_a_src++;
+        v_c8 = t_1;
       }
-      uint8_t t_2 = *iop_a_src++;
-      v_c8 = t_2;
-    }
-    if (v_c8 != 104u) {
-      status = wuffs_base__make_status(wuffs_bzip2__error__bad_header);
-      goto exit;
-    }
-    {
-      WUFFS_BASE__COROUTINE_SUSPENSION_POINT(4);
-      if (WUFFS_BASE__UNLIKELY(iop_a_src == io2_a_src)) {
-        status = wuffs_base__make_status(wuffs_base__suspension__short_read);
-        goto suspend;
+      if (v_c8 != 90u) {
+        status = wuffs_base__make_status(wuffs_bzip2__error__bad_header);
+        goto exit;
       }
-      uint8_t t_3 = *iop_a_src++;
-      v_c8 = t_3;
-    }
-    if ((v_c8 < 49u) || (57u < v_c8)) {
-      status = wuffs_base__make_status(wuffs_bzip2__error__bad_header);
-      goto exit;
-    }
-    self->private_impl.f_max_incl_block_size = (((uint32_t)(((uint8_t)(v_c8 - 48u)))) * 100000u);
-    while (true) {
-      v_tag = 0u;
+      {
+        WUFFS_BASE__COROUTINE_SUSPENSION_POINT(3);
+        if (WUFFS_BASE__UNLIKELY(iop_a_src == io2_a_src)) {
+          status = wuffs_base__make_status(wuffs_base__suspension__short_read);
+          goto suspend;
+        }
+        uint8_t t_2 = *iop_a_src++;
+        v_c8 = t_2;
+      }
+      if (v_c8 != 104u) {
+        status = wuffs_base__make_status(wuffs_bzip2__error__bad_header);
+        goto exit;
+      }
+      {
+        WUFFS_BASE__COROUTINE_SUSPENSION_POINT(4);
+        if (WUFFS_BASE__UNLIKELY(iop_a_src == io2_a_src)) {
+          status = wuffs_base__make_status(wuffs_base__suspension__short_read);
+          goto suspend;
+        }
+        uint8_t t_3 = *iop_a_src++;
+        v_c8 = t_3;
+      }
+      if ((v_c8 < 49u) || (57u < v_c8)) {
+        status = wuffs_base__make_status(wuffs_bzip2__error__bad_header);
+        goto exit;
+      }
+      self->private_impl.f_max_incl_block_size = (((uint32_t)(((uint8_t)(v_c8 - 48u)))) * 100000u);
+      while (true) {
+        v_tag = 0u;
+        v_i = 0u;
+        while (v_i < 48u) {
+          if (self->private_impl.f_n_bits <= 0u) {
+            {
+              WUFFS_BASE__COROUTINE_SUSPENSION_POINT(5);
+              if (WUFFS_BASE__UNLIKELY(iop_a_src == io2_a_src)) {
+                status = wuffs_base__make_status(wuffs_base__suspension__short_read);
+                goto suspend;
+              }
+              uint8_t t_4 = *iop_a_src++;
+              v_c8 = t_4;
+            }
+            self->private_impl.f_bits = (((uint32_t)(v_c8)) << 24u);
+            self->private_impl.f_n_bits = 8u;
+          }
+          v_tag <<= 1u;
+          v_tag |= ((uint64_t)((self->private_impl.f_bits >> 31u)));
+          self->private_impl.f_bits <<= 1u;
+          self->private_impl.f_n_bits -= 1u;
+          v_i += 1u;
+        }
+        if (v_tag == 25779555029136u) {
+          break;
+        } else if (v_tag != 54156738319193u) {
+          status = wuffs_base__make_status(wuffs_bzip2__error__bad_block_header);
+          goto exit;
+        }
+        if (a_src) {
+          a_src->meta.ri = ((size_t)(iop_a_src - a_src->data.ptr));
+        }
+        WUFFS_BASE__COROUTINE_SUSPENSION_POINT(6);
+        status = wuffs_bzip2__decoder__prepare_block(self, a_src);
+        if (a_src) {
+          iop_a_src = a_src->data.ptr + a_src->meta.ri;
+        }
+        if (status.repr) {
+          goto suspend;
+        }
+        self->private_impl.f_block_size = 0u;
+        self->private_impl.f_decode_huffman_finished = false;
+        self->private_impl.f_decode_huffman_which = WUFFS_BZIP2__CLAMP_NO_MORE_THAN_5[((uint8_t)(self->private_data.f_huffman_selectors[0u] & 7u))];
+        self->private_impl.f_decode_huffman_ticks = 50u;
+        self->private_impl.f_decode_huffman_section = 0u;
+        self->private_impl.f_decode_huffman_run_shift = 0u;
+        while ( ! self->private_impl.f_decode_huffman_finished) {
+          if (a_src) {
+            a_src->meta.ri = ((size_t)(iop_a_src - a_src->data.ptr));
+          }
+          v_status = wuffs_bzip2__decoder__decode_huffman_fast(self, a_src);
+          if (a_src) {
+            iop_a_src = a_src->data.ptr + a_src->meta.ri;
+          }
+          if (wuffs_base__status__is_error(&v_status)) {
+            status = v_status;
+            goto exit;
+          } else if (self->private_impl.f_decode_huffman_finished) {
+            break;
+          }
+          if (a_src) {
+            a_src->meta.ri = ((size_t)(iop_a_src - a_src->data.ptr));
+          }
+          WUFFS_BASE__COROUTINE_SUSPENSION_POINT(7);
+          status = wuffs_bzip2__decoder__decode_huffman_slow(self, a_src);
+          if (a_src) {
+            iop_a_src = a_src->data.ptr + a_src->meta.ri;
+          }
+          if (status.repr) {
+            goto suspend;
+          }
+        }
+        wuffs_bzip2__decoder__invert_bwt(self);
+        self->private_impl.f_block_checksum_have = 4294967295u;
+        if (self->private_impl.f_original_pointer >= self->private_impl.f_block_size) {
+          status = wuffs_base__make_status(wuffs_bzip2__error__bad_block_length);
+          goto exit;
+        }
+        self->private_impl.f_flush_pointer = (self->private_data.f_bwt[self->private_impl.f_original_pointer] >> 12u);
+        self->private_impl.f_flush_repeat_count = 0u;
+        self->private_impl.f_flush_prev = 0u;
+        while (self->private_impl.f_block_size > 0u) {
+          wuffs_bzip2__decoder__flush_fast(self, a_dst);
+          if (self->private_impl.f_block_size <= 0u) {
+            break;
+          }
+          WUFFS_BASE__COROUTINE_SUSPENSION_POINT(8);
+          status = wuffs_bzip2__decoder__flush_slow(self, a_dst);
+          if (status.repr) {
+            goto suspend;
+          }
+        }
+        self->private_impl.f_block_checksum_have ^= 4294967295u;
+        if ( ! self->private_impl.f_ignore_checksum && (self->private_impl.f_block_checksum_have != self->private_impl.f_block_checksum_want)) {
+          status = wuffs_base__make_status(wuffs_bzip2__error__bad_checksum);
+          goto exit;
+        }
+        self->private_impl.f_final_checksum_have = (self->private_impl.f_block_checksum_have ^ ((self->private_impl.f_final_checksum_have >> 31u) | ((uint32_t)(self->private_impl.f_final_checksum_have << 1u))));
+      }
+      v_final_checksum_want = 0u;
       v_i = 0u;
-      while (v_i < 48u) {
+      while (v_i < 32u) {
         if (self->private_impl.f_n_bits <= 0u) {
           {
-            WUFFS_BASE__COROUTINE_SUSPENSION_POINT(5);
+            WUFFS_BASE__COROUTINE_SUSPENSION_POINT(9);
             if (WUFFS_BASE__UNLIKELY(iop_a_src == io2_a_src)) {
               status = wuffs_base__make_status(wuffs_base__suspension__short_read);
               goto suspend;
             }
-            uint8_t t_4 = *iop_a_src++;
-            v_c8 = t_4;
+            uint8_t t_5 = *iop_a_src++;
+            v_c8 = t_5;
           }
           self->private_impl.f_bits = (((uint32_t)(v_c8)) << 24u);
           self->private_impl.f_n_bits = 8u;
         }
-        v_tag <<= 1u;
-        v_tag |= ((uint64_t)((self->private_impl.f_bits >> 31u)));
+        v_final_checksum_want <<= 1u;
+        v_final_checksum_want |= (self->private_impl.f_bits >> 31u);
         self->private_impl.f_bits <<= 1u;
         self->private_impl.f_n_bits -= 1u;
         v_i += 1u;
       }
-      if (v_tag == 25779555029136u) {
-        break;
-      } else if (v_tag != 54156738319193u) {
-        status = wuffs_base__make_status(wuffs_bzip2__error__bad_block_header);
-        goto exit;
-      }
-      if (a_src) {
-        a_src->meta.ri = ((size_t)(iop_a_src - a_src->data.ptr));
-      }
-      WUFFS_BASE__COROUTINE_SUSPENSION_POINT(6);
-      status = wuffs_bzip2__decoder__prepare_block(self, a_src);
-      if (a_src) {
-        iop_a_src = a_src->data.ptr + a_src->meta.ri;
-      }
-      if (status.repr) {
-        goto suspend;
-      }
-      self->private_impl.f_block_size = 0u;
-      self->private_impl.f_decode_huffman_finished = false;
-      self->private_impl.f_decode_huffman_which = WUFFS_BZIP2__CLAMP_NO_MORE_THAN_5[((uint8_t)(self->private_data.f_huffman_selectors[0u] & 7u))];
-      self->private_impl.f_decode_huffman_ticks = 50u;
-      self->private_impl.f_decode_huffman_section = 0u;
-      self->private_impl.f_decode_huffman_run_shift = 0u;
-      while ( ! self->private_impl.f_decode_huffman_finished) {
-        if (a_src) {
-          a_src->meta.ri = ((size_t)(iop_a_src - a_src->data.ptr));
-        }
-        v_status = wuffs_bzip2__decoder__decode_huffman_fast(self, a_src);
-        if (a_src) {
-          iop_a_src = a_src->data.ptr + a_src->meta.ri;
-        }
-        if (wuffs_base__status__is_error(&v_status)) {
-          status = v_status;
-          goto exit;
-        } else if (self->private_impl.f_decode_huffman_finished) {
-          break;
-        }
-        if (a_src) {
-          a_src->meta.ri = ((size_t)(iop_a_src - a_src->data.ptr));
-        }
-        WUFFS_BASE__COROUTINE_SUSPENSION_POINT(7);
-        status = wuffs_bzip2__decoder__decode_huffman_slow(self, a_src);
-        if (a_src) {
-          iop_a_src = a_src->data.ptr + a_src->meta.ri;
-        }
-        if (status.repr) {
-          goto suspend;
-        }
-      }
-      wuffs_bzip2__decoder__invert_bwt(self);
-      self->private_impl.f_block_checksum_have = 4294967295u;
-      if (self->private_impl.f_original_pointer >= self->private_impl.f_block_size) {
-        status = wuffs_base__make_status(wuffs_bzip2__error__bad_block_length);
-        goto exit;
-      }
-      self->private_impl.f_flush_pointer = (self->private_data.f_bwt[self->private_impl.f_original_pointer] >> 12u);
-      self->private_impl.f_flush_repeat_count = 0u;
-      self->private_impl.f_flush_prev = 0u;
-      while (self->private_impl.f_block_size > 0u) {
-        wuffs_bzip2__decoder__flush_fast(self, a_dst);
-        if (self->private_impl.f_block_size <= 0u) {
-          break;
-        }
-        WUFFS_BASE__COROUTINE_SUSPENSION_POINT(8);
-        status = wuffs_bzip2__decoder__flush_slow(self, a_dst);
-        if (status.repr) {
-          goto suspend;
-        }
-      }
-      self->private_impl.f_block_checksum_have ^= 4294967295u;
-      if ( ! self->private_impl.f_ignore_checksum && (self->private_impl.f_block_checksum_have != self->private_impl.f_block_checksum_want)) {
+      if ( ! self->private_impl.f_ignore_checksum && (self->private_impl.f_final_checksum_have != v_final_checksum_want)) {
         status = wuffs_base__make_status(wuffs_bzip2__error__bad_checksum);
         goto exit;
       }
-      self->private_impl.f_final_checksum_have = (self->private_impl.f_block_checksum_have ^ ((self->private_impl.f_final_checksum_have >> 31u) | ((uint32_t)(self->private_impl.f_final_checksum_have << 1u))));
-    }
-    v_final_checksum_want = 0u;
-    v_i = 0u;
-    while (v_i < 32u) {
-      if (self->private_impl.f_n_bits <= 0u) {
-        {
-          WUFFS_BASE__COROUTINE_SUSPENSION_POINT(9);
-          if (WUFFS_BASE__UNLIKELY(iop_a_src == io2_a_src)) {
-            status = wuffs_base__make_status(wuffs_base__suspension__short_read);
-            goto suspend;
-          }
-          uint8_t t_5 = *iop_a_src++;
-          v_c8 = t_5;
-        }
-        self->private_impl.f_bits = (((uint32_t)(v_c8)) << 24u);
-        self->private_impl.f_n_bits = 8u;
-      }
-      v_final_checksum_want <<= 1u;
-      v_final_checksum_want |= (self->private_impl.f_bits >> 31u);
-      self->private_impl.f_bits <<= 1u;
-      self->private_impl.f_n_bits -= 1u;
-      v_i += 1u;
-    }
-    if ( ! self->private_impl.f_ignore_checksum && (self->private_impl.f_final_checksum_have != v_final_checksum_want)) {
-      status = wuffs_base__make_status(wuffs_bzip2__error__bad_checksum);
-      goto exit;
-    }
+    } while (0);
 
     goto ok;
     ok:
@@ -73733,6 +73735,8 @@ WUFFS_PNG__LATIN_1[256] WUFFS_BASE__POTENTIALLY_UNUSED = {
   45251u, 45507u, 45763u, 46019u, 46275u, 46531u, 46787u, 47043u,
   47299u, 47555u, 47811u, 48067u, 48323u, 48579u, 48835u, 49091u,
 };
+
+#define WUFFS_PNG__QUIRKS_BASE 1497061376u
 
 // ---------------- Private Initializer Prototypes
 
