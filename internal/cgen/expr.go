@@ -20,6 +20,13 @@ import (
 )
 
 func (g *gen) writeExpr(b *buffer, n *a.Expr, sideEffectsOnly bool, depth uint32) error {
+	return g.writeExprTyped(b, n, nil, sideEffectsOnly, depth)
+}
+
+// writeExprTyped is writeExpr with an optional numeric type for interpreting
+// ideal constants. For example, the "0" in "i32_expr >= 0" must be emitted as
+// a signed constant so that C does not promote the comparison to unsigned.
+func (g *gen) writeExprTyped(b *buffer, n *a.Expr, expected *a.TypeExpr, sideEffectsOnly bool, depth uint32) error {
 	if depth > a.MaxExprDepth {
 		return fmt.Errorf("expression recursion depth too large")
 	}
@@ -27,8 +34,12 @@ func (g *gen) writeExpr(b *buffer, n *a.Expr, sideEffectsOnly bool, depth uint32
 
 	if cv := n.ConstValue(); cv != nil {
 		if typ := n.MType(); typ.IsNumTypeOrIdeal() {
+			effective := typ
+			if effective.IsIdeal() && (expected != nil) && expected.IsNumType() {
+				effective = expected
+			}
 			b.writes(cv.String())
-			if cv.Sign() >= 0 {
+			if (cv.Sign() >= 0) && !(effective.IsNumType() && !effective.IsUnsignedInteger()) {
 				b.writeb('u')
 			}
 		} else if typ.IsNullptr() {
@@ -49,7 +60,7 @@ func (g *gen) writeExpr(b *buffer, n *a.Expr, sideEffectsOnly bool, depth uint32
 
 	switch op := n.Operator(); {
 	case op.IsXUnaryOp():
-		return g.writeExprUnaryOp(b, n, depth)
+		return g.writeExprUnaryOp(b, n, expected, depth)
 	case op.IsXBinaryOp():
 		return g.writeExprBinaryOp(b, n, depth)
 	case op.IsXAssociativeOp():
@@ -274,38 +285,142 @@ func (g *gen) privateImplData(typ *a.TypeExpr, fieldName t.ID) string {
 	return "private_impl"
 }
 
-func (g *gen) writeExprUnaryOp(b *buffer, n *a.Expr, depth uint32) error {
+func (g *gen) writeExprUnaryOp(b *buffer, n *a.Expr, expected *a.TypeExpr, depth uint32) error {
 	op := n.Operator()
 	opName := cOpName(op)
 	if opName == "" {
 		return fmt.Errorf("unrecognized operator %q", op.AmbiguousForm().Str(g.tm))
 	}
 
+	if n.MType().IsNumType() {
+		expected = n.MType()
+	}
 	b.writes(opName)
-	return g.writeExpr(b, n.RHS().AsExpr(), false, depth)
+	return g.writeExprTyped(b, n.RHS().AsExpr(), expected, false, depth)
+}
+
+func comparisonRange(e *a.Expr) (lo *big.Int, hi *big.Int, ok bool) {
+	if cv := e.ConstValue(); cv != nil {
+		return cv, cv, true
+	}
+	typ := e.MType()
+	if !typ.IsNumType() {
+		return nil, nil, false
+	}
+	qid := typ.QID()
+	if (qid[0] != t.IDBase) || (qid[1] >= t.ID(len(numTypeBounds))) {
+		return nil, nil, false
+	}
+	b := numTypeBounds[qid[1]]
+	return b[0], b[1], (b[0] != nil) && (b[1] != nil)
+}
+
+// comparisonConstValue returns 0 or 1 if a pure numeric comparison is implied
+// by its operands' constant values and unrefined type ranges, or nil otherwise.
+// In particular, an unsigned value is always greater than -1 in Wuffs, but C
+// promotes -1 to UINT_MAX when comparing it with an unsigned operand.
+func comparisonConstValue(n *a.Expr) *big.Int {
+	switch n.Operator() {
+	case t.IDXBinaryLessThan, t.IDXBinaryLessEq,
+		t.IDXBinaryGreaterThan, t.IDXBinaryGreaterEq,
+		t.IDXBinaryEqEq, t.IDXBinaryNotEq:
+	default:
+		return nil
+	}
+	lhs, rhs := n.LHS().AsExpr(), n.RHS().AsExpr()
+	if !lhs.Effect().Pure() || !rhs.Effect().Pure() {
+		return nil
+	}
+	lb0, lb1, lok := comparisonRange(lhs)
+	rb0, rb1, rok := comparisonRange(rhs)
+	if !lok || !rok {
+		return nil
+	}
+	switch n.Operator() {
+	case t.IDXBinaryLessThan:
+		if lb1.Cmp(rb0) < 0 {
+			return one
+		} else if lb0.Cmp(rb1) >= 0 {
+			return zero
+		}
+	case t.IDXBinaryLessEq:
+		if lb1.Cmp(rb0) <= 0 {
+			return one
+		} else if lb0.Cmp(rb1) > 0 {
+			return zero
+		}
+	case t.IDXBinaryGreaterThan:
+		if lb0.Cmp(rb1) > 0 {
+			return one
+		} else if lb1.Cmp(rb0) <= 0 {
+			return zero
+		}
+	case t.IDXBinaryGreaterEq:
+		if lb0.Cmp(rb1) >= 0 {
+			return one
+		} else if lb1.Cmp(rb0) < 0 {
+			return zero
+		}
+	case t.IDXBinaryEqEq:
+		if (lb0.Cmp(lb1) == 0) && (rb0.Cmp(rb1) == 0) && (lb0.Cmp(rb0) == 0) {
+			return one
+		} else if (lb1.Cmp(rb0) < 0) || (rb1.Cmp(lb0) < 0) {
+			return zero
+		}
+	case t.IDXBinaryNotEq:
+		if (lb1.Cmp(rb0) < 0) || (rb1.Cmp(lb0) < 0) {
+			return one
+		} else if (lb0.Cmp(lb1) == 0) && (rb0.Cmp(rb1) == 0) && (lb0.Cmp(rb0) == 0) {
+			return zero
+		}
+	}
+	return nil
 }
 
 func (g *gen) writeExprBinaryOp(b *buffer, n *a.Expr, depth uint32) error {
+	if cv := comparisonConstValue(n); cv != nil {
+		if cv.Sign() != 0 {
+			b.writes("true")
+		} else {
+			b.writes("false")
+		}
+		return nil
+	}
+
 	opName, lhsCast, overallCast := "", false, n.MType().IsSmallInteger()
+
+	// Comparisons have a bool type, but their operands are evaluated using the
+	// common numeric operand type. Passing that type down keeps ideal constants
+	// from changing a signed comparison into an unsigned one.
+	operandTyp := n.MType()
+	if !operandTyp.IsNumType() {
+		if typ := n.LHS().AsExpr().MType(); typ.IsNumType() {
+			operandTyp = typ
+		} else if typ := n.RHS().AsExpr().MType(); typ.IsNumType() {
+			operandTyp = typ
+		} else {
+			operandTyp = nil
+		}
+	}
 
 	op := n.Operator()
 	switch op {
 	case t.IDXBinaryPlus, t.IDXBinaryPipe, t.IDXBinaryHat:
 		if lcv := n.LHS().AsExpr().ConstValue(); (lcv != nil) && (lcv.Sign() == 0) {
-			return g.writeExpr(b, n.RHS().AsExpr(), false, depth)
+			return g.writeExprTyped(b, n.RHS().AsExpr(), operandTyp, false, depth)
 		} else if rcv := n.RHS().AsExpr().ConstValue(); (rcv != nil) && (rcv.Sign() == 0) {
-			return g.writeExpr(b, n.LHS().AsExpr(), false, depth)
+			return g.writeExprTyped(b, n.LHS().AsExpr(), operandTyp, false, depth)
 		}
 
 	case t.IDXBinaryStar:
 		if lcv := n.LHS().AsExpr().ConstValue(); (lcv != nil) && (lcv.Cmp(one) == 0) {
-			return g.writeExpr(b, n.RHS().AsExpr(), false, depth)
+			return g.writeExprTyped(b, n.RHS().AsExpr(), operandTyp, false, depth)
 		} else if (lcv != nil) && (lcv.Sign() == 0) && n.RHS().AsExpr().Effect().Pure() {
-			return g.writeExpr(b, n.LHS().AsExpr(), false, depth)
+			return g.writeExprTyped(b, n.LHS().AsExpr(), operandTyp, false, depth)
 		} else if rcv := n.RHS().AsExpr().ConstValue(); (rcv != nil) && (rcv.Cmp(one) == 0) {
-			return g.writeExpr(b, n.LHS().AsExpr(), false, depth)
+			return g.writeExprTyped(b, n.LHS().AsExpr(), operandTyp, false, depth)
 		} else if (rcv != nil) && (rcv.Sign() == 0) && n.LHS().AsExpr().Effect().Pure() {
-			return g.writeExpr(b, n.RHS().AsExpr(), false, depth)
+			return g.writeExprTyped(b, n.RHS().AsExpr(), operandTyp, false, depth)
 		}
 
 	case t.IDXBinaryTildeSatPlus, t.IDXBinaryTildeSatMinus:
@@ -332,7 +447,7 @@ func (g *gen) writeExprBinaryOp(b *buffer, n *a.Expr, depth uint32) error {
 
 	case t.IDXBinaryShiftL, t.IDXBinaryShiftR:
 		if rcv := n.RHS().AsExpr().ConstValue(); (rcv != nil) && (rcv.Sign() == 0) {
-			return g.writeExpr(b, n.LHS().AsExpr(), false, depth)
+			return g.writeExprTyped(b, n.LHS().AsExpr(), operandTyp, false, depth)
 		} else if lhs := n.LHS().AsExpr(); lhs.ConstValue() != nil {
 			lhsCast = true
 		}
@@ -361,7 +476,7 @@ func (g *gen) writeExprBinaryOp(b *buffer, n *a.Expr, depth uint32) error {
 		}
 		b.writes(")(")
 	}
-	if err := g.writeExprRepr(b, n.LHS().AsExpr(), depth); err != nil {
+	if err := g.writeExprRepr(b, n.LHS().AsExpr(), operandTyp, depth); err != nil {
 		return err
 	}
 	if lhsCast {
@@ -370,7 +485,7 @@ func (g *gen) writeExprBinaryOp(b *buffer, n *a.Expr, depth uint32) error {
 
 	b.writes(opName)
 
-	if err := g.writeExprRepr(b, n.RHS().AsExpr(), depth); err != nil {
+	if err := g.writeExprRepr(b, n.RHS().AsExpr(), operandTyp, depth); err != nil {
 		return err
 	}
 
@@ -381,7 +496,7 @@ func (g *gen) writeExprBinaryOp(b *buffer, n *a.Expr, depth uint32) error {
 	return nil
 }
 
-func (g *gen) writeExprRepr(b *buffer, n *a.Expr, depth uint32) error {
+func (g *gen) writeExprRepr(b *buffer, n *a.Expr, expected *a.TypeExpr, depth uint32) error {
 	isStatus := n.MType().IsStatus()
 	if isStatus {
 		if op := n.Operator(); ((op == 0) || (op == a.ExprOperatorSelector)) && n.Ident().IsDQStrLiteral(g.tm) {
@@ -395,7 +510,7 @@ func (g *gen) writeExprRepr(b *buffer, n *a.Expr, depth uint32) error {
 			}
 		}
 	}
-	if err := g.writeExpr(b, n, false, depth); err != nil {
+	if err := g.writeExprTyped(b, n, expected, false, depth); err != nil {
 		return err
 	}
 	if isStatus {
@@ -479,7 +594,7 @@ func (g *gen) writeExprAs(b *buffer, lhs *a.Expr, rhs *a.TypeExpr, depth uint32)
 		return err
 	}
 	b.writes(")(")
-	if err := g.writeExpr(b, lhs, false, depth); err != nil {
+	if err := g.writeExprTyped(b, lhs, rhs, false, depth); err != nil {
 		return err
 	}
 	b.writes("))")
@@ -489,6 +604,10 @@ func (g *gen) writeExprAs(b *buffer, lhs *a.Expr, rhs *a.TypeExpr, depth uint32)
 func (g *gen) writeExprAssociativeOp(b *buffer, n *a.Expr, depth uint32) error {
 	args := n.Args()
 	op := n.Operator()
+	operandTyp := n.MType()
+	if !operandTyp.IsNumType() {
+		operandTyp = nil
+	}
 	switch op {
 	case t.IDXAssociativePlus, t.IDXAssociativePipe, t.IDXAssociativeHat:
 		for len(args) > 1 {
@@ -516,7 +635,7 @@ func (g *gen) writeExprAssociativeOp(b *buffer, n *a.Expr, depth uint32) error {
 	}
 
 	if len(args) == 1 {
-		return g.writeExpr(b, args[0].AsExpr(), false, depth)
+		return g.writeExprTyped(b, args[0].AsExpr(), operandTyp, false, depth)
 	}
 
 	opName := cOpName(op)
@@ -532,7 +651,7 @@ func (g *gen) writeExprAssociativeOp(b *buffer, n *a.Expr, depth uint32) error {
 		if i != 0 {
 			b.writes(opName)
 		}
-		if err := g.writeExpr(b, o.AsExpr(), false, depth); err != nil {
+		if err := g.writeExprTyped(b, o.AsExpr(), operandTyp, false, depth); err != nil {
 			return err
 		}
 	}
