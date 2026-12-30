@@ -126,6 +126,7 @@ func (g *gen) writeStatementAssign(b *buffer, op t.ID, lhs *a.Expr, rhs *a.Expr,
 func (g *gen) writeStatementAssign1(b *buffer, op t.ID, lhs *a.Expr, rhs *a.Expr, skipRHS bool) error {
 	lhsBuf := buffer(nil)
 	opName, closer, disableWconversion := "", "", false
+	rhsCastCType := ""
 
 	switch op {
 	case t.IDPlusEq, t.IDMinusEq, t.IDTildeModPlusEq, t.IDTildeModMinusEq:
@@ -187,6 +188,13 @@ func (g *gen) writeStatementAssign1(b *buffer, op t.ID, lhs *a.Expr, rhs *a.Expr
 						disableWconversion = true
 					}
 				}
+
+				if (op == t.IDTildeModStarEq) && (uintBits(lTyp.QID()) == 16) {
+					var err error
+					if rhsCastCType, err = g.tildeModEvalCType(lTyp); err != nil {
+						return err
+					}
+				}
 			}
 		}
 	}
@@ -220,8 +228,16 @@ func (g *gen) writeStatementAssign1(b *buffer, op t.ID, lhs *a.Expr, rhs *a.Expr
 		g.currFunk.tempR++
 	} else if skipRHS {
 		// No-op.
-	} else if err := g.writeExpr(b, rhs, lhs == nil, 0); err != nil {
-		return err
+	} else {
+		if rhsCastCType != "" {
+			b.printf("(%s)(", rhsCastCType)
+		}
+		if err := g.writeExpr(b, rhs, lhs == nil, 0); err != nil {
+			return err
+		}
+		if rhsCastCType != "" {
+			b.writeb(')')
+		}
 	}
 	b.writes(closer)
 	if n != len(*b) {

@@ -285,8 +285,16 @@ func (g *gen) writeExprUnaryOp(b *buffer, n *a.Expr, depth uint32) error {
 	return g.writeExpr(b, n.RHS().AsExpr(), false, depth)
 }
 
+func (g *gen) tildeModEvalCType(typ *a.TypeExpr) (string, error) {
+	if uintBits(typ.QID()) == 16 {
+		return "uint32_t", nil
+	}
+	return "", fmt.Errorf("unsupported tilde-operator type %q", typ.Str(g.tm))
+}
+
 func (g *gen) writeExprBinaryOp(b *buffer, n *a.Expr, depth uint32) error {
 	opName, lhsCast, overallCast := "", false, n.MType().IsSmallInteger()
+	tildeModLHS, tildeModRHS := "", ""
 
 	op := n.Operator()
 	switch op {
@@ -323,8 +331,18 @@ func (g *gen) writeExprBinaryOp(b *buffer, n *a.Expr, depth uint32) error {
 	case t.IDXBinaryAs:
 		return g.writeExprAs(b, n.LHS().AsExpr(), n.RHS().AsTypeExpr(), depth)
 
-	case t.IDXBinaryTildeModPlus, t.IDXBinaryTildeModMinus, t.IDXBinaryTildeModStar:
+	case t.IDXBinaryTildeModPlus, t.IDXBinaryTildeModMinus:
 		overallCast = true
+
+	case t.IDXBinaryTildeModStar:
+		overallCast = true
+		if uintBits(n.MType().QID()) == 16 {
+			var err error
+			if tildeModLHS, err = g.tildeModEvalCType(n.MType()); err != nil {
+				return err
+			}
+			tildeModRHS = tildeModLHS
+		}
 
 	case t.IDXBinaryTildeModShiftL:
 		overallCast = true
@@ -354,7 +372,9 @@ func (g *gen) writeExprBinaryOp(b *buffer, n *a.Expr, depth uint32) error {
 		b.writes(")(")
 	}
 
-	if lhsCast {
+	if tildeModLHS != "" {
+		b.printf("(%s)(", tildeModLHS)
+	} else if lhsCast {
 		b.writes("((")
 		if err := g.writeCTypeName(b, n.LHS().AsExpr().MType(), "", ""); err != nil {
 			return err
@@ -364,14 +384,22 @@ func (g *gen) writeExprBinaryOp(b *buffer, n *a.Expr, depth uint32) error {
 	if err := g.writeExprRepr(b, n.LHS().AsExpr(), depth); err != nil {
 		return err
 	}
-	if lhsCast {
+	if tildeModLHS != "" {
+		b.writeb(')')
+	} else if lhsCast {
 		b.writes("))")
 	}
 
 	b.writes(opName)
 
+	if tildeModRHS != "" {
+		b.printf("(%s)(", tildeModRHS)
+	}
 	if err := g.writeExprRepr(b, n.RHS().AsExpr(), depth); err != nil {
 		return err
+	}
+	if tildeModRHS != "" {
+		b.writeb(')')
 	}
 
 	if overallCast {
