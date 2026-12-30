@@ -1,0 +1,1581 @@
+// Copyright 2026 The Wuffs Authors.
+//
+// Licensed under the Apache License, Version 2.0 <LICENSE-APACHE or
+// https://www.apache.org/licenses/LICENSE-2.0> or the MIT license
+// <LICENSE-MIT or https://opensource.org/licenses/MIT>, at your
+// option. This file may not be copied, modified, or distributed
+// except according to those terms.
+//
+// SPDX-License-Identifier: Apache-2.0 OR MIT
+
+pri func decoder.emit_text?(dst: base.token_writer,
+        value_minor: base.u32[..= 0x1FF_FFFF], continued: base.u32[..= 1],
+        length: base.u32[..= 0xFFFF]) {
+    while args.dst.length() <= 0,
+            post args.dst.length() > 0,
+    {
+        yield? base."$short write"
+    }
+    args.dst.write_simple_token_fast!(
+            value_major: TOKEN_VALUE_MAJOR,
+            value_minor: args.value_minor,
+            continued: args.continued,
+            length: args.length)
+}
+
+pri func decoder.emit_punctuation?(dst: base.token_writer, src: base.io_reader,
+        value_minor: base.u32[..= 0x1FF_FFFF], length: base.u32[..= 0xFFFF]) {
+    while (args.dst.length() <= 0) or
+            (args.src.length() < (args.length as base.u64)),
+            post args.dst.length() > 0,
+            post args.src.length() >= (args.length as base.u64),
+    {
+        if args.dst.length() <= 0 {
+            yield? base."$short write"
+        } else if args.src.is_closed() {
+            return "#bad input"
+        } else {
+            yield? base."$short read"
+        }
+    }
+    args.src.skip_u32_fast!(actual: args.length, worst_case: args.length)
+    args.dst.write_simple_token_fast!(
+            value_major: TOKEN_VALUE_MAJOR,
+            value_minor: args.value_minor,
+            continued: 0,
+            length: args.length)
+}
+
+pri func decoder.emit_text_fixed?(dst: base.token_writer, src: base.io_reader,
+        value_minor: base.u32[..= 0x1FF_FFFF], length: base.u32[..= 0xFFFF]) {
+    while (args.dst.length() <= 0) or
+            (args.src.length() < (args.length as base.u64)),
+            post args.dst.length() > 0,
+            post args.src.length() >= (args.length as base.u64),
+    {
+        if args.dst.length() <= 0 {
+            yield? base."$short write"
+        } else if args.src.is_closed() {
+            return "#bad input"
+        } else {
+            yield? base."$short read"
+        }
+    }
+    args.src.skip_u32_fast!(actual: args.length, worst_case: args.length)
+    args.dst.write_simple_token_fast!(
+            value_major: TOKEN_VALUE_MAJOR,
+            value_minor: args.value_minor,
+            continued: 0,
+            length: args.length)
+}
+
+pri func decoder.decode_leading?(dst: base.token_writer, src: base.io_reader) {
+    while args.src.length() <= 0,
+            post args.src.length() > 0,
+    {
+        if args.src.is_closed() {
+            return ok
+        }
+        yield? base."$short read"
+    }
+    if args.src.peek_u8() <> 0xEF {
+        return ok
+    }
+    while args.src.length() < 3,
+            post args.src.length() >= 3,
+    {
+        if args.src.is_closed() {
+            return ok
+        }
+        yield? base."$short read"
+    }
+    if args.src.peek_u24le_as_u32() == 0xBF_BBEF {
+        args.src.skip_u32_fast!(actual: 3, worst_case: 3)
+        this.emit_filler?(dst: args.dst, continued: 0, length: 3)
+    }
+}
+
+pri func decoder.emit_filler?(dst: base.token_writer,
+        continued: base.u32[..= 1], length: base.u32[..= 0xFFFF]) {
+    while args.dst.length() <= 0,
+            post args.dst.length() > 0,
+    {
+        yield? base."$short write"
+    }
+    args.dst.write_simple_token_fast!(
+            value_major: 0,
+            value_minor: (base.TOKEN__VBC__FILLER << 21),
+            continued: args.continued,
+            length: args.length)
+}
+
+pri func decoder.skip_filler?(dst: base.token_writer, src: base.io_reader) {
+    var c8     : base.u8
+    var length : base.u32[..= 0xFFFF]
+    var utf8   : base.u64[..= 0x4_0010_FFFF]
+    var n      : base.u32[..= 4]
+
+    while.outer true {
+        length = 0
+        while.ws args.src.length() > 0 {
+            c8 = args.src.peek_u8()
+            if (c8 <> ' ') and (c8 <> '\t') and (c8 <> '\r') and (c8 <> '\n') {
+                break.ws
+            }
+            if args.src.length() < 1 {
+                return "#internal error: inconsistent I/O"
+            }
+            args.src.skip_u32_fast!(actual: 1, worst_case: 1)
+            if length >= 0xFFFF {
+                this.emit_filler?(dst: args.dst, continued: 1, length: length)
+                length = 0
+            }
+            if length >= 0xFFFF {
+                return "#internal error: inconsistent I/O"
+            }
+            length += 1
+        }.ws
+        if length > 0 {
+            this.emit_filler?(dst: args.dst, continued: 0, length: length)
+        }
+        if args.src.length() <= 0 {
+            return ok
+        }
+        if args.src.peek_u8() <> '#' {
+            return ok
+        }
+
+        // A comment excludes its terminating CR or LF. As with all other
+        // Turtle source text, its non-ASCII bytes must be well-formed UTF-8.
+        length = 0
+        if args.src.length() < 1 {
+            return "#internal error: inconsistent I/O"
+        }
+        args.src.skip_u32_fast!(actual: 1, worst_case: 1)
+        length = 1
+        while.comment true {
+            if args.src.length() <= 0 {
+                if length > 0 {
+                    this.emit_filler?(dst: args.dst, continued: 1,
+                            length: length)
+                    length = 0
+                }
+                if args.src.is_closed() {
+                    this.emit_filler?(dst: args.dst, continued: 0, length: 0)
+                    return ok
+                }
+                yield? base."$short read"
+                continue.comment
+            }
+            c8 = args.src.peek_u8()
+            if (c8 == '\r') or (c8 == '\n') {
+                this.emit_filler?(dst: args.dst, continued: 0, length: length)
+                continue.outer
+            }
+            if c8 == 0 {
+                return "#bad input"
+            }
+            if c8 < 0x80 {
+                n = 1
+            } else {
+                utf8 = this.peek_utf8!(src: args.src)
+                if (utf8 >> 32) == 0 {
+                    if (args.src.length() < 4) and not args.src.is_closed() {
+                        if length > 0 {
+                            this.emit_filler?(dst: args.dst, continued: 1,
+                                    length: length)
+                            length = 0
+                        }
+                        yield? base."$short read"
+                        continue.comment
+                    }
+                    return "#bad UTF-8"
+                }
+                n = (utf8 >> 32) as base.u32
+            }
+            if length > (0xFFFF - n) {
+                this.emit_filler?(dst: args.dst, continued: 1, length: length)
+                length = 0
+            }
+            if args.src.length() < (n as base.u64) {
+                return "#internal error: inconsistent I/O"
+            }
+            args.src.skip_u32_fast!(actual: n, worst_case: n)
+            if length > (0xFFFF - n) {
+                return "#internal error: inconsistent I/O"
+            }
+            length = (length + n) & 0xFFFF
+        }.comment
+    }.outer
+}
+
+// peek_utf8 returns ((byte_length << 32) | code_point), or zero for an invalid
+// or incomplete encoding. Callers distinguish incomplete input using I/O state.
+pri func decoder.peek_utf8!(src: base.io_reader) base.u64[..= 0x4_0010_FFFF] {
+    var c0  : base.u32
+    var c1  : base.u32
+    var c2  : base.u32
+    var c3  : base.u32
+    var cp  : base.u32
+    var x16 : base.u32
+    var x32 : base.u32
+
+    if args.src.length() <= 0 {
+        return 0
+    }
+    c0 = args.src.peek_u8() as base.u32
+    if c0 < 0x80 {
+        return 0x1_0000_0000 | (c0 as base.u64)
+    } else if (c0 >= 0xC2) and (c0 <= 0xDF) {
+        if args.src.length() < 2 {
+            return 0
+        }
+        x16 = args.src.peek_u16le_as_u32()
+        c1 = (x16 >> 8) & 0xFF
+        if (c1 & 0xC0) <> 0x80 {
+            return 0
+        }
+        cp = ((c0 & 0x1F) << 6) | (c1 & 0x3F)
+        return 0x2_0000_0000 | (cp as base.u64)
+    } else if (c0 >= 0xE0) and (c0 <= 0xEF) {
+        if args.src.length() < 3 {
+            return 0
+        }
+        x32 = args.src.peek_u24le_as_u32()
+        c1 = (x32 >> 8) & 0xFF
+        c2 = (x32 >> 16) & 0xFF
+        if ((c1 & 0xC0) <> 0x80) or ((c2 & 0xC0) <> 0x80) {
+            return 0
+        }
+        cp = ((c0 & 0x0F) << 12) | ((c1 & 0x3F) << 6) | (c2 & 0x3F)
+        if (cp < 0x800) or ((cp >= 0xD800) and (cp <= 0xDFFF)) {
+            return 0
+        }
+        return 0x3_0000_0000 | (cp as base.u64)
+    } else if (c0 >= 0xF0) and (c0 <= 0xF4) {
+        if args.src.length() < 4 {
+            return 0
+        }
+        x32 = args.src.peek_u32le()
+        c1 = (x32 >> 8) & 0xFF
+        c2 = (x32 >> 16) & 0xFF
+        c3 = (x32 >> 24) & 0xFF
+        if ((c1 & 0xC0) <> 0x80) or ((c2 & 0xC0) <> 0x80) or
+                ((c3 & 0xC0) <> 0x80) {
+            return 0
+        }
+        cp = ((c0 & 0x07) << 18) | ((c1 & 0x3F) << 12) |
+                ((c2 & 0x3F) << 6) | (c3 & 0x3F)
+        if (cp < 0x1_0000) or (cp > 0x10_FFFF) {
+            return 0
+        }
+        return 0x4_0000_0000 | (cp as base.u64)
+    }
+    return 0
+}
+
+pri func decoder.is_name_start!(src: base.io_reader) base.bool {
+    var c8 : base.u8
+    if args.src.length() <= 0 {
+        return false
+    }
+    c8 = args.src.peek_u8()
+    return ((c8 >= 'A') and (c8 <= 'Z')) or
+            ((c8 >= 'a') and (c8 <= 'z')) or (c8 == '_') or (c8 == ':') or
+            (c8 >= 0x80)
+}
+
+pri func decoder.peek_directive!(src: base.io_reader) base.u64[..= 0x7_0000_0011] {
+    var x      : base.u64
+    var c8     : base.u8
+    var minor  : base.u32[..= 0x11]
+    var length : base.u32[..= 7]
+
+    if args.src.length() < 8 {
+        return 0
+    }
+    x = args.src.peek_u64le()
+    minor = 0
+    length = 0
+    if (x & 0x00FF_FFFF_FFFF_FFFF) == '@prefix'le {
+        minor = TOKEN_VALUE_MINOR__DIRECTIVE_PREFIX
+        length = 7
+        c8 = args.src.peek_u8_at(offset: 7)
+    } else if ((x & 0x0000_FFFF_FFFF_FFFF) | 0x0000_2020_2020_2020) == 'prefix'le {
+        minor = TOKEN_VALUE_MINOR__DIRECTIVE_PREFIX
+        length = 6
+        c8 = args.src.peek_u8_at(offset: 6)
+    } else if (x & 0x0000_00FF_FFFF_FFFF) == '@base'le {
+        minor = TOKEN_VALUE_MINOR__DIRECTIVE_BASE
+        length = 5
+        c8 = args.src.peek_u8_at(offset: 5)
+    } else if ((x & 0x0000_0000_FFFF_FFFF) | 0x0000_0000_2020_2020) == 'base'le {
+        minor = TOKEN_VALUE_MINOR__DIRECTIVE_BASE
+        length = 4
+        c8 = args.src.peek_u8_at(offset: 4)
+    } else {
+        return 0
+    }
+    if (c8 <> ' ') and (c8 <> '\t') and (c8 <> '\r') and (c8 <> '\n') {
+        return 0
+    }
+    return ((length as base.u64) << 32) | (minor as base.u64)
+}
+
+pri func decoder.peek_a!(src: base.io_reader) base.bool {
+    var c8 : base.u8
+    if args.src.length() <= 0 {
+        return false
+    }
+    if args.src.peek_u8() <> 'a' {
+        return false
+    }
+    if args.src.length() < 2 {
+        return args.src.is_closed()
+    }
+    c8 = args.src.peek_u8_at(offset: 1)
+    return (c8 == ' ') or (c8 == '\t') or (c8 == '\r') or (c8 == '\n') or
+            (c8 == '<') or (c8 == '"') or (c8 == 0x27) or (c8 == '[') or
+            (c8 == '(') or (c8 == '#')
+}
+
+pri func decoder.peek_boolean!(src: base.io_reader) base.u32[..= 5] {
+    var c8 : base.u8
+    var c1 : base.u8
+    var n  : base.u32[..= 5]
+    if args.src.length() < 4 {
+        return 0
+    }
+    n = 0
+    if args.src.peek_u32le() == 'true'le {
+        n = 4
+    } else if args.src.peek_u32le() == 'fals'le {
+        if args.src.length() < 5 {
+            return 0
+        }
+        if args.src.peek_u8_at(offset: 4) <> 'e' {
+            return 0
+        }
+        n = 5
+    } else {
+        return 0
+    }
+    if args.src.length() <= (n as base.u64) {
+        if args.src.is_closed() {
+            return n
+        }
+        return 0
+    }
+    if n == 4 {
+        if args.src.length() < 5 {
+            return 0
+        }
+        c8 = args.src.peek_u8_at(offset: 4)
+    } else {
+        if args.src.length() < 6 {
+            return 0
+        }
+        c8 = args.src.peek_u8_at(offset: 5)
+    }
+    if c8 == '.' {
+        // A dot can end the statement, but it can also continue a prefix such
+        // as "false.ish:o". Distinguish the two before committing to BOOLEAN.
+        if args.src.length() < ((n as base.u64) + 2) {
+            if args.src.is_closed() {
+                return n
+            }
+            return 0
+        }
+        if n == 4 {
+            if args.src.length() < 6 {
+                return 0
+            }
+            c1 = args.src.peek_u8_at(offset: 5)
+        } else {
+            if args.src.length() < 7 {
+                return 0
+            }
+            c1 = args.src.peek_u8_at(offset: 6)
+        }
+        if (c1 >= 0x80) or ((c1 >= 'A') and (c1 <= 'Z')) or
+                ((c1 >= 'a') and (c1 <= 'z')) or
+                ((c1 >= '0') and (c1 <= '9')) or (c1 == '_') or
+                (c1 == '-') or (c1 == '.') or (c1 == ':') or
+                (c1 == '%') or (c1 == '\\') {
+            return 0
+        }
+        return n
+    }
+    if (c8 == ' ') or (c8 == '\t') or (c8 == '\r') or (c8 == '\n') or
+            (c8 == ';') or (c8 == ',') or (c8 == ']') or
+            (c8 == ')') or (c8 == '#') {
+        return n
+    }
+    return 0
+}
+
+pri func decoder.hex_value(c: base.u32) base.u32 {
+    if (args.c >= '0') and (args.c <= '9') {
+        return args.c - '0'
+    } else if (args.c >= 'A') and (args.c <= 'F') {
+        return (args.c - 'A') + 10
+    } else if (args.c >= 'a') and (args.c <= 'f') {
+        return (args.c - 'a') + 10
+    }
+    return 0xFFFF_FFFF
+}
+
+// peek_uchar validates a Turtle Unicode escape and returns its total source
+// length (6 for \\u1234, 10 for \\U12345678), or zero.
+pri func decoder.peek_uchar!(src: base.io_reader) base.u32[..= 10] {
+    var kind : base.u8
+    var i    : base.u32[..= 8]
+    var n    : base.u32[..= 10]
+    var h    : base.u32
+    var x    : base.u64
+    var cp   : base.u64[..= 0xFFFF_FFFF]
+
+    if args.src.length() < 2 {
+        return 0
+    }
+    if args.src.peek_u8() <> '\\' {
+        return 0
+    }
+    kind = args.src.peek_u8_at(offset: 1)
+    if kind == 'u' {
+        n = 6
+        if args.src.length() < 6 {
+            return 0
+        }
+        x = args.src.peek_u48le_as_u64() >> 16
+        i = 4
+    } else if kind == 'U' {
+        n = 10
+        if args.src.length() < 10 {
+            return 0
+        }
+        x = args.src.peek_u64le_at(offset: 2)
+        i = 8
+    } else {
+        return 0
+    }
+    cp = 0
+    while i > 0 {
+        h = this.hex_value(c: (x & 0xFF) as base.u32)
+        if h > 0xF {
+            return 0
+        }
+        cp = ((cp << 4) | (h as base.u64)) & 0xFFFF_FFFF
+        x >>= 8
+        i -= 1
+    }
+    if (cp > 0x10_FFFF) or ((cp >= 0xD800) and (cp <= 0xDFFF)) {
+        return 0
+    }
+    return n
+}
+
+pri func decoder.decode_iri?(dst: base.token_writer, src: base.io_reader) {
+    var c8     : base.u8
+    var length : base.u32[..= 0xFFFF]
+    var n      : base.u32[..= 10]
+    var utf8   : base.u64[..= 0x4_0010_FFFF]
+
+    length = 0
+    while (args.src.length() <= 0) and not args.src.is_closed() {
+        yield? base."$short read"
+    }
+    if args.src.length() <= 0 {
+        return "#bad input"
+    }
+    if args.src.peek_u8() <> '<' {
+        return "#bad input"
+    }
+    if args.src.length() < 1 {
+        return "#internal error: inconsistent I/O"
+    }
+    args.src.skip_u32_fast!(actual: 1, worst_case: 1)
+    length = 1
+
+    while true {
+        if args.src.length() <= 0 {
+            if length > 0 {
+                this.emit_text?(dst: args.dst,
+                        value_minor: TOKEN_VALUE_MINOR__IRI,
+                        continued: 1, length: length)
+                length = 0
+            }
+            if args.src.is_closed() {
+                return "#bad input"
+            }
+            yield? base."$short read"
+            continue
+        }
+        c8 = args.src.peek_u8()
+        if c8 == '>' {
+            if args.src.length() < 1 {
+                return "#internal error: inconsistent I/O"
+            }
+            args.src.skip_u32_fast!(actual: 1, worst_case: 1)
+            if length >= 0xFFFF {
+                this.emit_text?(dst: args.dst,
+                        value_minor: TOKEN_VALUE_MINOR__IRI,
+                        continued: 1, length: length)
+                length = 0
+            }
+            if length >= 0xFFFF {
+                return "#internal error: inconsistent I/O"
+            }
+            length += 1
+            this.emit_text?(dst: args.dst, value_minor: TOKEN_VALUE_MINOR__IRI,
+                    continued: 0, length: length)
+            return ok
+        }
+        if (c8 <= 0x20) or (c8 == '<') or (c8 == '"') or (c8 == '{') or
+                (c8 == '}') or (c8 == '|') or (c8 == '^') or (c8 == '`') {
+            return "#bad input"
+        }
+
+        if c8 == '\\' {
+            n = this.peek_uchar!(src: args.src)
+            if n == 0 {
+                if (args.src.length() < 10) and not args.src.is_closed() {
+                    if length > 0 {
+                        this.emit_text?(dst: args.dst,
+                                value_minor: TOKEN_VALUE_MINOR__IRI,
+                                continued: 1, length: length)
+                        length = 0
+                    }
+                    yield? base."$short read"
+                    continue
+                }
+                return "#bad backslash-escape"
+            }
+        } else if c8 < 0x80 {
+            n = 1
+        } else {
+            utf8 = this.peek_utf8!(src: args.src)
+            n = (utf8 >> 32) as base.u32
+            if n == 0 {
+                if (args.src.length() < 4) and not args.src.is_closed() {
+                    if length > 0 {
+                        this.emit_text?(dst: args.dst,
+                                value_minor: TOKEN_VALUE_MINOR__IRI,
+                                continued: 1, length: length)
+                        length = 0
+                    }
+                    yield? base."$short read"
+                    continue
+                }
+                return "#bad UTF-8"
+            }
+        }
+        if length > (0xFFFF - n) {
+            this.emit_text?(dst: args.dst, value_minor: TOKEN_VALUE_MINOR__IRI,
+                    continued: 1, length: length)
+            length = 0
+        }
+        if args.src.length() < (n as base.u64) {
+            return "#internal error: inconsistent I/O"
+        }
+        args.src.skip_u32_fast!(actual: n, worst_case: n)
+        if length > (0xFFFF - n) {
+            return "#internal error: inconsistent I/O"
+        }
+        length = (length + n) & 0xFFFF
+    }
+}
+
+pri func decoder.decode_langtag?(dst: base.token_writer, src: base.io_reader) {
+    var c8           : base.u8
+    var length       : base.u32[..= 0xFFFF]
+    var count        : base.u32
+    var after_hyphen : base.bool
+    var seen_hyphen  : base.bool
+
+    length = 0
+    count = 0
+    after_hyphen = false
+    seen_hyphen = false
+    if args.src.length() <= 0 {
+        return "#bad input"
+    }
+    if args.src.peek_u8() <> '@' {
+        return "#bad input"
+    }
+    if args.src.length() < 1 {
+        return "#internal error: inconsistent I/O"
+    }
+    args.src.skip_u32_fast!(actual: 1, worst_case: 1)
+    length = 1
+
+    while true {
+        if args.src.length() <= 0 {
+            if length > 0 {
+                this.emit_text?(dst: args.dst,
+                        value_minor: TOKEN_VALUE_MINOR__LANGTAG,
+                        continued: 1, length: length)
+                length = 0
+            }
+            if not args.src.is_closed() {
+                yield? base."$short read"
+                continue
+            }
+            if (count == 0) or after_hyphen {
+                return "#bad input"
+            }
+            this.emit_text?(dst: args.dst,
+                    value_minor: TOKEN_VALUE_MINOR__LANGTAG,
+                    continued: 0, length: 0)
+            return ok
+        }
+        c8 = args.src.peek_u8()
+        if ((c8 >= 'A') and (c8 <= 'Z')) or ((c8 >= 'a') and (c8 <= 'z')) {
+            after_hyphen = false
+            count = 1
+        } else if ((c8 >= '0') and (c8 <= '9')) and (count > 0) and seen_hyphen {
+            after_hyphen = false
+        } else if (c8 == '-') and (count > 0) and not after_hyphen {
+            after_hyphen = true
+            seen_hyphen = true
+        } else {
+            if (count == 0) or after_hyphen {
+                return "#bad input"
+            }
+            this.emit_text?(dst: args.dst,
+                    value_minor: TOKEN_VALUE_MINOR__LANGTAG,
+                    continued: 0, length: length)
+            return ok
+        }
+        if length >= 0xFFFF {
+            this.emit_text?(dst: args.dst,
+                    value_minor: TOKEN_VALUE_MINOR__LANGTAG,
+                    continued: 1, length: length)
+            length = 0
+        }
+        if args.src.length() < 1 {
+            return "#internal error: inconsistent I/O"
+        }
+        args.src.skip_u32_fast!(actual: 1, worst_case: 1)
+        if length >= 0xFFFF {
+            return "#internal error: inconsistent I/O"
+        }
+        length += 1
+    }
+}
+
+pri func decoder.decode_string?(dst: base.token_writer, src: base.io_reader) {
+    var quote     : base.u8
+    var c8        : base.u8
+    var length    : base.u32[..= 0xFFFF]
+    var n         : base.u32[..= 10]
+    var utf8      : base.u64[..= 0x4_0010_FFFF]
+    var long      : base.bool
+    var quote_run : base.u32[..= 6]
+    var suffix_c  : base.u8
+
+    length = 0
+    long = false
+    while.decide true {
+        if args.src.length() <= 0 {
+            if args.src.is_closed() {
+                return "#bad input"
+            }
+            yield? base."$short read"
+            continue.decide
+        }
+        quote = args.src.peek_u8()
+        if (quote <> '"') and (quote <> 0x27) {
+            return "#bad input"
+        }
+        if args.src.length() >= 3 {
+            if (args.src.peek_u8_at(offset: 1) == quote) and
+                    (args.src.peek_u8_at(offset: 2) == quote) {
+                long = true
+                if args.src.length() < 3 {
+                    return "#internal error: inconsistent I/O"
+                }
+                args.src.skip_u32_fast!(actual: 3, worst_case: 3)
+                length = 3
+                break.decide
+            }
+            if args.src.length() < 1 {
+                return "#internal error: inconsistent I/O"
+            }
+            args.src.skip_u32_fast!(actual: 1, worst_case: 1)
+            length = 1
+            break.decide
+        }
+        if args.src.length() >= 2 {
+            if args.src.peek_u8_at(offset: 1) <> quote {
+                if args.src.length() < 1 {
+                    return "#internal error: inconsistent I/O"
+                }
+                args.src.skip_u32_fast!(actual: 1, worst_case: 1)
+                length = 1
+                break.decide
+            }
+        }
+        if args.src.is_closed() {
+            // With only one or two bytes left, this is necessarily a short
+            // string (and its validity is checked by the main loop below).
+            if args.src.length() < 1 {
+                return "#internal error: inconsistent I/O"
+            }
+            args.src.skip_u32_fast!(actual: 1, worst_case: 1)
+            length = 1
+            break.decide
+        }
+        yield? base."$short read"
+    }.decide
+
+    while.parse true {
+        if args.src.length() <= 0 {
+            if length > 0 {
+                this.emit_text?(dst: args.dst,
+                        value_minor: TOKEN_VALUE_MINOR__STRING,
+                        continued: 1, length: length)
+                length = 0
+            }
+            if args.src.is_closed() {
+                return "#bad input"
+            }
+            yield? base."$short read"
+            continue.parse
+        }
+        c8 = args.src.peek_u8()
+
+        if long and (c8 == quote) {
+            quote_run = 0
+            while.quotes true {
+                if args.src.length() <= 0 {
+                    if args.src.is_closed() {
+                        break.quotes
+                    }
+                    if length > 0 {
+                        this.emit_text?(dst: args.dst,
+                                value_minor: TOKEN_VALUE_MINOR__STRING,
+                                continued: 1, length: length)
+                        length = 0
+                    }
+                    yield? base."$short read"
+                    continue.quotes
+                }
+                if args.src.peek_u8() <> quote {
+                    break.quotes
+                }
+                if quote_run >= 6 {
+                    return "#bad input"
+                }
+                if length >= 0xFFFF {
+                    this.emit_text?(dst: args.dst,
+                            value_minor: TOKEN_VALUE_MINOR__STRING,
+                            continued: 1, length: length)
+                    length = 0
+                }
+                if args.src.length() < 1 {
+                    return "#internal error: inconsistent I/O"
+                }
+                args.src.skip_u32_fast!(actual: 1, worst_case: 1)
+                if length >= 0xFFFF {
+                    return "#internal error: inconsistent I/O"
+                }
+                length += 1
+                quote_run += 1
+            }.quotes
+            if quote_run >= 3 {
+                // In a run of three, four or five quotes, the final three are
+                // the delimiter and the preceding zero, one or two are content.
+                if quote_run > 5 {
+                    return "#bad input"
+                }
+                // With a language or datatype suffix, the first triple in a
+                // longer run closes the literal. Any preceding quote would
+                // therefore be trailing garbage, not part of this literal.
+                if (quote_run > 3) and (args.src.length() > 0) {
+                    suffix_c = args.src.peek_u8()
+                    if (suffix_c == '@') or (suffix_c == '^') {
+                        return "#bad input"
+                    }
+                }
+                this.emit_text?(dst: args.dst,
+                        value_minor: TOKEN_VALUE_MINOR__STRING,
+                        continued: 0, length: length)
+                break.parse
+            }
+            continue.parse
+        }
+
+        if not long and (c8 == quote) {
+            if length >= 0xFFFF {
+                this.emit_text?(dst: args.dst,
+                        value_minor: TOKEN_VALUE_MINOR__STRING,
+                        continued: 1, length: length)
+                length = 0
+            }
+            if args.src.length() < 1 {
+                return "#internal error: inconsistent I/O"
+            }
+            args.src.skip_u32_fast!(actual: 1, worst_case: 1)
+            if length >= 0xFFFF {
+                return "#internal error: inconsistent I/O"
+            }
+            length += 1
+            this.emit_text?(dst: args.dst,
+                    value_minor: TOKEN_VALUE_MINOR__STRING,
+                    continued: 0, length: length)
+            break.parse
+        }
+        if not long and ((c8 == '\r') or (c8 == '\n')) {
+            return "#bad input"
+        }
+
+        if c8 == '\\' {
+            while (args.src.length() < 2) and not args.src.is_closed() {
+                if length > 0 {
+                    this.emit_text?(dst: args.dst,
+                            value_minor: TOKEN_VALUE_MINOR__STRING,
+                            continued: 1, length: length)
+                    length = 0
+                }
+                yield? base."$short read"
+            }
+            if args.src.length() < 2 {
+                return "#bad backslash-escape"
+            }
+            c8 = args.src.peek_u8_at(offset: 1)
+            if (c8 == 't') or (c8 == 'b') or (c8 == 'n') or (c8 == 'r') or
+                    (c8 == 'f') or (c8 == '"') or (c8 == 0x27) or (c8 == '\\') {
+                n = 2
+            } else if (c8 == 'u') or (c8 == 'U') {
+                n = this.peek_uchar!(src: args.src)
+                if n == 0 {
+                    if (args.src.length() < 10) and not args.src.is_closed() {
+                        if length > 0 {
+                            this.emit_text?(dst: args.dst,
+                                    value_minor: TOKEN_VALUE_MINOR__STRING,
+                                    continued: 1, length: length)
+                            length = 0
+                        }
+                        yield? base."$short read"
+                        continue.parse
+                    }
+                    return "#bad backslash-escape"
+                }
+            } else {
+                return "#bad backslash-escape"
+            }
+        } else if c8 < 0x80 {
+            n = 1
+        } else {
+            utf8 = this.peek_utf8!(src: args.src)
+            n = (utf8 >> 32) as base.u32
+            if n == 0 {
+                if (args.src.length() < 4) and not args.src.is_closed() {
+                    if length > 0 {
+                        this.emit_text?(dst: args.dst,
+                                value_minor: TOKEN_VALUE_MINOR__STRING,
+                                continued: 1, length: length)
+                        length = 0
+                    }
+                    yield? base."$short read"
+                    continue.parse
+                }
+                return "#bad UTF-8"
+            }
+        }
+        if length > (0xFFFF - n) {
+            this.emit_text?(dst: args.dst,
+                    value_minor: TOKEN_VALUE_MINOR__STRING,
+                    continued: 1, length: length)
+            length = 0
+        }
+        if args.src.length() < (n as base.u64) {
+            return "#internal error: inconsistent I/O"
+        }
+        args.src.skip_u32_fast!(actual: n, worst_case: n)
+        if length > (0xFFFF - n) {
+            return "#internal error: inconsistent I/O"
+        }
+        length = (length + n) & 0xFFFF
+    }.parse
+
+    // Language tags and datatypes are part of the literal: no whitespace is
+    // permitted between the closing quote and these suffixes.
+    while (args.src.length() <= 0) and not args.src.is_closed() {
+        yield? base."$short read"
+    }
+    if args.src.length() <= 0 {
+        return ok
+    }
+    suffix_c = args.src.peek_u8()
+    if suffix_c == '@' {
+        this.decode_langtag?(dst: args.dst, src: args.src)
+    } else if suffix_c == '^' {
+        this.emit_punctuation?(dst: args.dst, src: args.src,
+                value_minor: TOKEN_VALUE_MINOR__DATATYPE, length: 2)
+        while (args.src.length() <= 0) and not args.src.is_closed() {
+            yield? base."$short read"
+        }
+        if args.src.length() <= 0 {
+            return "#bad input"
+        }
+        if args.src.peek_u8() == '<' {
+            this.decode_iri?(dst: args.dst, src: args.src)
+        } else {
+            this.decode_name?(dst: args.dst, src: args.src,
+                    mode: TOKEN_VALUE_MINOR__PNAME)
+            if this.name_kind <> NAME_PNAME {
+                return "#bad input"
+            }
+        }
+    }
+}
+
+pri func decoder.is_pn_base(cp: base.u32) base.bool {
+    return ((args.cp >= 'A') and (args.cp <= 'Z')) or
+            ((args.cp >= 'a') and (args.cp <= 'z')) or
+            ((args.cp >= 0x00C0) and (args.cp <= 0x00D6)) or
+            ((args.cp >= 0x00D8) and (args.cp <= 0x00F6)) or
+            ((args.cp >= 0x00F8) and (args.cp <= 0x02FF)) or
+            ((args.cp >= 0x0370) and (args.cp <= 0x037D)) or
+            ((args.cp >= 0x037F) and (args.cp <= 0x1FFF)) or
+            ((args.cp >= 0x200C) and (args.cp <= 0x200D)) or
+            ((args.cp >= 0x2070) and (args.cp <= 0x218F)) or
+            ((args.cp >= 0x2C00) and (args.cp <= 0x2FEF)) or
+            ((args.cp >= 0x3001) and (args.cp <= 0xD7FF)) or
+            ((args.cp >= 0xF900) and (args.cp <= 0xFDCF)) or
+            ((args.cp >= 0xFDF0) and (args.cp <= 0xFFFD)) or
+            ((args.cp >= 0x1_0000) and (args.cp <= 0xE_FFFF))
+}
+
+pri func decoder.is_pn_chars_u(cp: base.u32) base.bool {
+    return this.is_pn_base(cp: args.cp) or (args.cp == '_')
+}
+
+pri func decoder.is_pn_chars(cp: base.u32) base.bool {
+    return this.is_pn_chars_u(cp: args.cp) or (args.cp == '-') or
+            ((args.cp >= '0') and (args.cp <= '9')) or (args.cp == 0x00B7) or
+            ((args.cp >= 0x0300) and (args.cp <= 0x036F)) or
+            ((args.cp >= 0x203F) and (args.cp <= 0x2040))
+}
+
+pri func decoder.dot_continues!(src: base.io_reader,
+        local: base.bool, blank: base.bool) base.bool {
+    var c8 : base.u8
+    if args.src.length() < 2 {
+        return false
+    }
+    c8 = args.src.peek_u8_at(offset: 1)
+    if c8 >= 0x80 {
+        return true
+    }
+    if ((c8 >= 'A') and (c8 <= 'Z')) or
+            ((c8 >= 'a') and (c8 <= 'z')) or
+            ((c8 >= '0') and (c8 <= '9')) or (c8 == '_') or
+            (c8 == '-') or (c8 == '.') {
+        return true
+    }
+    if args.local and not args.blank {
+        return (c8 == ':') or (c8 == '%') or (c8 == '\\')
+    }
+    return false
+}
+
+pri func decoder.is_local_escape(c: base.u8) base.bool {
+    return (args.c == '_') or (args.c == '~') or (args.c == '.') or
+            (args.c == '-') or (args.c == '!') or (args.c == '$') or
+            (args.c == '&') or (args.c == 0x27) or (args.c == '(') or
+            (args.c == ')') or (args.c == '*') or (args.c == '+') or
+            (args.c == ',') or (args.c == ';') or (args.c == '=') or
+            (args.c == '/') or (args.c == '?') or (args.c == '#') or
+            (args.c == '@') or (args.c == '%')
+}
+
+// decode_name consumes a PNAME_LN, PNAME_NS or BLANK_NODE_LABEL. The requested
+// mode is PNAME for ordinary names, or PREFIX_NAME for a directive's PNAME_NS.
+// A leading "_:" automatically selects BLANK_NODE_LABEL in ordinary mode.
+pri func decoder.decode_name?(dst: base.token_writer, src: base.io_reader,
+        mode: base.u32[..= 0x1FF_FFFF]) {
+    var c8           : base.u8
+    var c1           : base.u8
+    var actual_minor : base.u32[..= 0x1FF_FFFF]
+    var length       : base.u32[..= 0xFFFF]
+    var n            : base.u32[..= 4]
+    var cp           : base.u32
+    var utf8         : base.u64[..= 0x4_0010_FFFF]
+    var blank        : base.bool
+    var local        : base.bool
+    var seen_colon   : base.bool
+    var prefix_count : base.u32
+    var local_count  : base.u32
+    var last_dot     : base.bool
+    var valid        : base.bool
+
+    this.name_kind = NAME_INVALID
+    actual_minor = args.mode
+    length = 0
+    blank = false
+    local = false
+    seen_colon = false
+    prefix_count = 0
+    local_count = 0
+    last_dot = false
+
+    while (args.src.length() <= 0) and not args.src.is_closed() {
+        yield? base."$short read"
+    }
+    if args.src.length() <= 0 {
+        return "#bad input"
+    }
+
+    if (args.mode == TOKEN_VALUE_MINOR__PNAME) and
+            (args.src.peek_u8() == '_') {
+        while (args.src.length() < 2) and not args.src.is_closed() {
+            yield? base."$short read"
+        }
+        if args.src.length() < 2 {
+            return ok
+        }
+        if args.src.peek_u8_at(offset: 1) <> ':' {
+            return ok
+        }
+        blank = true
+        actual_minor = TOKEN_VALUE_MINOR__BLANK_NODE_LABEL
+        if args.src.length() < 2 {
+            return "#internal error: inconsistent I/O"
+        }
+        args.src.skip_u32_fast!(actual: 2, worst_case: 2)
+        length = 2
+    }
+
+    while true {
+        if args.src.length() <= 0 {
+            if length > 0 {
+                this.emit_text?(dst: args.dst, value_minor: actual_minor,
+                        continued: 1, length: length)
+                length = 0
+            }
+            if not args.src.is_closed() {
+                yield? base."$short read"
+                continue
+            }
+            valid = false
+            if blank {
+                valid = (local_count > 0) and not last_dot
+            } else if args.mode == TOKEN_VALUE_MINOR__PREFIX_NAME {
+                valid = seen_colon and not last_dot
+            } else {
+                valid = seen_colon and not last_dot
+            }
+            if valid {
+                this.name_kind = NAME_PNAME
+            }
+            this.emit_text?(dst: args.dst, value_minor: actual_minor,
+                    continued: 0, length: 0)
+            return ok
+        }
+
+        c8 = args.src.peek_u8()
+
+        if blank {
+            if c8 == '.' {
+                if local_count <= 0 {
+                    return ok
+                }
+                if (args.src.length() < 2) and not args.src.is_closed() {
+                    if length > 0 {
+                        this.emit_text?(dst: args.dst, value_minor: actual_minor,
+                                continued: 1, length: length)
+                        length = 0
+                    }
+                    yield? base."$short read"
+                    continue
+                }
+                valid = this.dot_continues!(src: args.src, local: true, blank: true)
+                if not valid {
+                    // The dot is Turtle punctuation, not part of the label.
+                    if (local_count <= 0) or last_dot {
+                        return ok
+                    }
+                    this.name_kind = NAME_PNAME
+                    this.emit_text?(dst: args.dst, value_minor: actual_minor,
+                            continued: 0, length: length)
+                    return ok
+                }
+                if length >= 0xFFFF {
+                    this.emit_text?(dst: args.dst, value_minor: actual_minor,
+                            continued: 1, length: length)
+                    length = 0
+                }
+                if args.src.length() < 1 {
+                    return "#internal error: inconsistent I/O"
+                }
+                args.src.skip_u32_fast!(actual: 1, worst_case: 1)
+                if length >= 0xFFFF {
+                    return "#internal error: inconsistent I/O"
+                }
+                length += 1
+                last_dot = true
+                continue
+            }
+        } else if not local {
+            if c8 == ':' {
+                if args.src.length() < 1 {
+                    return "#internal error: inconsistent I/O"
+                }
+                args.src.skip_u32_fast!(actual: 1, worst_case: 1)
+                if length >= 0xFFFF {
+                    this.emit_text?(dst: args.dst, value_minor: actual_minor,
+                            continued: 1, length: length)
+                    length = 0
+                }
+                if length >= 0xFFFF {
+                    return "#internal error: inconsistent I/O"
+                }
+                length += 1
+                seen_colon = true
+                if args.mode == TOKEN_VALUE_MINOR__PREFIX_NAME {
+                    this.name_kind = NAME_PNAME
+                    this.emit_text?(dst: args.dst, value_minor: actual_minor,
+                            continued: 0, length: length)
+                    return ok
+                }
+                local = true
+                local_count = 0
+                last_dot = false
+                continue
+            }
+            if c8 == '.' {
+                if prefix_count <= 0 {
+                    return ok
+                }
+                if (args.src.length() < 2) and not args.src.is_closed() {
+                    if length > 0 {
+                        this.emit_text?(dst: args.dst, value_minor: actual_minor,
+                                continued: 1, length: length)
+                        length = 0
+                    }
+                    yield? base."$short read"
+                    continue
+                }
+                valid = this.dot_continues!(src: args.src, local: false, blank: false)
+                if not valid {
+                    return ok
+                }
+                if args.src.length() < 1 {
+                    return "#internal error: inconsistent I/O"
+                }
+                args.src.skip_u32_fast!(actual: 1, worst_case: 1)
+                if length >= 0xFFFF {
+                    return "#internal error: inconsistent I/O"
+                }
+                length += 1
+                prefix_count = 1
+                last_dot = true
+                continue
+            }
+        } else {
+            if c8 == ':' {
+                n = 1
+                cp = ':'
+            } else if c8 == '.' {
+                if (args.src.length() < 2) and not args.src.is_closed() {
+                    if length > 0 {
+                        this.emit_text?(dst: args.dst, value_minor: actual_minor,
+                                continued: 1, length: length)
+                        length = 0
+                    }
+                    yield? base."$short read"
+                    continue
+                }
+                valid = this.dot_continues!(src: args.src, local: true, blank: false)
+                if not valid {
+                    if last_dot {
+                        return ok
+                    }
+                    this.name_kind = NAME_PNAME
+                    this.emit_text?(dst: args.dst, value_minor: actual_minor,
+                            continued: 0, length: length)
+                    return ok
+                }
+                if args.src.length() < 1 {
+                    return "#internal error: inconsistent I/O"
+                }
+                args.src.skip_u32_fast!(actual: 1, worst_case: 1)
+                if length >= 0xFFFF {
+                    return "#internal error: inconsistent I/O"
+                }
+                length += 1
+                local_count = 1
+                last_dot = true
+                continue
+            } else if (c8 == '%') or (c8 == '\\') {
+                if c8 == '%' {
+                    while (args.src.length() < 3) and not args.src.is_closed() {
+                        if length > 0 {
+                            this.emit_text?(dst: args.dst, value_minor: actual_minor,
+                                    continued: 1, length: length)
+                            length = 0
+                        }
+                        yield? base."$short read"
+                    }
+                    if args.src.length() < 3 {
+                        return "#bad input"
+                    }
+                    if (this.hex_value(c: args.src.peek_u8_at(offset: 1) as base.u32) > 0xF) or
+                            (this.hex_value(c: args.src.peek_u8_at(offset: 2) as base.u32) > 0xF) {
+                        return "#bad input"
+                    }
+                    n = 3
+                } else {
+                    while (args.src.length() < 2) and not args.src.is_closed() {
+                        if length > 0 {
+                            this.emit_text?(dst: args.dst, value_minor: actual_minor,
+                                    continued: 1, length: length)
+                            length = 0
+                        }
+                        yield? base."$short read"
+                    }
+                    if args.src.length() < 2 {
+                        return "#bad backslash-escape"
+                    }
+                    c1 = args.src.peek_u8_at(offset: 1)
+                    if not this.is_local_escape(c: c1) {
+                        return "#bad backslash-escape"
+                    }
+                    n = 2
+                }
+                if length > (0xFFFF - n) {
+                    this.emit_text?(dst: args.dst, value_minor: actual_minor,
+                            continued: 1, length: length)
+                    length = 0
+                }
+                if args.src.length() < (n as base.u64) {
+                    return "#internal error: inconsistent I/O"
+                }
+                args.src.skip_u32_fast!(actual: n, worst_case: n)
+                if length > (0xFFFF - n) {
+                    return "#internal error: inconsistent I/O"
+                }
+                length = (length + n) & 0xFFFF
+                local_count = 1
+                last_dot = false
+                continue
+            }
+        }
+
+        // Decode and classify one ordinary (non-dot, non-escape) character.
+        if c8 < 0x80 {
+            n = 1
+            cp = c8 as base.u32
+        } else {
+            utf8 = this.peek_utf8!(src: args.src)
+            n = (utf8 >> 32) as base.u32
+            if n == 0 {
+                if (args.src.length() < 4) and not args.src.is_closed() {
+                    if length > 0 {
+                        this.emit_text?(dst: args.dst, value_minor: actual_minor,
+                                continued: 1, length: length)
+                        length = 0
+                    }
+                    yield? base."$short read"
+                    continue
+                }
+                return "#bad UTF-8"
+            }
+            cp = (utf8 & 0xFFFF_FFFF) as base.u32
+        }
+
+        valid = false
+        if local and (c8 == ':') {
+            valid = true
+        } else if blank {
+            if local_count == 0 {
+                valid = this.is_pn_chars_u(cp: cp) or
+                        ((cp >= '0') and (cp <= '9'))
+            } else {
+                valid = this.is_pn_chars(cp: cp)
+            }
+        } else if not local {
+            if prefix_count == 0 {
+                valid = this.is_pn_base(cp: cp)
+            } else {
+                valid = this.is_pn_chars(cp: cp)
+            }
+        } else {
+            if local_count == 0 {
+                valid = this.is_pn_chars_u(cp: cp) or
+                        ((cp >= '0') and (cp <= '9'))
+            } else {
+                valid = this.is_pn_chars(cp: cp)
+            }
+        }
+
+        if not valid {
+            valid = false
+            if blank {
+                valid = (local_count > 0) and not last_dot
+            } else if local {
+                valid = seen_colon and not last_dot
+            }
+            if valid {
+                this.name_kind = NAME_PNAME
+            }
+            this.emit_text?(dst: args.dst, value_minor: actual_minor,
+                    continued: 0, length: length)
+            return ok
+        }
+
+        if length > (0xFFFF - n) {
+            this.emit_text?(dst: args.dst, value_minor: actual_minor,
+                    continued: 1, length: length)
+            length = 0
+        }
+        if args.src.length() < (n as base.u64) {
+            return "#internal error: inconsistent I/O"
+        }
+        args.src.skip_u32_fast!(actual: n, worst_case: n)
+        if length > (0xFFFF - n) {
+            return "#internal error: inconsistent I/O"
+        }
+        length = (length + n) & 0xFFFF
+        if blank or local {
+            local_count = 1
+        } else {
+            prefix_count = 1
+        }
+        last_dot = false
+    }
+}
+
+pri func decoder.decode_number?(dst: base.token_writer, src: base.io_reader) {
+    var c8              : base.u8
+    var length          : base.u32[..= 0xFFFF]
+    var minor           : base.u32[..= 0x1FF_FFFF]
+    var digits          : base.u32
+    var fraction_digits : base.u32
+    var exponent_digits : base.u32
+
+    length = 0
+    minor = TOKEN_VALUE_MINOR__INTEGER
+    digits = 0
+    fraction_digits = 0
+    exponent_digits = 0
+
+    while (args.src.length() <= 0) and not args.src.is_closed() {
+        yield? base."$short read"
+    }
+    if args.src.length() <= 0 {
+        return "#bad input"
+    }
+    c8 = args.src.peek_u8()
+    if (c8 == '+') or (c8 == '-') {
+        if args.src.length() < 1 {
+            return "#internal error: inconsistent I/O"
+        }
+        args.src.skip_u32_fast!(actual: 1, worst_case: 1)
+        length = 1
+    }
+
+    while.digits true {
+        if args.src.length() <= 0 {
+            if not args.src.is_closed() {
+                if length > 0 {
+                    this.emit_text?(dst: args.dst, value_minor: minor,
+                            continued: 1, length: length)
+                    length = 0
+                }
+                yield? base."$short read"
+                continue.digits
+            }
+            break.digits
+        }
+        c8 = args.src.peek_u8()
+        if (c8 < '0') or (c8 > '9') {
+            break.digits
+        }
+        if length >= 0xFFFF {
+            this.emit_text?(dst: args.dst, value_minor: minor,
+                    continued: 1, length: length)
+            length = 0
+        }
+        if args.src.length() < 1 {
+            return "#internal error: inconsistent I/O"
+        }
+        args.src.skip_u32_fast!(actual: 1, worst_case: 1)
+        if length >= 0xFFFF {
+            return "#internal error: inconsistent I/O"
+        }
+        length += 1
+        digits = 1
+    }.digits
+
+    c8 = 0
+    if args.src.length() > 0 {
+        c8 = args.src.peek_u8()
+    }
+    if c8 == '.' {
+        while (args.src.length() < 2) and not args.src.is_closed() {
+            if length > 0 {
+                this.emit_text?(dst: args.dst, value_minor: minor,
+                        continued: 1, length: length)
+                length = 0
+            }
+            yield? base."$short read"
+        }
+        if args.src.length() >= 2 {
+            c8 = args.src.peek_u8_at(offset: 1)
+            if ((c8 >= '0') and (c8 <= '9')) or
+                    ((digits > 0) and ((c8 == 'e') or (c8 == 'E'))) {
+                minor = TOKEN_VALUE_MINOR__DECIMAL
+                if length >= 0xFFFF {
+                    this.emit_text?(dst: args.dst, value_minor: minor,
+                            continued: 1, length: length)
+                    length = 0
+                }
+                if args.src.length() < 1 {
+                    return "#internal error: inconsistent I/O"
+                }
+                args.src.skip_u32_fast!(actual: 1, worst_case: 1)
+                if length >= 0xFFFF {
+                    return "#internal error: inconsistent I/O"
+                }
+                length += 1
+                while.fraction true {
+                    if args.src.length() <= 0 {
+                        if not args.src.is_closed() {
+                            if length > 0 {
+                                this.emit_text?(dst: args.dst, value_minor: minor,
+                                        continued: 1, length: length)
+                                length = 0
+                            }
+                            yield? base."$short read"
+                            continue.fraction
+                        }
+                        break.fraction
+                    }
+                    c8 = args.src.peek_u8()
+                    if (c8 < '0') or (c8 > '9') {
+                        break.fraction
+                    }
+                    if length >= 0xFFFF {
+                        this.emit_text?(dst: args.dst, value_minor: minor,
+                                continued: 1, length: length)
+                        length = 0
+                    }
+                    if args.src.length() < 1 {
+                        return "#internal error: inconsistent I/O"
+                    }
+                    args.src.skip_u32_fast!(actual: 1, worst_case: 1)
+                    if length >= 0xFFFF {
+                        return "#internal error: inconsistent I/O"
+                    }
+                    length += 1
+                    fraction_digits = 1
+                }.fraction
+            }
+        }
+    }
+
+    if (digits == 0) and (fraction_digits == 0) {
+        return "#bad input"
+    }
+    if (minor == TOKEN_VALUE_MINOR__DECIMAL) and (fraction_digits == 0) {
+        // A dot followed by an exponent is a double, not a decimal.
+        if args.src.length() <= 0 {
+            return "#bad input"
+        }
+        c8 = args.src.peek_u8()
+        if (c8 <> 'e') and (c8 <> 'E') {
+            return "#bad input"
+        }
+    }
+
+    c8 = 0
+    if args.src.length() > 0 {
+        c8 = args.src.peek_u8()
+    }
+    if (c8 == 'e') or (c8 == 'E') {
+        minor = TOKEN_VALUE_MINOR__DOUBLE
+        if length >= 0xFFFF {
+            this.emit_text?(dst: args.dst, value_minor: minor,
+                    continued: 1, length: length)
+            length = 0
+        }
+        if args.src.length() < 1 {
+            return "#internal error: inconsistent I/O"
+        }
+        args.src.skip_u32_fast!(actual: 1, worst_case: 1)
+        if length >= 0xFFFF {
+            return "#internal error: inconsistent I/O"
+        }
+        length += 1
+        while (args.src.length() <= 0) and not args.src.is_closed() {
+            if length > 0 {
+                this.emit_text?(dst: args.dst, value_minor: minor,
+                        continued: 1, length: length)
+                length = 0
+            }
+            yield? base."$short read"
+        }
+        if args.src.length() <= 0 {
+            return "#bad input"
+        }
+        c8 = args.src.peek_u8()
+        if (c8 == '+') or (c8 == '-') {
+            if length >= 0xFFFF {
+                this.emit_text?(dst: args.dst, value_minor: minor,
+                        continued: 1, length: length)
+                length = 0
+            }
+            if args.src.length() < 1 {
+                return "#internal error: inconsistent I/O"
+            }
+            args.src.skip_u32_fast!(actual: 1, worst_case: 1)
+            if length >= 0xFFFF {
+                return "#internal error: inconsistent I/O"
+            }
+            length += 1
+        }
+        while.exponent true {
+            if args.src.length() <= 0 {
+                if not args.src.is_closed() {
+                    if length > 0 {
+                        this.emit_text?(dst: args.dst, value_minor: minor,
+                                continued: 1, length: length)
+                        length = 0
+                    }
+                    yield? base."$short read"
+                    continue.exponent
+                }
+                break.exponent
+            }
+            c8 = args.src.peek_u8()
+            if (c8 < '0') or (c8 > '9') {
+                break.exponent
+            }
+            if length >= 0xFFFF {
+                this.emit_text?(dst: args.dst, value_minor: minor,
+                        continued: 1, length: length)
+                length = 0
+            }
+            if args.src.length() < 1 {
+                return "#internal error: inconsistent I/O"
+            }
+            args.src.skip_u32_fast!(actual: 1, worst_case: 1)
+            if length >= 0xFFFF {
+                return "#internal error: inconsistent I/O"
+            }
+            length += 1
+            exponent_digits = 1
+        }.exponent
+        if exponent_digits == 0 {
+            return "#bad input"
+        }
+    }
+
+    this.number_kind = minor
+    this.emit_text?(dst: args.dst, value_minor: minor,
+            continued: 0, length: length)
+}
