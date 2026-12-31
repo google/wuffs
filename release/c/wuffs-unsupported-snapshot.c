@@ -444,7 +444,7 @@ wuffs_base__cpu_arch__have_x86_sse42(void) {
 // Further runtime checks for unsigned integer overflow can add performance
 // overhead (fuzzers can then time out) and can raise false negatives, without
 // generating much benefits. We disable the "unsigned-integer-overflow" check.
-#if defined(__has_feature)
+#if defined(__clang__) && defined(__has_feature)
 #if __has_feature(undefined_behavior_sanitizer)
 #define WUFFS_BASE__GENERATED_C_CODE \
   __attribute__((no_sanitize("unsigned-integer-overflow")))
