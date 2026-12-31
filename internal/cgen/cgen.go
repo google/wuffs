@@ -11,10 +11,12 @@
 package cgen
 
 import (
+	"cmp"
 	"errors"
 	"flag"
 	"fmt"
 	"math/big"
+	"slices"
 	"sort"
 	"strings"
 
@@ -1379,9 +1381,52 @@ func (g *gen) writeVTableImpl(b *buffer, n *a.Struct) error {
 		return err
 	}
 
-	nQID := n.QID()
+	nQID := n.QID() // For example, "decoder", in the current package.
+	structName := nQID[1].Str(g.tm)
+
+	trampolineNames := map[t.ID]struct{}{}
 	for _, impl := range impls {
-		iQID := impl.AsTypeExpr().QID()
+		iQID := impl.AsTypeExpr().QID() // For example, "base.image_decoder".
+
+		// Note the two t.Map values: g.tm and builtInTokenMap.
+		altQID := t.QID{
+			builtInTokenMap.ByName(iQID[0].Str(g.tm)),
+			builtInTokenMap.ByName(iQID[1].Str(g.tm)),
+		}
+
+		for _, f := range builtInInterfaceMethods[altQID] {
+			trampolineNames[g.tm.ByName(f.FuncName().Str(&builtInTokenMap))] = struct{}{}
+		}
+	}
+
+	trampolineFuncs := []*a.Func(nil)
+	if err := g.forEachFunc(nil, pubOnly, func(g1 *gen, b1 *buffer, n1 *a.Func) error {
+		if n1.Receiver() == nQID {
+			if _, ok := trampolineNames[n1.FuncName()]; ok {
+				trampolineFuncs = append(trampolineFuncs, n1)
+			}
+		}
+		return nil
+	}); err != nil {
+		return err
+	}
+
+	slices.SortFunc(trampolineFuncs, func(x, y *a.Func) int {
+		return cmp.Compare(
+			x.FuncName().Str(g.tm),
+			y.FuncName().Str(g.tm),
+		)
+	})
+
+	for _, f := range trampolineFuncs {
+		if err := g.writeFuncVtableTrampoline(b, f); err != nil {
+			return err
+		}
+	}
+
+	for _, impl := range impls {
+		iQID := impl.AsTypeExpr().QID() // For example, "base.image_decoder".
+
 		b.printf("const wuffs_%s__%s__func_ptrs\n%s%s__func_ptrs_for__wuffs_%s__%s = {\n",
 			iQID[0].Str(g.tm), iQID[1].Str(g.tm),
 			g.pkgPrefix, nQID[1].Str(g.tm),
@@ -1393,15 +1438,10 @@ func (g *gen) writeVTableImpl(b *buffer, n *a.Struct) error {
 			builtInTokenMap.ByName(iQID[0].Str(g.tm)),
 			builtInTokenMap.ByName(iQID[1].Str(g.tm)),
 		}
+
 		for _, f := range builtInInterfaceMethods[altQID] {
-			b.writeb('(')
-			if err := g.writeFuncSignature(b, f, wfsCFuncPtrType); err != nil {
-				return err
-			}
-			b.printf(")(&%s%s__%s),\n",
-				g.pkgPrefix, nQID[1].Str(g.tm),
-				f.FuncName().Str(&builtInTokenMap),
-			)
+			b.printf("&%s%s__%s__vtable_trampoline,\n",
+				g.pkgPrefix, structName, f.FuncName().Str(&builtInTokenMap))
 		}
 		b.writes("};\n\n")
 	}
