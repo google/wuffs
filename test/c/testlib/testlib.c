@@ -46,7 +46,7 @@ wuffs_base__slice_token g_have_slice_token;
 wuffs_base__slice_token g_want_slice_token;
 
 void  //
-wuffs_testlib__initialize_global_xxx_slices() {
+wuffs_testlib__initialize_global_xxx_slices(void) {
   g_have_slice_u8 = ((wuffs_base__slice_u8){
       .ptr = g_have_array_u8,
       .len = IO_BUFFER_ARRAY_SIZE,
@@ -223,7 +223,7 @@ bool g_in_focus = false;
   }
 
 bool  //
-check_focus() {
+check_focus(void) {
   const char* p = g_flags.focus;
   if (!p || !*p) {
     return true;
@@ -266,20 +266,21 @@ check_focus() {
 
       // See if g_proc_func_name (with or without a "test_" or "bench_" prefix)
       // starts with the [p, q) string.
-      if ((n >= q - p) && !strncmp(g_proc_func_name, p, q - p)) {
+      size_t q_minus_p = ((size_t)(q - p));
+      if ((n >= q_minus_p) && !strncmp(g_proc_func_name, p, q_minus_p)) {
         return true;
       }
       const char* unprefixed_proc_func_name = NULL;
       size_t unprefixed_n = 0;
-      if ((n >= q - p) && !strncmp(g_proc_func_name, "test_", 5)) {
+      if ((n > 5) && !strncmp(g_proc_func_name, "test_", 5)) {
         unprefixed_proc_func_name = g_proc_func_name + 5;
         unprefixed_n = n - 5;
-      } else if ((n >= q - p) && !strncmp(g_proc_func_name, "bench_", 6)) {
+      } else if ((n > 6) && !strncmp(g_proc_func_name, "bench_", 6)) {
         unprefixed_proc_func_name = g_proc_func_name + 6;
         unprefixed_n = n - 6;
       }
-      if (unprefixed_proc_func_name && (unprefixed_n >= q - p) &&
-          !strncmp(unprefixed_proc_func_name, p, q - p)) {
+      if (unprefixed_proc_func_name && (unprefixed_n >= q_minus_p) &&
+          !strncmp(unprefixed_proc_func_name, p, q_minus_p)) {
         return true;
       }
     }
@@ -322,7 +323,7 @@ bool g_bench_warm_up;
 struct timeval g_bench_start_tv;
 
 void  //
-bench_start() {
+bench_start(void) {
   gettimeofday(&g_bench_start_tv, NULL);
 }
 
@@ -361,7 +362,7 @@ bench_finish(uint64_t iters, uint64_t n_bytes) {
 }
 
 const char*  //
-chdir_to_the_wuffs_root_directory() {
+chdir_to_the_wuffs_root_directory(void) {
   // Chdir to the Wuffs root directory, assuming that we're starting from
   // somewhere in the Wuffs repository, so we can find the root directory by
   // running chdir("..") a number of times.
@@ -385,7 +386,7 @@ chdir_to_the_wuffs_root_directory() {
          "program";
 }
 
-typedef const char* (*proc)();
+typedef const char* (*proc)(void);
 
 int  //
 test_main(int argc, char** argv, proc* tests, proc* benches) {
