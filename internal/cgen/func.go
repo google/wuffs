@@ -81,12 +81,13 @@ const (
 	wfsCppDecl             = 2
 	wfsCFuncPtrField       = 3
 	wfsCFuncPtrFieldChoosy = 4
-	wfsCFuncPtrType        = 5
+	wfsCFuncPtrType        = 5 // TODO: no longer used.
+	wfsCVtableTrampoline   = 6
 )
 
 func (g *gen) writeFuncSignature(b *buffer, n *a.Func, wfs uint32) error {
 	switch wfs {
-	case wfsCDecl:
+	case wfsCDecl, wfsCVtableTrampoline:
 		b.writes("WUFFS_BASE__GENERATED_C_CODE\n")
 		if n.Public() {
 			b.writes("WUFFS_BASE__MAYBE_STATIC ")
@@ -116,7 +117,7 @@ func (g *gen) writeFuncSignature(b *buffer, n *a.Func, wfs uint32) error {
 	}
 
 	switch wfs {
-	case wfsCDecl, wfsCDeclChoosy:
+	case wfsCDecl, wfsCDeclChoosy, wfsCVtableTrampoline:
 		b.writes("\n")
 	case wfsCppDecl:
 		b.writes("\n  ")
@@ -126,10 +127,12 @@ func (g *gen) writeFuncSignature(b *buffer, n *a.Func, wfs uint32) error {
 
 	comma := false
 	switch wfs {
-	case wfsCDecl, wfsCDeclChoosy:
+	case wfsCDecl, wfsCDeclChoosy, wfsCVtableTrampoline:
 		b.writes(g.funcCName(n))
 		if wfs == wfsCDeclChoosy {
 			b.writes("__choosy_default")
+		} else if wfs == wfsCVtableTrampoline {
+			b.writes("__vtable_trampoline")
 		}
 		b.writeb('(')
 		if r := n.Receiver(); !r.IsZero() {
@@ -137,7 +140,11 @@ func (g *gen) writeFuncSignature(b *buffer, n *a.Func, wfs uint32) error {
 			if n.Effect().Pure() {
 				b.writes("const ")
 			}
-			b.printf("%s%s* self", g.pkgPrefix, r[1].Str(g.tm))
+			if wfs == wfsCVtableTrampoline {
+				b.writes("void* self")
+			} else {
+				b.printf("%s%s* self", g.pkgPrefix, r[1].Str(g.tm))
+			}
 			comma = true
 		}
 
@@ -283,6 +290,28 @@ func (g *gen) writeFuncImpl(b *buffer, n *a.Func) error {
 		b.printf("// ‼ WUFFS MULTI-FILE SECTION -%s\n", caName)
 	}
 	b.writes("\n")
+	return nil
+}
+
+func (g *gen) writeFuncVtableTrampoline(b *buffer, n *a.Func) error {
+	if err := g.writeFuncSignature(b, n, wfsCVtableTrampoline); err != nil {
+		return err
+	}
+	b.writes(" {\nreturn ")
+
+	b.writes(g.funcCName(n))
+	b.writes("(\n(")
+	if n.Effect().Pure() {
+		b.writes("const ")
+	}
+	b.printf("%s%s*)self", g.pkgPrefix, n.Receiver()[1].Str(g.tm))
+
+	for _, o := range n.In().Fields() {
+		o := o.AsField()
+		b.printf(", %s%s", aPrefix, o.Name().Str(g.tm))
+	}
+
+	b.writes(");\n}\n\n")
 	return nil
 }
 

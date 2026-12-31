@@ -104,8 +104,6 @@ uint8_t g_workbuf_array[WORKBUF_ARRAY_SIZE];
 
 static bool g_sandboxed = false;
 
-int32_t g_fourcc = 0;
-
 wuffs_base__io_transformer* g_io_transformer = NULL;
 union {
   wuffs_bzip2__decoder bzip2;
@@ -190,6 +188,8 @@ initialize_io_transformer(uint8_t input_first_byte) {
       io_transformer =
           wuffs_gzip__decoder__upcast_as__wuffs_base__io_transformer(
               &g_potential_decoders.gzip);
+      wuffs_base__io_transformer__set_quirk_u64(
+          io_transformer, WUFFS_GZIP__QUIRK_DECODE_CONCATENATED_STREAMS, 1);
       break;
 
     case 0x42:
@@ -199,6 +199,8 @@ initialize_io_transformer(uint8_t input_first_byte) {
       io_transformer =
           wuffs_bzip2__decoder__upcast_as__wuffs_base__io_transformer(
               &g_potential_decoders.bzip2);
+      wuffs_base__io_transformer__set_quirk_u64(
+          io_transformer, WUFFS_BZIP2__QUIRK_DECODE_CONCATENATED_STREAMS, 1);
       break;
 
     case 0x4C:
@@ -341,8 +343,7 @@ main1(int argc, char** argv) {
 
       if (status.repr == wuffs_base__suspension__short_read) {
         break;
-      }
-      if (status.repr == wuffs_base__suspension__short_write) {
+      } else if (status.repr == wuffs_base__suspension__short_write) {
         continue;
       }
       return wuffs_base__status__message(&status);

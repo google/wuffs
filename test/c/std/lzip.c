@@ -68,7 +68,7 @@ the first "./a.out" with "./a.out -bench". Combine these changes with the
 // ---------------- Lzip Tests
 
 const char*  //
-test_wuffs_lzip_decode_interface() {
+test_wuffs_lzip_decode_interface(void) {
   CHECK_FOCUS(__func__);
   wuffs_lzip__decoder dec;
   CHECK_STATUS("initialize",

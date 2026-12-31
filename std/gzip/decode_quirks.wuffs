@@ -1,0 +1,23 @@
+// Copyright 2026 The Wuffs Authors.
+//
+// Licensed under the Apache License, Version 2.0 <LICENSE-APACHE or
+// https://www.apache.org/licenses/LICENSE-2.0> or the MIT license
+// <LICENSE-MIT or https://opensource.org/licenses/MIT>, at your
+// option. This file may not be copied, modified, or distributed
+// except according to those terms.
+//
+// SPDX-License-Identifier: Apache-2.0 OR MIT
+
+// --------
+
+// Quirks are discussed in (/doc/note/quirks.md).
+//
+// The base38 encoding of "gzip" is 0x0F_09D4. Left shifting by 10 gives
+// 0x3C27_5000.
+pri const QUIRKS_BASE : base.u32 = 0x3C27_5000
+
+// --------
+
+// When this quirk is set, a positive value means to allow one or more gzip
+// streams. Zero means exactly one bzip2 stream.
+pub const QUIRK_DECODE_CONCATENATED_STREAMS : base.u32 = 0x3C27_5000 | 0x00

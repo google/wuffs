@@ -66,7 +66,7 @@ the first "./a.out" with "./a.out -bench". Combine these changes with the
 // ---------------- Handsum Tests
 
 const char*  //
-test_wuffs_handsum_decode_interface_c1q1() {
+test_wuffs_handsum_decode_interface_c1q1(void) {
   CHECK_FOCUS(__func__);
   wuffs_handsum__decoder dec;
   CHECK_STATUS("initialize",
@@ -79,7 +79,7 @@ test_wuffs_handsum_decode_interface_c1q1() {
 }
 
 const char*  //
-test_wuffs_handsum_decode_interface_c1q3() {
+test_wuffs_handsum_decode_interface_c1q3(void) {
   CHECK_FOCUS(__func__);
   wuffs_handsum__decoder dec;
   CHECK_STATUS("initialize",
@@ -92,7 +92,7 @@ test_wuffs_handsum_decode_interface_c1q3() {
 }
 
 const char*  //
-test_wuffs_handsum_decode_interface_c3q2() {
+test_wuffs_handsum_decode_interface_c3q2(void) {
   CHECK_FOCUS(__func__);
   wuffs_handsum__decoder dec;
   CHECK_STATUS("initialize",
@@ -105,7 +105,7 @@ test_wuffs_handsum_decode_interface_c3q2() {
 }
 
 const char*  //
-test_wuffs_handsum_decode_interface_c3q4() {
+test_wuffs_handsum_decode_interface_c3q4(void) {
   CHECK_FOCUS(__func__);
   wuffs_handsum__decoder dec;
   CHECK_STATUS("initialize",
@@ -118,7 +118,7 @@ test_wuffs_handsum_decode_interface_c3q4() {
 }
 
 const char*  //
-test_wuffs_handsum_decode_truncated_input() {
+test_wuffs_handsum_decode_truncated_input(void) {
   CHECK_FOCUS(__func__);
 
   wuffs_base__io_buffer src =
@@ -146,7 +146,7 @@ test_wuffs_handsum_decode_truncated_input() {
 }
 
 const char*  //
-test_wuffs_handsum_decode_frame_config() {
+test_wuffs_handsum_decode_frame_config(void) {
   CHECK_FOCUS(__func__);
   wuffs_handsum__decoder dec;
   CHECK_STATUS("initialize",

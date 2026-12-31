@@ -444,7 +444,7 @@ wuffs_base__cpu_arch__have_x86_sse42(void) {
 // Further runtime checks for unsigned integer overflow can add performance
 // overhead (fuzzers can then time out) and can raise false negatives, without
 // generating much benefits. We disable the "unsigned-integer-overflow" check.
-#if defined(__has_feature)
+#if defined(__clang__) && defined(__has_feature)
 #if __has_feature(undefined_behavior_sanitizer)
 #define WUFFS_BASE__GENERATED_C_CODE \
   __attribute__((no_sanitize("unsigned-integer-overflow")))
@@ -3532,6 +3532,7 @@ typedef struct wuffs_base__io_buffer__struct {
   inline bool is_valid() const;
   inline size_t compact();
   inline size_t compact_retaining(uint64_t history_retain_length);
+  inline size_t copy_from_reader(wuffs_base__io_buffer__struct* that);
   inline size_t reader_length() const;
   inline uint8_t* reader_pointer() const;
   inline uint64_t reader_position() const;
@@ -3714,6 +3715,24 @@ wuffs_base__io_buffer__compact_retaining(wuffs_base__io_buffer* buf,
 }
 
 static inline size_t  //
+wuffs_base__io_buffer__copy_from_reader(wuffs_base__io_buffer* buf,
+                                        wuffs_base__io_buffer* that) {
+  if (!buf || !that) {
+    return 0;
+  }
+  size_t this_len = buf->data.len - buf->meta.wi;
+  size_t that_len = that->meta.wi - that->meta.ri;
+  size_t len = (this_len < that_len) ? this_len : that_len;
+  if (len <= 0) {
+    return 0;
+  }
+  memmove(buf->data.ptr + buf->meta.wi, that->data.ptr + that->meta.ri, len);
+  buf->meta.wi += len;
+  that->meta.ri += len;
+  return len;
+}
+
+static inline size_t  //
 wuffs_base__io_buffer__reader_length(const wuffs_base__io_buffer* buf) {
   return buf ? buf->meta.wi - buf->meta.ri : 0;
 }
@@ -3774,6 +3793,11 @@ wuffs_base__io_buffer::compact() {
 inline size_t  //
 wuffs_base__io_buffer::compact_retaining(uint64_t history_retain_length) {
   return wuffs_base__io_buffer__compact_retaining(this, history_retain_length);
+}
+
+inline size_t  //
+wuffs_base__io_buffer::copy_from_reader(wuffs_base__io_buffer* that) {
+  return wuffs_base__io_buffer__copy_from_reader(this, that);
 }
 
 inline size_t  //
@@ -7218,7 +7242,7 @@ struct wuffs_base__hasher_u32__struct {
   struct {
     uint32_t magic;
     uint32_t active_coroutine;
-    wuffs_base__vtable first_vtable;
+    wuffs_base__vtable vtables[2];
   } private_impl;
 
 #ifdef __cplusplus
@@ -7379,7 +7403,7 @@ struct wuffs_base__hasher_u64__struct {
   struct {
     uint32_t magic;
     uint32_t active_coroutine;
-    wuffs_base__vtable first_vtable;
+    wuffs_base__vtable vtables[2];
   } private_impl;
 
 #ifdef __cplusplus
@@ -7540,7 +7564,7 @@ struct wuffs_base__hasher_bitvec256__struct {
   struct {
     uint32_t magic;
     uint32_t active_coroutine;
-    wuffs_base__vtable first_vtable;
+    wuffs_base__vtable vtables[2];
   } private_impl;
 
 #ifdef __cplusplus
@@ -7785,7 +7809,7 @@ struct wuffs_base__image_decoder__struct {
   struct {
     uint32_t magic;
     uint32_t active_coroutine;
-    wuffs_base__vtable first_vtable;
+    wuffs_base__vtable vtables[2];
   } private_impl;
 
 #ifdef __cplusplus
@@ -8006,7 +8030,7 @@ struct wuffs_base__io_transformer__struct {
   struct {
     uint32_t magic;
     uint32_t active_coroutine;
-    wuffs_base__vtable first_vtable;
+    wuffs_base__vtable vtables[2];
   } private_impl;
 
 #ifdef __cplusplus
@@ -8162,7 +8186,7 @@ struct wuffs_base__token_decoder__struct {
   struct {
     uint32_t magic;
     uint32_t active_coroutine;
-    wuffs_base__vtable first_vtable;
+    wuffs_base__vtable vtables[2];
   } private_impl;
 
 #ifdef __cplusplus
@@ -8365,8 +8389,7 @@ struct wuffs_adler32__hasher__struct {
   struct {
     uint32_t magic;
     uint32_t active_coroutine;
-    wuffs_base__vtable vtable_for__wuffs_base__hasher_u32;
-    wuffs_base__vtable null_vtable;
+    wuffs_base__vtable vtables[2];
 
     uint32_t f_state;
     bool f_started;
@@ -8688,8 +8711,7 @@ struct wuffs_bmp__decoder__struct {
   struct {
     uint32_t magic;
     uint32_t active_coroutine;
-    wuffs_base__vtable vtable_for__wuffs_base__image_decoder;
-    wuffs_base__vtable null_vtable;
+    wuffs_base__vtable vtables[2];
 
     uint32_t f_width;
     uint32_t f_height;
@@ -8936,6 +8958,8 @@ extern const char wuffs_bzip2__error__unsupported_block_randomization[];
 
 #define WUFFS_BZIP2__DECODER_WORKBUF_LEN_MAX_INCL_WORST_CASE 0u
 
+#define WUFFS_BZIP2__QUIRK_DECODE_CONCATENATED_STREAMS 727615488u
+
 // ---------------- Struct Declarations
 
 typedef struct wuffs_bzip2__decoder__struct wuffs_bzip2__decoder;
@@ -9063,8 +9087,7 @@ struct wuffs_bzip2__decoder__struct {
   struct {
     uint32_t magic;
     uint32_t active_coroutine;
-    wuffs_base__vtable vtable_for__wuffs_base__io_transformer;
-    wuffs_base__vtable null_vtable;
+    wuffs_base__vtable vtables[2];
 
     uint32_t f_bits;
     uint32_t f_n_bits;
@@ -9078,6 +9101,7 @@ struct wuffs_bzip2__decoder__struct {
     uint32_t f_flush_pointer;
     uint32_t f_flush_repeat_count;
     uint8_t f_flush_prev;
+    bool f_decode_concatenated_streams;
     bool f_ignore_checksum;
     uint32_t f_final_checksum_have;
     uint32_t f_block_checksum_have;
@@ -9402,8 +9426,7 @@ struct wuffs_cbor__decoder__struct {
   struct {
     uint32_t magic;
     uint32_t active_coroutine;
-    wuffs_base__vtable vtable_for__wuffs_base__token_decoder;
-    wuffs_base__vtable null_vtable;
+    wuffs_base__vtable vtables[2];
 
     bool f_end_of_data;
 
@@ -9669,8 +9692,7 @@ struct wuffs_crc32__ieee_hasher__struct {
   struct {
     uint32_t magic;
     uint32_t active_coroutine;
-    wuffs_base__vtable vtable_for__wuffs_base__hasher_u32;
-    wuffs_base__vtable null_vtable;
+    wuffs_base__vtable vtables[2];
 
     uint32_t f_state;
 
@@ -9930,8 +9952,7 @@ struct wuffs_crc64__ecma_hasher__struct {
   struct {
     uint32_t magic;
     uint32_t active_coroutine;
-    wuffs_base__vtable vtable_for__wuffs_base__hasher_u64;
-    wuffs_base__vtable null_vtable;
+    wuffs_base__vtable vtables[2];
 
     uint64_t f_state;
 
@@ -10217,8 +10238,7 @@ struct wuffs_deflate__decoder__struct {
   struct {
     uint32_t magic;
     uint32_t active_coroutine;
-    wuffs_base__vtable vtable_for__wuffs_base__io_transformer;
-    wuffs_base__vtable null_vtable;
+    wuffs_base__vtable vtables[2];
 
     uint32_t f_bits;
     uint32_t f_n_bits;
@@ -10594,8 +10614,7 @@ struct wuffs_etc2__decoder__struct {
   struct {
     uint32_t magic;
     uint32_t active_coroutine;
-    wuffs_base__vtable vtable_for__wuffs_base__image_decoder;
-    wuffs_base__vtable null_vtable;
+    wuffs_base__vtable vtables[2];
 
     uint32_t f_pixfmt;
     uint32_t f_width;
@@ -11020,8 +11039,7 @@ struct wuffs_gif__decoder__struct {
   struct {
     uint32_t magic;
     uint32_t active_coroutine;
-    wuffs_base__vtable vtable_for__wuffs_base__image_decoder;
-    wuffs_base__vtable null_vtable;
+    wuffs_base__vtable vtables[2];
 
     uint32_t f_width;
     uint32_t f_height;
@@ -11335,6 +11353,8 @@ extern const char wuffs_gzip__error__truncated_input[];
 
 #define WUFFS_GZIP__DECODER_WORKBUF_LEN_MAX_INCL_WORST_CASE 1u
 
+#define WUFFS_GZIP__QUIRK_DECODE_CONCATENATED_STREAMS 1009209344u
+
 // ---------------- Struct Declarations
 
 typedef struct wuffs_gzip__decoder__struct wuffs_gzip__decoder;
@@ -11462,9 +11482,9 @@ struct wuffs_gzip__decoder__struct {
   struct {
     uint32_t magic;
     uint32_t active_coroutine;
-    wuffs_base__vtable vtable_for__wuffs_base__io_transformer;
-    wuffs_base__vtable null_vtable;
+    wuffs_base__vtable vtables[2];
 
+    bool f_decode_concatenated_streams;
     bool f_ignore_checksum;
 
     uint32_t p_transform_io;
@@ -11795,8 +11815,7 @@ struct wuffs_handsum__decoder__struct {
   struct {
     uint32_t magic;
     uint32_t active_coroutine;
-    wuffs_base__vtable vtable_for__wuffs_base__image_decoder;
-    wuffs_base__vtable null_vtable;
+    wuffs_base__vtable vtables[2];
 
     uint32_t f_width;
     uint32_t f_height;
@@ -12215,8 +12234,7 @@ struct wuffs_jpeg__decoder__struct {
   struct {
     uint32_t magic;
     uint32_t active_coroutine;
-    wuffs_base__vtable vtable_for__wuffs_base__image_decoder;
-    wuffs_base__vtable null_vtable;
+    wuffs_base__vtable vtables[2];
 
     uint32_t f_width;
     uint32_t f_height;
@@ -12733,8 +12751,7 @@ struct wuffs_json__decoder__struct {
   struct {
     uint32_t magic;
     uint32_t active_coroutine;
-    wuffs_base__vtable vtable_for__wuffs_base__token_decoder;
-    wuffs_base__vtable null_vtable;
+    wuffs_base__vtable vtables[2];
 
     bool f_quirks[21];
     bool f_allow_leading_ars;
@@ -13026,8 +13043,7 @@ struct wuffs_lzma__decoder__struct {
   struct {
     uint32_t magic;
     uint32_t active_coroutine;
-    wuffs_base__vtable vtable_for__wuffs_base__io_transformer;
-    wuffs_base__vtable null_vtable;
+    wuffs_base__vtable vtables[2];
 
     uint32_t f_lc;
     uint32_t f_lp;
@@ -13383,8 +13399,7 @@ struct wuffs_lzip__decoder__struct {
   struct {
     uint32_t magic;
     uint32_t active_coroutine;
-    wuffs_base__vtable vtable_for__wuffs_base__io_transformer;
-    wuffs_base__vtable null_vtable;
+    wuffs_base__vtable vtables[2];
 
     bool f_ignore_checksum;
     uint64_t f_dsize_have;
@@ -13665,8 +13680,7 @@ struct wuffs_lzw__decoder__struct {
   struct {
     uint32_t magic;
     uint32_t active_coroutine;
-    wuffs_base__vtable vtable_for__wuffs_base__io_transformer;
-    wuffs_base__vtable null_vtable;
+    wuffs_base__vtable vtables[2];
 
     uint32_t f_pending_literal_width_plus_one;
     uint32_t f_literal_width;
@@ -14004,8 +14018,7 @@ struct wuffs_netpbm__decoder__struct {
   struct {
     uint32_t magic;
     uint32_t active_coroutine;
-    wuffs_base__vtable vtable_for__wuffs_base__image_decoder;
-    wuffs_base__vtable null_vtable;
+    wuffs_base__vtable vtables[2];
 
     uint32_t f_pixfmt;
     uint32_t f_width;
@@ -14395,8 +14408,7 @@ struct wuffs_nie__decoder__struct {
   struct {
     uint32_t magic;
     uint32_t active_coroutine;
-    wuffs_base__vtable vtable_for__wuffs_base__image_decoder;
-    wuffs_base__vtable null_vtable;
+    wuffs_base__vtable vtables[2];
 
     uint32_t f_pixfmt;
     uint32_t f_width;
@@ -14770,8 +14782,7 @@ struct wuffs_zlib__decoder__struct {
   struct {
     uint32_t magic;
     uint32_t active_coroutine;
-    wuffs_base__vtable vtable_for__wuffs_base__io_transformer;
-    wuffs_base__vtable null_vtable;
+    wuffs_base__vtable vtables[2];
 
     bool f_bad_call_sequence;
     bool f_header_complete;
@@ -15130,8 +15141,7 @@ struct wuffs_png__decoder__struct {
   struct {
     uint32_t magic;
     uint32_t active_coroutine;
-    wuffs_base__vtable vtable_for__wuffs_base__image_decoder;
-    wuffs_base__vtable null_vtable;
+    wuffs_base__vtable vtables[2];
 
     uint32_t f_width;
     uint32_t f_height;
@@ -15679,8 +15689,7 @@ struct wuffs_qoi__decoder__struct {
   struct {
     uint32_t magic;
     uint32_t active_coroutine;
-    wuffs_base__vtable vtable_for__wuffs_base__image_decoder;
-    wuffs_base__vtable null_vtable;
+    wuffs_base__vtable vtables[2];
 
     uint32_t f_pixfmt;
     uint32_t f_width;
@@ -16024,8 +16033,7 @@ struct wuffs_sha256__hasher__struct {
   struct {
     uint32_t magic;
     uint32_t active_coroutine;
-    wuffs_base__vtable vtable_for__wuffs_base__hasher_bitvec256;
-    wuffs_base__vtable null_vtable;
+    wuffs_base__vtable vtables[2];
 
     uint64_t f_length_modulo_u64;
     bool f_length_overflows_u64;
@@ -16356,8 +16364,7 @@ struct wuffs_targa__decoder__struct {
   struct {
     uint32_t magic;
     uint32_t active_coroutine;
-    wuffs_base__vtable vtable_for__wuffs_base__image_decoder;
-    wuffs_base__vtable null_vtable;
+    wuffs_base__vtable vtables[2];
 
     uint32_t f_width;
     uint32_t f_height;
@@ -16773,8 +16780,7 @@ struct wuffs_thumbhash__decoder__struct {
   struct {
     uint32_t magic;
     uint32_t active_coroutine;
-    wuffs_base__vtable vtable_for__wuffs_base__image_decoder;
-    wuffs_base__vtable null_vtable;
+    wuffs_base__vtable vtables[2];
 
     uint32_t f_pixfmt;
     uint8_t f_w_dimension_code;
@@ -17198,8 +17204,7 @@ struct wuffs_vp8__decoder__struct {
   struct {
     uint32_t magic;
     uint32_t active_coroutine;
-    wuffs_base__vtable vtable_for__wuffs_base__image_decoder;
-    wuffs_base__vtable null_vtable;
+    wuffs_base__vtable vtables[2];
 
     uint32_t f_width;
     uint32_t f_height;
@@ -17639,8 +17644,7 @@ struct wuffs_wbmp__decoder__struct {
   struct {
     uint32_t magic;
     uint32_t active_coroutine;
-    wuffs_base__vtable vtable_for__wuffs_base__image_decoder;
-    wuffs_base__vtable null_vtable;
+    wuffs_base__vtable vtables[2];
 
     uint32_t f_width;
     uint32_t f_height;
@@ -18046,8 +18050,7 @@ struct wuffs_webp__decoder__struct {
   struct {
     uint32_t magic;
     uint32_t active_coroutine;
-    wuffs_base__vtable vtable_for__wuffs_base__image_decoder;
-    wuffs_base__vtable null_vtable;
+    wuffs_base__vtable vtables[2];
 
     uint32_t f_width;
     uint32_t f_height;
@@ -18484,8 +18487,7 @@ struct wuffs_xxhash32__hasher__struct {
   struct {
     uint32_t magic;
     uint32_t active_coroutine;
-    wuffs_base__vtable vtable_for__wuffs_base__hasher_u32;
-    wuffs_base__vtable null_vtable;
+    wuffs_base__vtable vtables[2];
 
     uint32_t f_length_modulo_u32;
     bool f_length_overflows_u32;
@@ -18750,8 +18752,7 @@ struct wuffs_xxhash64__hasher__struct {
   struct {
     uint32_t magic;
     uint32_t active_coroutine;
-    wuffs_base__vtable vtable_for__wuffs_base__hasher_u64;
-    wuffs_base__vtable null_vtable;
+    wuffs_base__vtable vtables[2];
 
     uint64_t f_length_modulo_u64;
     bool f_length_overflows_u64;
@@ -19038,8 +19039,7 @@ struct wuffs_xz__decoder__struct {
   struct {
     uint32_t magic;
     uint32_t active_coroutine;
-    wuffs_base__vtable vtable_for__wuffs_base__io_transformer;
-    wuffs_base__vtable null_vtable;
+    wuffs_base__vtable vtables[2];
 
     uint32_t f_filters[3];
     uint32_t f_num_non_final_filters;
@@ -21122,9 +21122,9 @@ wuffs_base__hasher_u32__checksum_u32(
     return 0;
   }
 
-  const wuffs_base__vtable* v = &self->private_impl.first_vtable;
   int i;
-  for (i = 0; i < 63; i++) {
+  for (i = 0; i < 2; i++) {
+    const wuffs_base__vtable* v = &self->private_impl.vtables[i];
     if (v->vtable_name == wuffs_base__hasher_u32__vtable_name) {
       const wuffs_base__hasher_u32__func_ptrs* func_ptrs =
           (const wuffs_base__hasher_u32__func_ptrs*)(v->function_pointers);
@@ -21132,7 +21132,6 @@ wuffs_base__hasher_u32__checksum_u32(
     } else if (v->vtable_name == NULL) {
       break;
     }
-    v++;
   }
 
   return 0;
@@ -21151,9 +21150,9 @@ wuffs_base__hasher_u32__get_quirk(
     return 0;
   }
 
-  const wuffs_base__vtable* v = &self->private_impl.first_vtable;
   int i;
-  for (i = 0; i < 63; i++) {
+  for (i = 0; i < 2; i++) {
+    const wuffs_base__vtable* v = &self->private_impl.vtables[i];
     if (v->vtable_name == wuffs_base__hasher_u32__vtable_name) {
       const wuffs_base__hasher_u32__func_ptrs* func_ptrs =
           (const wuffs_base__hasher_u32__func_ptrs*)(v->function_pointers);
@@ -21161,7 +21160,6 @@ wuffs_base__hasher_u32__get_quirk(
     } else if (v->vtable_name == NULL) {
       break;
     }
-    v++;
   }
 
   return 0;
@@ -21180,9 +21178,9 @@ wuffs_base__hasher_u32__get_quirk_u64(
     return 0;
   }
 
-  const wuffs_base__vtable* v = &self->private_impl.first_vtable;
   int i;
-  for (i = 0; i < 63; i++) {
+  for (i = 0; i < 2; i++) {
+    const wuffs_base__vtable* v = &self->private_impl.vtables[i];
     if (v->vtable_name == wuffs_base__hasher_u32__vtable_name) {
       const wuffs_base__hasher_u32__func_ptrs* func_ptrs =
           (const wuffs_base__hasher_u32__func_ptrs*)(v->function_pointers);
@@ -21190,7 +21188,6 @@ wuffs_base__hasher_u32__get_quirk_u64(
     } else if (v->vtable_name == NULL) {
       break;
     }
-    v++;
   }
 
   return 0;
@@ -21212,9 +21209,9 @@ wuffs_base__hasher_u32__set_quirk(
             : wuffs_base__error__initialize_not_called);
   }
 
-  const wuffs_base__vtable* v = &self->private_impl.first_vtable;
   int i;
-  for (i = 0; i < 63; i++) {
+  for (i = 0; i < 2; i++) {
+    const wuffs_base__vtable* v = &self->private_impl.vtables[i];
     if (v->vtable_name == wuffs_base__hasher_u32__vtable_name) {
       const wuffs_base__hasher_u32__func_ptrs* func_ptrs =
           (const wuffs_base__hasher_u32__func_ptrs*)(v->function_pointers);
@@ -21222,7 +21219,6 @@ wuffs_base__hasher_u32__set_quirk(
     } else if (v->vtable_name == NULL) {
       break;
     }
-    v++;
   }
 
   return wuffs_base__make_status(wuffs_base__error__bad_vtable);
@@ -21244,9 +21240,9 @@ wuffs_base__hasher_u32__set_quirk_bytes(
             : wuffs_base__error__initialize_not_called);
   }
 
-  const wuffs_base__vtable* v = &self->private_impl.first_vtable;
   int i;
-  for (i = 0; i < 63; i++) {
+  for (i = 0; i < 2; i++) {
+    const wuffs_base__vtable* v = &self->private_impl.vtables[i];
     if (v->vtable_name == wuffs_base__hasher_u32__vtable_name) {
       const wuffs_base__hasher_u32__func_ptrs* func_ptrs =
           (const wuffs_base__hasher_u32__func_ptrs*)(v->function_pointers);
@@ -21254,7 +21250,6 @@ wuffs_base__hasher_u32__set_quirk_bytes(
     } else if (v->vtable_name == NULL) {
       break;
     }
-    v++;
   }
 
   return wuffs_base__make_status(wuffs_base__error__bad_vtable);
@@ -21276,9 +21271,9 @@ wuffs_base__hasher_u32__set_quirk_u64(
             : wuffs_base__error__initialize_not_called);
   }
 
-  const wuffs_base__vtable* v = &self->private_impl.first_vtable;
   int i;
-  for (i = 0; i < 63; i++) {
+  for (i = 0; i < 2; i++) {
+    const wuffs_base__vtable* v = &self->private_impl.vtables[i];
     if (v->vtable_name == wuffs_base__hasher_u32__vtable_name) {
       const wuffs_base__hasher_u32__func_ptrs* func_ptrs =
           (const wuffs_base__hasher_u32__func_ptrs*)(v->function_pointers);
@@ -21286,7 +21281,6 @@ wuffs_base__hasher_u32__set_quirk_u64(
     } else if (v->vtable_name == NULL) {
       break;
     }
-    v++;
   }
 
   return wuffs_base__make_status(wuffs_base__error__bad_vtable);
@@ -21304,9 +21298,9 @@ wuffs_base__hasher_u32__update(
     return wuffs_base__make_empty_struct();
   }
 
-  const wuffs_base__vtable* v = &self->private_impl.first_vtable;
   int i;
-  for (i = 0; i < 63; i++) {
+  for (i = 0; i < 2; i++) {
+    const wuffs_base__vtable* v = &self->private_impl.vtables[i];
     if (v->vtable_name == wuffs_base__hasher_u32__vtable_name) {
       const wuffs_base__hasher_u32__func_ptrs* func_ptrs =
           (const wuffs_base__hasher_u32__func_ptrs*)(v->function_pointers);
@@ -21314,7 +21308,6 @@ wuffs_base__hasher_u32__update(
     } else if (v->vtable_name == NULL) {
       break;
     }
-    v++;
   }
 
   return wuffs_base__make_empty_struct();
@@ -21332,9 +21325,9 @@ wuffs_base__hasher_u32__update_u32(
     return 0;
   }
 
-  const wuffs_base__vtable* v = &self->private_impl.first_vtable;
   int i;
-  for (i = 0; i < 63; i++) {
+  for (i = 0; i < 2; i++) {
+    const wuffs_base__vtable* v = &self->private_impl.vtables[i];
     if (v->vtable_name == wuffs_base__hasher_u32__vtable_name) {
       const wuffs_base__hasher_u32__func_ptrs* func_ptrs =
           (const wuffs_base__hasher_u32__func_ptrs*)(v->function_pointers);
@@ -21342,7 +21335,6 @@ wuffs_base__hasher_u32__update_u32(
     } else if (v->vtable_name == NULL) {
       break;
     }
-    v++;
   }
 
   return 0;
@@ -21362,9 +21354,9 @@ wuffs_base__hasher_u64__checksum_u64(
     return 0;
   }
 
-  const wuffs_base__vtable* v = &self->private_impl.first_vtable;
   int i;
-  for (i = 0; i < 63; i++) {
+  for (i = 0; i < 2; i++) {
+    const wuffs_base__vtable* v = &self->private_impl.vtables[i];
     if (v->vtable_name == wuffs_base__hasher_u64__vtable_name) {
       const wuffs_base__hasher_u64__func_ptrs* func_ptrs =
           (const wuffs_base__hasher_u64__func_ptrs*)(v->function_pointers);
@@ -21372,7 +21364,6 @@ wuffs_base__hasher_u64__checksum_u64(
     } else if (v->vtable_name == NULL) {
       break;
     }
-    v++;
   }
 
   return 0;
@@ -21391,9 +21382,9 @@ wuffs_base__hasher_u64__get_quirk(
     return 0;
   }
 
-  const wuffs_base__vtable* v = &self->private_impl.first_vtable;
   int i;
-  for (i = 0; i < 63; i++) {
+  for (i = 0; i < 2; i++) {
+    const wuffs_base__vtable* v = &self->private_impl.vtables[i];
     if (v->vtable_name == wuffs_base__hasher_u64__vtable_name) {
       const wuffs_base__hasher_u64__func_ptrs* func_ptrs =
           (const wuffs_base__hasher_u64__func_ptrs*)(v->function_pointers);
@@ -21401,7 +21392,6 @@ wuffs_base__hasher_u64__get_quirk(
     } else if (v->vtable_name == NULL) {
       break;
     }
-    v++;
   }
 
   return 0;
@@ -21420,9 +21410,9 @@ wuffs_base__hasher_u64__get_quirk_u64(
     return 0;
   }
 
-  const wuffs_base__vtable* v = &self->private_impl.first_vtable;
   int i;
-  for (i = 0; i < 63; i++) {
+  for (i = 0; i < 2; i++) {
+    const wuffs_base__vtable* v = &self->private_impl.vtables[i];
     if (v->vtable_name == wuffs_base__hasher_u64__vtable_name) {
       const wuffs_base__hasher_u64__func_ptrs* func_ptrs =
           (const wuffs_base__hasher_u64__func_ptrs*)(v->function_pointers);
@@ -21430,7 +21420,6 @@ wuffs_base__hasher_u64__get_quirk_u64(
     } else if (v->vtable_name == NULL) {
       break;
     }
-    v++;
   }
 
   return 0;
@@ -21452,9 +21441,9 @@ wuffs_base__hasher_u64__set_quirk(
             : wuffs_base__error__initialize_not_called);
   }
 
-  const wuffs_base__vtable* v = &self->private_impl.first_vtable;
   int i;
-  for (i = 0; i < 63; i++) {
+  for (i = 0; i < 2; i++) {
+    const wuffs_base__vtable* v = &self->private_impl.vtables[i];
     if (v->vtable_name == wuffs_base__hasher_u64__vtable_name) {
       const wuffs_base__hasher_u64__func_ptrs* func_ptrs =
           (const wuffs_base__hasher_u64__func_ptrs*)(v->function_pointers);
@@ -21462,7 +21451,6 @@ wuffs_base__hasher_u64__set_quirk(
     } else if (v->vtable_name == NULL) {
       break;
     }
-    v++;
   }
 
   return wuffs_base__make_status(wuffs_base__error__bad_vtable);
@@ -21484,9 +21472,9 @@ wuffs_base__hasher_u64__set_quirk_bytes(
             : wuffs_base__error__initialize_not_called);
   }
 
-  const wuffs_base__vtable* v = &self->private_impl.first_vtable;
   int i;
-  for (i = 0; i < 63; i++) {
+  for (i = 0; i < 2; i++) {
+    const wuffs_base__vtable* v = &self->private_impl.vtables[i];
     if (v->vtable_name == wuffs_base__hasher_u64__vtable_name) {
       const wuffs_base__hasher_u64__func_ptrs* func_ptrs =
           (const wuffs_base__hasher_u64__func_ptrs*)(v->function_pointers);
@@ -21494,7 +21482,6 @@ wuffs_base__hasher_u64__set_quirk_bytes(
     } else if (v->vtable_name == NULL) {
       break;
     }
-    v++;
   }
 
   return wuffs_base__make_status(wuffs_base__error__bad_vtable);
@@ -21516,9 +21503,9 @@ wuffs_base__hasher_u64__set_quirk_u64(
             : wuffs_base__error__initialize_not_called);
   }
 
-  const wuffs_base__vtable* v = &self->private_impl.first_vtable;
   int i;
-  for (i = 0; i < 63; i++) {
+  for (i = 0; i < 2; i++) {
+    const wuffs_base__vtable* v = &self->private_impl.vtables[i];
     if (v->vtable_name == wuffs_base__hasher_u64__vtable_name) {
       const wuffs_base__hasher_u64__func_ptrs* func_ptrs =
           (const wuffs_base__hasher_u64__func_ptrs*)(v->function_pointers);
@@ -21526,7 +21513,6 @@ wuffs_base__hasher_u64__set_quirk_u64(
     } else if (v->vtable_name == NULL) {
       break;
     }
-    v++;
   }
 
   return wuffs_base__make_status(wuffs_base__error__bad_vtable);
@@ -21544,9 +21530,9 @@ wuffs_base__hasher_u64__update(
     return wuffs_base__make_empty_struct();
   }
 
-  const wuffs_base__vtable* v = &self->private_impl.first_vtable;
   int i;
-  for (i = 0; i < 63; i++) {
+  for (i = 0; i < 2; i++) {
+    const wuffs_base__vtable* v = &self->private_impl.vtables[i];
     if (v->vtable_name == wuffs_base__hasher_u64__vtable_name) {
       const wuffs_base__hasher_u64__func_ptrs* func_ptrs =
           (const wuffs_base__hasher_u64__func_ptrs*)(v->function_pointers);
@@ -21554,7 +21540,6 @@ wuffs_base__hasher_u64__update(
     } else if (v->vtable_name == NULL) {
       break;
     }
-    v++;
   }
 
   return wuffs_base__make_empty_struct();
@@ -21572,9 +21557,9 @@ wuffs_base__hasher_u64__update_u64(
     return 0;
   }
 
-  const wuffs_base__vtable* v = &self->private_impl.first_vtable;
   int i;
-  for (i = 0; i < 63; i++) {
+  for (i = 0; i < 2; i++) {
+    const wuffs_base__vtable* v = &self->private_impl.vtables[i];
     if (v->vtable_name == wuffs_base__hasher_u64__vtable_name) {
       const wuffs_base__hasher_u64__func_ptrs* func_ptrs =
           (const wuffs_base__hasher_u64__func_ptrs*)(v->function_pointers);
@@ -21582,7 +21567,6 @@ wuffs_base__hasher_u64__update_u64(
     } else if (v->vtable_name == NULL) {
       break;
     }
-    v++;
   }
 
   return 0;
@@ -21602,9 +21586,9 @@ wuffs_base__hasher_bitvec256__checksum_bitvec256(
     return wuffs_base__utility__make_bitvec256(0u, 0u, 0u, 0u);
   }
 
-  const wuffs_base__vtable* v = &self->private_impl.first_vtable;
   int i;
-  for (i = 0; i < 63; i++) {
+  for (i = 0; i < 2; i++) {
+    const wuffs_base__vtable* v = &self->private_impl.vtables[i];
     if (v->vtable_name == wuffs_base__hasher_bitvec256__vtable_name) {
       const wuffs_base__hasher_bitvec256__func_ptrs* func_ptrs =
           (const wuffs_base__hasher_bitvec256__func_ptrs*)(v->function_pointers);
@@ -21612,7 +21596,6 @@ wuffs_base__hasher_bitvec256__checksum_bitvec256(
     } else if (v->vtable_name == NULL) {
       break;
     }
-    v++;
   }
 
   return wuffs_base__utility__make_bitvec256(0u, 0u, 0u, 0u);
@@ -21631,9 +21614,9 @@ wuffs_base__hasher_bitvec256__get_quirk(
     return 0;
   }
 
-  const wuffs_base__vtable* v = &self->private_impl.first_vtable;
   int i;
-  for (i = 0; i < 63; i++) {
+  for (i = 0; i < 2; i++) {
+    const wuffs_base__vtable* v = &self->private_impl.vtables[i];
     if (v->vtable_name == wuffs_base__hasher_bitvec256__vtable_name) {
       const wuffs_base__hasher_bitvec256__func_ptrs* func_ptrs =
           (const wuffs_base__hasher_bitvec256__func_ptrs*)(v->function_pointers);
@@ -21641,7 +21624,6 @@ wuffs_base__hasher_bitvec256__get_quirk(
     } else if (v->vtable_name == NULL) {
       break;
     }
-    v++;
   }
 
   return 0;
@@ -21660,9 +21642,9 @@ wuffs_base__hasher_bitvec256__get_quirk_u64(
     return 0;
   }
 
-  const wuffs_base__vtable* v = &self->private_impl.first_vtable;
   int i;
-  for (i = 0; i < 63; i++) {
+  for (i = 0; i < 2; i++) {
+    const wuffs_base__vtable* v = &self->private_impl.vtables[i];
     if (v->vtable_name == wuffs_base__hasher_bitvec256__vtable_name) {
       const wuffs_base__hasher_bitvec256__func_ptrs* func_ptrs =
           (const wuffs_base__hasher_bitvec256__func_ptrs*)(v->function_pointers);
@@ -21670,7 +21652,6 @@ wuffs_base__hasher_bitvec256__get_quirk_u64(
     } else if (v->vtable_name == NULL) {
       break;
     }
-    v++;
   }
 
   return 0;
@@ -21692,9 +21673,9 @@ wuffs_base__hasher_bitvec256__set_quirk(
             : wuffs_base__error__initialize_not_called);
   }
 
-  const wuffs_base__vtable* v = &self->private_impl.first_vtable;
   int i;
-  for (i = 0; i < 63; i++) {
+  for (i = 0; i < 2; i++) {
+    const wuffs_base__vtable* v = &self->private_impl.vtables[i];
     if (v->vtable_name == wuffs_base__hasher_bitvec256__vtable_name) {
       const wuffs_base__hasher_bitvec256__func_ptrs* func_ptrs =
           (const wuffs_base__hasher_bitvec256__func_ptrs*)(v->function_pointers);
@@ -21702,7 +21683,6 @@ wuffs_base__hasher_bitvec256__set_quirk(
     } else if (v->vtable_name == NULL) {
       break;
     }
-    v++;
   }
 
   return wuffs_base__make_status(wuffs_base__error__bad_vtable);
@@ -21724,9 +21704,9 @@ wuffs_base__hasher_bitvec256__set_quirk_bytes(
             : wuffs_base__error__initialize_not_called);
   }
 
-  const wuffs_base__vtable* v = &self->private_impl.first_vtable;
   int i;
-  for (i = 0; i < 63; i++) {
+  for (i = 0; i < 2; i++) {
+    const wuffs_base__vtable* v = &self->private_impl.vtables[i];
     if (v->vtable_name == wuffs_base__hasher_bitvec256__vtable_name) {
       const wuffs_base__hasher_bitvec256__func_ptrs* func_ptrs =
           (const wuffs_base__hasher_bitvec256__func_ptrs*)(v->function_pointers);
@@ -21734,7 +21714,6 @@ wuffs_base__hasher_bitvec256__set_quirk_bytes(
     } else if (v->vtable_name == NULL) {
       break;
     }
-    v++;
   }
 
   return wuffs_base__make_status(wuffs_base__error__bad_vtable);
@@ -21756,9 +21735,9 @@ wuffs_base__hasher_bitvec256__set_quirk_u64(
             : wuffs_base__error__initialize_not_called);
   }
 
-  const wuffs_base__vtable* v = &self->private_impl.first_vtable;
   int i;
-  for (i = 0; i < 63; i++) {
+  for (i = 0; i < 2; i++) {
+    const wuffs_base__vtable* v = &self->private_impl.vtables[i];
     if (v->vtable_name == wuffs_base__hasher_bitvec256__vtable_name) {
       const wuffs_base__hasher_bitvec256__func_ptrs* func_ptrs =
           (const wuffs_base__hasher_bitvec256__func_ptrs*)(v->function_pointers);
@@ -21766,7 +21745,6 @@ wuffs_base__hasher_bitvec256__set_quirk_u64(
     } else if (v->vtable_name == NULL) {
       break;
     }
-    v++;
   }
 
   return wuffs_base__make_status(wuffs_base__error__bad_vtable);
@@ -21784,9 +21762,9 @@ wuffs_base__hasher_bitvec256__update(
     return wuffs_base__make_empty_struct();
   }
 
-  const wuffs_base__vtable* v = &self->private_impl.first_vtable;
   int i;
-  for (i = 0; i < 63; i++) {
+  for (i = 0; i < 2; i++) {
+    const wuffs_base__vtable* v = &self->private_impl.vtables[i];
     if (v->vtable_name == wuffs_base__hasher_bitvec256__vtable_name) {
       const wuffs_base__hasher_bitvec256__func_ptrs* func_ptrs =
           (const wuffs_base__hasher_bitvec256__func_ptrs*)(v->function_pointers);
@@ -21794,7 +21772,6 @@ wuffs_base__hasher_bitvec256__update(
     } else if (v->vtable_name == NULL) {
       break;
     }
-    v++;
   }
 
   return wuffs_base__make_empty_struct();
@@ -21812,9 +21789,9 @@ wuffs_base__hasher_bitvec256__update_bitvec256(
     return wuffs_base__utility__make_bitvec256(0u, 0u, 0u, 0u);
   }
 
-  const wuffs_base__vtable* v = &self->private_impl.first_vtable;
   int i;
-  for (i = 0; i < 63; i++) {
+  for (i = 0; i < 2; i++) {
+    const wuffs_base__vtable* v = &self->private_impl.vtables[i];
     if (v->vtable_name == wuffs_base__hasher_bitvec256__vtable_name) {
       const wuffs_base__hasher_bitvec256__func_ptrs* func_ptrs =
           (const wuffs_base__hasher_bitvec256__func_ptrs*)(v->function_pointers);
@@ -21822,7 +21799,6 @@ wuffs_base__hasher_bitvec256__update_bitvec256(
     } else if (v->vtable_name == NULL) {
       break;
     }
-    v++;
   }
 
   return wuffs_base__utility__make_bitvec256(0u, 0u, 0u, 0u);
@@ -21849,9 +21825,9 @@ wuffs_base__image_decoder__decode_frame(
             : wuffs_base__error__initialize_not_called);
   }
 
-  const wuffs_base__vtable* v = &self->private_impl.first_vtable;
   int i;
-  for (i = 0; i < 63; i++) {
+  for (i = 0; i < 2; i++) {
+    const wuffs_base__vtable* v = &self->private_impl.vtables[i];
     if (v->vtable_name == wuffs_base__image_decoder__vtable_name) {
       const wuffs_base__image_decoder__func_ptrs* func_ptrs =
           (const wuffs_base__image_decoder__func_ptrs*)(v->function_pointers);
@@ -21859,7 +21835,6 @@ wuffs_base__image_decoder__decode_frame(
     } else if (v->vtable_name == NULL) {
       break;
     }
-    v++;
   }
 
   return wuffs_base__make_status(wuffs_base__error__bad_vtable);
@@ -21881,9 +21856,9 @@ wuffs_base__image_decoder__decode_frame_config(
             : wuffs_base__error__initialize_not_called);
   }
 
-  const wuffs_base__vtable* v = &self->private_impl.first_vtable;
   int i;
-  for (i = 0; i < 63; i++) {
+  for (i = 0; i < 2; i++) {
+    const wuffs_base__vtable* v = &self->private_impl.vtables[i];
     if (v->vtable_name == wuffs_base__image_decoder__vtable_name) {
       const wuffs_base__image_decoder__func_ptrs* func_ptrs =
           (const wuffs_base__image_decoder__func_ptrs*)(v->function_pointers);
@@ -21891,7 +21866,6 @@ wuffs_base__image_decoder__decode_frame_config(
     } else if (v->vtable_name == NULL) {
       break;
     }
-    v++;
   }
 
   return wuffs_base__make_status(wuffs_base__error__bad_vtable);
@@ -21913,9 +21887,9 @@ wuffs_base__image_decoder__decode_image_config(
             : wuffs_base__error__initialize_not_called);
   }
 
-  const wuffs_base__vtable* v = &self->private_impl.first_vtable;
   int i;
-  for (i = 0; i < 63; i++) {
+  for (i = 0; i < 2; i++) {
+    const wuffs_base__vtable* v = &self->private_impl.vtables[i];
     if (v->vtable_name == wuffs_base__image_decoder__vtable_name) {
       const wuffs_base__image_decoder__func_ptrs* func_ptrs =
           (const wuffs_base__image_decoder__func_ptrs*)(v->function_pointers);
@@ -21923,7 +21897,6 @@ wuffs_base__image_decoder__decode_image_config(
     } else if (v->vtable_name == NULL) {
       break;
     }
-    v++;
   }
 
   return wuffs_base__make_status(wuffs_base__error__bad_vtable);
@@ -21941,9 +21914,9 @@ wuffs_base__image_decoder__frame_dirty_rect(
     return wuffs_base__utility__empty_rect_ie_u32();
   }
 
-  const wuffs_base__vtable* v = &self->private_impl.first_vtable;
   int i;
-  for (i = 0; i < 63; i++) {
+  for (i = 0; i < 2; i++) {
+    const wuffs_base__vtable* v = &self->private_impl.vtables[i];
     if (v->vtable_name == wuffs_base__image_decoder__vtable_name) {
       const wuffs_base__image_decoder__func_ptrs* func_ptrs =
           (const wuffs_base__image_decoder__func_ptrs*)(v->function_pointers);
@@ -21951,7 +21924,6 @@ wuffs_base__image_decoder__frame_dirty_rect(
     } else if (v->vtable_name == NULL) {
       break;
     }
-    v++;
   }
 
   return wuffs_base__utility__empty_rect_ie_u32();
@@ -21970,9 +21942,9 @@ wuffs_base__image_decoder__get_quirk(
     return 0;
   }
 
-  const wuffs_base__vtable* v = &self->private_impl.first_vtable;
   int i;
-  for (i = 0; i < 63; i++) {
+  for (i = 0; i < 2; i++) {
+    const wuffs_base__vtable* v = &self->private_impl.vtables[i];
     if (v->vtable_name == wuffs_base__image_decoder__vtable_name) {
       const wuffs_base__image_decoder__func_ptrs* func_ptrs =
           (const wuffs_base__image_decoder__func_ptrs*)(v->function_pointers);
@@ -21980,7 +21952,6 @@ wuffs_base__image_decoder__get_quirk(
     } else if (v->vtable_name == NULL) {
       break;
     }
-    v++;
   }
 
   return 0;
@@ -21999,9 +21970,9 @@ wuffs_base__image_decoder__get_quirk_u64(
     return 0;
   }
 
-  const wuffs_base__vtable* v = &self->private_impl.first_vtable;
   int i;
-  for (i = 0; i < 63; i++) {
+  for (i = 0; i < 2; i++) {
+    const wuffs_base__vtable* v = &self->private_impl.vtables[i];
     if (v->vtable_name == wuffs_base__image_decoder__vtable_name) {
       const wuffs_base__image_decoder__func_ptrs* func_ptrs =
           (const wuffs_base__image_decoder__func_ptrs*)(v->function_pointers);
@@ -22009,7 +21980,6 @@ wuffs_base__image_decoder__get_quirk_u64(
     } else if (v->vtable_name == NULL) {
       break;
     }
-    v++;
   }
 
   return 0;
@@ -22027,9 +21997,9 @@ wuffs_base__image_decoder__num_animation_loops(
     return 0;
   }
 
-  const wuffs_base__vtable* v = &self->private_impl.first_vtable;
   int i;
-  for (i = 0; i < 63; i++) {
+  for (i = 0; i < 2; i++) {
+    const wuffs_base__vtable* v = &self->private_impl.vtables[i];
     if (v->vtable_name == wuffs_base__image_decoder__vtable_name) {
       const wuffs_base__image_decoder__func_ptrs* func_ptrs =
           (const wuffs_base__image_decoder__func_ptrs*)(v->function_pointers);
@@ -22037,7 +22007,6 @@ wuffs_base__image_decoder__num_animation_loops(
     } else if (v->vtable_name == NULL) {
       break;
     }
-    v++;
   }
 
   return 0;
@@ -22055,9 +22024,9 @@ wuffs_base__image_decoder__num_decoded_frame_configs(
     return 0;
   }
 
-  const wuffs_base__vtable* v = &self->private_impl.first_vtable;
   int i;
-  for (i = 0; i < 63; i++) {
+  for (i = 0; i < 2; i++) {
+    const wuffs_base__vtable* v = &self->private_impl.vtables[i];
     if (v->vtable_name == wuffs_base__image_decoder__vtable_name) {
       const wuffs_base__image_decoder__func_ptrs* func_ptrs =
           (const wuffs_base__image_decoder__func_ptrs*)(v->function_pointers);
@@ -22065,7 +22034,6 @@ wuffs_base__image_decoder__num_decoded_frame_configs(
     } else if (v->vtable_name == NULL) {
       break;
     }
-    v++;
   }
 
   return 0;
@@ -22083,9 +22051,9 @@ wuffs_base__image_decoder__num_decoded_frames(
     return 0;
   }
 
-  const wuffs_base__vtable* v = &self->private_impl.first_vtable;
   int i;
-  for (i = 0; i < 63; i++) {
+  for (i = 0; i < 2; i++) {
+    const wuffs_base__vtable* v = &self->private_impl.vtables[i];
     if (v->vtable_name == wuffs_base__image_decoder__vtable_name) {
       const wuffs_base__image_decoder__func_ptrs* func_ptrs =
           (const wuffs_base__image_decoder__func_ptrs*)(v->function_pointers);
@@ -22093,7 +22061,6 @@ wuffs_base__image_decoder__num_decoded_frames(
     } else if (v->vtable_name == NULL) {
       break;
     }
-    v++;
   }
 
   return 0;
@@ -22115,9 +22082,9 @@ wuffs_base__image_decoder__restart_frame(
             : wuffs_base__error__initialize_not_called);
   }
 
-  const wuffs_base__vtable* v = &self->private_impl.first_vtable;
   int i;
-  for (i = 0; i < 63; i++) {
+  for (i = 0; i < 2; i++) {
+    const wuffs_base__vtable* v = &self->private_impl.vtables[i];
     if (v->vtable_name == wuffs_base__image_decoder__vtable_name) {
       const wuffs_base__image_decoder__func_ptrs* func_ptrs =
           (const wuffs_base__image_decoder__func_ptrs*)(v->function_pointers);
@@ -22125,7 +22092,6 @@ wuffs_base__image_decoder__restart_frame(
     } else if (v->vtable_name == NULL) {
       break;
     }
-    v++;
   }
 
   return wuffs_base__make_status(wuffs_base__error__bad_vtable);
@@ -22147,9 +22113,9 @@ wuffs_base__image_decoder__set_quirk(
             : wuffs_base__error__initialize_not_called);
   }
 
-  const wuffs_base__vtable* v = &self->private_impl.first_vtable;
   int i;
-  for (i = 0; i < 63; i++) {
+  for (i = 0; i < 2; i++) {
+    const wuffs_base__vtable* v = &self->private_impl.vtables[i];
     if (v->vtable_name == wuffs_base__image_decoder__vtable_name) {
       const wuffs_base__image_decoder__func_ptrs* func_ptrs =
           (const wuffs_base__image_decoder__func_ptrs*)(v->function_pointers);
@@ -22157,7 +22123,6 @@ wuffs_base__image_decoder__set_quirk(
     } else if (v->vtable_name == NULL) {
       break;
     }
-    v++;
   }
 
   return wuffs_base__make_status(wuffs_base__error__bad_vtable);
@@ -22179,9 +22144,9 @@ wuffs_base__image_decoder__set_quirk_bytes(
             : wuffs_base__error__initialize_not_called);
   }
 
-  const wuffs_base__vtable* v = &self->private_impl.first_vtable;
   int i;
-  for (i = 0; i < 63; i++) {
+  for (i = 0; i < 2; i++) {
+    const wuffs_base__vtable* v = &self->private_impl.vtables[i];
     if (v->vtable_name == wuffs_base__image_decoder__vtable_name) {
       const wuffs_base__image_decoder__func_ptrs* func_ptrs =
           (const wuffs_base__image_decoder__func_ptrs*)(v->function_pointers);
@@ -22189,7 +22154,6 @@ wuffs_base__image_decoder__set_quirk_bytes(
     } else if (v->vtable_name == NULL) {
       break;
     }
-    v++;
   }
 
   return wuffs_base__make_status(wuffs_base__error__bad_vtable);
@@ -22211,9 +22175,9 @@ wuffs_base__image_decoder__set_quirk_u64(
             : wuffs_base__error__initialize_not_called);
   }
 
-  const wuffs_base__vtable* v = &self->private_impl.first_vtable;
   int i;
-  for (i = 0; i < 63; i++) {
+  for (i = 0; i < 2; i++) {
+    const wuffs_base__vtable* v = &self->private_impl.vtables[i];
     if (v->vtable_name == wuffs_base__image_decoder__vtable_name) {
       const wuffs_base__image_decoder__func_ptrs* func_ptrs =
           (const wuffs_base__image_decoder__func_ptrs*)(v->function_pointers);
@@ -22221,7 +22185,6 @@ wuffs_base__image_decoder__set_quirk_u64(
     } else if (v->vtable_name == NULL) {
       break;
     }
-    v++;
   }
 
   return wuffs_base__make_status(wuffs_base__error__bad_vtable);
@@ -22240,9 +22203,9 @@ wuffs_base__image_decoder__set_report_metadata(
     return wuffs_base__make_empty_struct();
   }
 
-  const wuffs_base__vtable* v = &self->private_impl.first_vtable;
   int i;
-  for (i = 0; i < 63; i++) {
+  for (i = 0; i < 2; i++) {
+    const wuffs_base__vtable* v = &self->private_impl.vtables[i];
     if (v->vtable_name == wuffs_base__image_decoder__vtable_name) {
       const wuffs_base__image_decoder__func_ptrs* func_ptrs =
           (const wuffs_base__image_decoder__func_ptrs*)(v->function_pointers);
@@ -22250,7 +22213,6 @@ wuffs_base__image_decoder__set_report_metadata(
     } else if (v->vtable_name == NULL) {
       break;
     }
-    v++;
   }
 
   return wuffs_base__make_empty_struct();
@@ -22273,9 +22235,9 @@ wuffs_base__image_decoder__tell_me_more(
             : wuffs_base__error__initialize_not_called);
   }
 
-  const wuffs_base__vtable* v = &self->private_impl.first_vtable;
   int i;
-  for (i = 0; i < 63; i++) {
+  for (i = 0; i < 2; i++) {
+    const wuffs_base__vtable* v = &self->private_impl.vtables[i];
     if (v->vtable_name == wuffs_base__image_decoder__vtable_name) {
       const wuffs_base__image_decoder__func_ptrs* func_ptrs =
           (const wuffs_base__image_decoder__func_ptrs*)(v->function_pointers);
@@ -22283,7 +22245,6 @@ wuffs_base__image_decoder__tell_me_more(
     } else if (v->vtable_name == NULL) {
       break;
     }
-    v++;
   }
 
   return wuffs_base__make_status(wuffs_base__error__bad_vtable);
@@ -22301,9 +22262,9 @@ wuffs_base__image_decoder__workbuf_len(
     return wuffs_base__utility__empty_range_ii_u64();
   }
 
-  const wuffs_base__vtable* v = &self->private_impl.first_vtable;
   int i;
-  for (i = 0; i < 63; i++) {
+  for (i = 0; i < 2; i++) {
+    const wuffs_base__vtable* v = &self->private_impl.vtables[i];
     if (v->vtable_name == wuffs_base__image_decoder__vtable_name) {
       const wuffs_base__image_decoder__func_ptrs* func_ptrs =
           (const wuffs_base__image_decoder__func_ptrs*)(v->function_pointers);
@@ -22311,7 +22272,6 @@ wuffs_base__image_decoder__workbuf_len(
     } else if (v->vtable_name == NULL) {
       break;
     }
-    v++;
   }
 
   return wuffs_base__utility__empty_range_ii_u64();
@@ -22331,9 +22291,9 @@ wuffs_base__io_transformer__dst_history_retain_length(
     return wuffs_base__utility__make_optional_u63(false, 0u);
   }
 
-  const wuffs_base__vtable* v = &self->private_impl.first_vtable;
   int i;
-  for (i = 0; i < 63; i++) {
+  for (i = 0; i < 2; i++) {
+    const wuffs_base__vtable* v = &self->private_impl.vtables[i];
     if (v->vtable_name == wuffs_base__io_transformer__vtable_name) {
       const wuffs_base__io_transformer__func_ptrs* func_ptrs =
           (const wuffs_base__io_transformer__func_ptrs*)(v->function_pointers);
@@ -22341,7 +22301,6 @@ wuffs_base__io_transformer__dst_history_retain_length(
     } else if (v->vtable_name == NULL) {
       break;
     }
-    v++;
   }
 
   return wuffs_base__utility__make_optional_u63(false, 0u);
@@ -22360,9 +22319,9 @@ wuffs_base__io_transformer__get_quirk(
     return 0;
   }
 
-  const wuffs_base__vtable* v = &self->private_impl.first_vtable;
   int i;
-  for (i = 0; i < 63; i++) {
+  for (i = 0; i < 2; i++) {
+    const wuffs_base__vtable* v = &self->private_impl.vtables[i];
     if (v->vtable_name == wuffs_base__io_transformer__vtable_name) {
       const wuffs_base__io_transformer__func_ptrs* func_ptrs =
           (const wuffs_base__io_transformer__func_ptrs*)(v->function_pointers);
@@ -22370,7 +22329,6 @@ wuffs_base__io_transformer__get_quirk(
     } else if (v->vtable_name == NULL) {
       break;
     }
-    v++;
   }
 
   return 0;
@@ -22389,9 +22347,9 @@ wuffs_base__io_transformer__get_quirk_u64(
     return 0;
   }
 
-  const wuffs_base__vtable* v = &self->private_impl.first_vtable;
   int i;
-  for (i = 0; i < 63; i++) {
+  for (i = 0; i < 2; i++) {
+    const wuffs_base__vtable* v = &self->private_impl.vtables[i];
     if (v->vtable_name == wuffs_base__io_transformer__vtable_name) {
       const wuffs_base__io_transformer__func_ptrs* func_ptrs =
           (const wuffs_base__io_transformer__func_ptrs*)(v->function_pointers);
@@ -22399,7 +22357,6 @@ wuffs_base__io_transformer__get_quirk_u64(
     } else if (v->vtable_name == NULL) {
       break;
     }
-    v++;
   }
 
   return 0;
@@ -22421,9 +22378,9 @@ wuffs_base__io_transformer__set_quirk(
             : wuffs_base__error__initialize_not_called);
   }
 
-  const wuffs_base__vtable* v = &self->private_impl.first_vtable;
   int i;
-  for (i = 0; i < 63; i++) {
+  for (i = 0; i < 2; i++) {
+    const wuffs_base__vtable* v = &self->private_impl.vtables[i];
     if (v->vtable_name == wuffs_base__io_transformer__vtable_name) {
       const wuffs_base__io_transformer__func_ptrs* func_ptrs =
           (const wuffs_base__io_transformer__func_ptrs*)(v->function_pointers);
@@ -22431,7 +22388,6 @@ wuffs_base__io_transformer__set_quirk(
     } else if (v->vtable_name == NULL) {
       break;
     }
-    v++;
   }
 
   return wuffs_base__make_status(wuffs_base__error__bad_vtable);
@@ -22453,9 +22409,9 @@ wuffs_base__io_transformer__set_quirk_bytes(
             : wuffs_base__error__initialize_not_called);
   }
 
-  const wuffs_base__vtable* v = &self->private_impl.first_vtable;
   int i;
-  for (i = 0; i < 63; i++) {
+  for (i = 0; i < 2; i++) {
+    const wuffs_base__vtable* v = &self->private_impl.vtables[i];
     if (v->vtable_name == wuffs_base__io_transformer__vtable_name) {
       const wuffs_base__io_transformer__func_ptrs* func_ptrs =
           (const wuffs_base__io_transformer__func_ptrs*)(v->function_pointers);
@@ -22463,7 +22419,6 @@ wuffs_base__io_transformer__set_quirk_bytes(
     } else if (v->vtable_name == NULL) {
       break;
     }
-    v++;
   }
 
   return wuffs_base__make_status(wuffs_base__error__bad_vtable);
@@ -22485,9 +22440,9 @@ wuffs_base__io_transformer__set_quirk_u64(
             : wuffs_base__error__initialize_not_called);
   }
 
-  const wuffs_base__vtable* v = &self->private_impl.first_vtable;
   int i;
-  for (i = 0; i < 63; i++) {
+  for (i = 0; i < 2; i++) {
+    const wuffs_base__vtable* v = &self->private_impl.vtables[i];
     if (v->vtable_name == wuffs_base__io_transformer__vtable_name) {
       const wuffs_base__io_transformer__func_ptrs* func_ptrs =
           (const wuffs_base__io_transformer__func_ptrs*)(v->function_pointers);
@@ -22495,7 +22450,6 @@ wuffs_base__io_transformer__set_quirk_u64(
     } else if (v->vtable_name == NULL) {
       break;
     }
-    v++;
   }
 
   return wuffs_base__make_status(wuffs_base__error__bad_vtable);
@@ -22518,9 +22472,9 @@ wuffs_base__io_transformer__transform_io(
             : wuffs_base__error__initialize_not_called);
   }
 
-  const wuffs_base__vtable* v = &self->private_impl.first_vtable;
   int i;
-  for (i = 0; i < 63; i++) {
+  for (i = 0; i < 2; i++) {
+    const wuffs_base__vtable* v = &self->private_impl.vtables[i];
     if (v->vtable_name == wuffs_base__io_transformer__vtable_name) {
       const wuffs_base__io_transformer__func_ptrs* func_ptrs =
           (const wuffs_base__io_transformer__func_ptrs*)(v->function_pointers);
@@ -22528,7 +22482,6 @@ wuffs_base__io_transformer__transform_io(
     } else if (v->vtable_name == NULL) {
       break;
     }
-    v++;
   }
 
   return wuffs_base__make_status(wuffs_base__error__bad_vtable);
@@ -22546,9 +22499,9 @@ wuffs_base__io_transformer__workbuf_len(
     return wuffs_base__utility__empty_range_ii_u64();
   }
 
-  const wuffs_base__vtable* v = &self->private_impl.first_vtable;
   int i;
-  for (i = 0; i < 63; i++) {
+  for (i = 0; i < 2; i++) {
+    const wuffs_base__vtable* v = &self->private_impl.vtables[i];
     if (v->vtable_name == wuffs_base__io_transformer__vtable_name) {
       const wuffs_base__io_transformer__func_ptrs* func_ptrs =
           (const wuffs_base__io_transformer__func_ptrs*)(v->function_pointers);
@@ -22556,7 +22509,6 @@ wuffs_base__io_transformer__workbuf_len(
     } else if (v->vtable_name == NULL) {
       break;
     }
-    v++;
   }
 
   return wuffs_base__utility__empty_range_ii_u64();
@@ -22581,9 +22533,9 @@ wuffs_base__token_decoder__decode_tokens(
             : wuffs_base__error__initialize_not_called);
   }
 
-  const wuffs_base__vtable* v = &self->private_impl.first_vtable;
   int i;
-  for (i = 0; i < 63; i++) {
+  for (i = 0; i < 2; i++) {
+    const wuffs_base__vtable* v = &self->private_impl.vtables[i];
     if (v->vtable_name == wuffs_base__token_decoder__vtable_name) {
       const wuffs_base__token_decoder__func_ptrs* func_ptrs =
           (const wuffs_base__token_decoder__func_ptrs*)(v->function_pointers);
@@ -22591,7 +22543,6 @@ wuffs_base__token_decoder__decode_tokens(
     } else if (v->vtable_name == NULL) {
       break;
     }
-    v++;
   }
 
   return wuffs_base__make_status(wuffs_base__error__bad_vtable);
@@ -22610,9 +22561,9 @@ wuffs_base__token_decoder__get_quirk(
     return 0;
   }
 
-  const wuffs_base__vtable* v = &self->private_impl.first_vtable;
   int i;
-  for (i = 0; i < 63; i++) {
+  for (i = 0; i < 2; i++) {
+    const wuffs_base__vtable* v = &self->private_impl.vtables[i];
     if (v->vtable_name == wuffs_base__token_decoder__vtable_name) {
       const wuffs_base__token_decoder__func_ptrs* func_ptrs =
           (const wuffs_base__token_decoder__func_ptrs*)(v->function_pointers);
@@ -22620,7 +22571,6 @@ wuffs_base__token_decoder__get_quirk(
     } else if (v->vtable_name == NULL) {
       break;
     }
-    v++;
   }
 
   return 0;
@@ -22639,9 +22589,9 @@ wuffs_base__token_decoder__get_quirk_u64(
     return 0;
   }
 
-  const wuffs_base__vtable* v = &self->private_impl.first_vtable;
   int i;
-  for (i = 0; i < 63; i++) {
+  for (i = 0; i < 2; i++) {
+    const wuffs_base__vtable* v = &self->private_impl.vtables[i];
     if (v->vtable_name == wuffs_base__token_decoder__vtable_name) {
       const wuffs_base__token_decoder__func_ptrs* func_ptrs =
           (const wuffs_base__token_decoder__func_ptrs*)(v->function_pointers);
@@ -22649,7 +22599,6 @@ wuffs_base__token_decoder__get_quirk_u64(
     } else if (v->vtable_name == NULL) {
       break;
     }
-    v++;
   }
 
   return 0;
@@ -22671,9 +22620,9 @@ wuffs_base__token_decoder__set_quirk(
             : wuffs_base__error__initialize_not_called);
   }
 
-  const wuffs_base__vtable* v = &self->private_impl.first_vtable;
   int i;
-  for (i = 0; i < 63; i++) {
+  for (i = 0; i < 2; i++) {
+    const wuffs_base__vtable* v = &self->private_impl.vtables[i];
     if (v->vtable_name == wuffs_base__token_decoder__vtable_name) {
       const wuffs_base__token_decoder__func_ptrs* func_ptrs =
           (const wuffs_base__token_decoder__func_ptrs*)(v->function_pointers);
@@ -22681,7 +22630,6 @@ wuffs_base__token_decoder__set_quirk(
     } else if (v->vtable_name == NULL) {
       break;
     }
-    v++;
   }
 
   return wuffs_base__make_status(wuffs_base__error__bad_vtable);
@@ -22703,9 +22651,9 @@ wuffs_base__token_decoder__set_quirk_bytes(
             : wuffs_base__error__initialize_not_called);
   }
 
-  const wuffs_base__vtable* v = &self->private_impl.first_vtable;
   int i;
-  for (i = 0; i < 63; i++) {
+  for (i = 0; i < 2; i++) {
+    const wuffs_base__vtable* v = &self->private_impl.vtables[i];
     if (v->vtable_name == wuffs_base__token_decoder__vtable_name) {
       const wuffs_base__token_decoder__func_ptrs* func_ptrs =
           (const wuffs_base__token_decoder__func_ptrs*)(v->function_pointers);
@@ -22713,7 +22661,6 @@ wuffs_base__token_decoder__set_quirk_bytes(
     } else if (v->vtable_name == NULL) {
       break;
     }
-    v++;
   }
 
   return wuffs_base__make_status(wuffs_base__error__bad_vtable);
@@ -22735,9 +22682,9 @@ wuffs_base__token_decoder__set_quirk_u64(
             : wuffs_base__error__initialize_not_called);
   }
 
-  const wuffs_base__vtable* v = &self->private_impl.first_vtable;
   int i;
-  for (i = 0; i < 63; i++) {
+  for (i = 0; i < 2; i++) {
+    const wuffs_base__vtable* v = &self->private_impl.vtables[i];
     if (v->vtable_name == wuffs_base__token_decoder__vtable_name) {
       const wuffs_base__token_decoder__func_ptrs* func_ptrs =
           (const wuffs_base__token_decoder__func_ptrs*)(v->function_pointers);
@@ -22745,7 +22692,6 @@ wuffs_base__token_decoder__set_quirk_u64(
     } else if (v->vtable_name == NULL) {
       break;
     }
-    v++;
   }
 
   return wuffs_base__make_status(wuffs_base__error__bad_vtable);
@@ -22763,9 +22709,9 @@ wuffs_base__token_decoder__workbuf_len(
     return wuffs_base__utility__empty_range_ii_u64();
   }
 
-  const wuffs_base__vtable* v = &self->private_impl.first_vtable;
   int i;
-  for (i = 0; i < 63; i++) {
+  for (i = 0; i < 2; i++) {
+    const wuffs_base__vtable* v = &self->private_impl.vtables[i];
     if (v->vtable_name == wuffs_base__token_decoder__vtable_name) {
       const wuffs_base__token_decoder__func_ptrs* func_ptrs =
           (const wuffs_base__token_decoder__func_ptrs*)(v->function_pointers);
@@ -22773,7 +22719,6 @@ wuffs_base__token_decoder__workbuf_len(
     } else if (v->vtable_name == NULL) {
       break;
     }
-    v++;
   }
 
   return wuffs_base__utility__empty_range_ii_u64();
@@ -33395,7 +33340,9 @@ wuffs_private_impl__swizzle_transparent_black_src(
   if (n > num_pixels) {
     n = num_pixels;
   }
-  memset(dst_ptr, 0, ((size_t)(n * dst_pixfmt_bytes_per_pixel)));
+  if (n > 0) {  // dst_ptr can be NULL if n is zero.
+    memset(dst_ptr, 0, ((size_t)(n * dst_pixfmt_bytes_per_pixel)));
+  }
   return n;
 }
 
@@ -36537,19 +36484,23 @@ wuffs_base__pixel_swizzler__swizzle_ycck(
     uint8_t ycc_model,
     uint8_t ycc_upsampling,
     wuffs_base__slice_u8 scratch_buffer_2k) {
+  // The 0x10008 = 65544 limit is 0xFFFF rounded up to a multiple of 24. With a
+  // sampling factor of 3, std/jpeg pads widths and heights to a multiple of 24.
   if (!p) {
     return wuffs_base__make_status(wuffs_base__error__bad_receiver);
   } else if (!dst ||                                                    //
+             (x_min_incl > 0xFFFFu) ||                                  //
              (x_max_excl > 0xFFFFu) ||                                  //
+             (y_min_incl > 0xFFFFu) ||                                  //
              (y_max_excl > 0xFFFFu) ||                                  //
-             (width0 > 0x10000u) ||                                     //
-             (width1 > 0x10000u) ||                                     //
-             (width2 > 0x10000u) ||                                     //
-             (width3 > 0x10000u) ||                                     //
-             (height0 > 0x10000u) ||                                    //
-             (height1 > 0x10000u) ||                                    //
-             (height2 > 0x10000u) ||                                    //
-             (height3 > 0x10000u) ||                                    //
+             (width0 > 0x10008u) ||                                     //
+             (width1 > 0x10008u) ||                                     //
+             (width2 > 0x10008u) ||                                     //
+             (width3 > 0x10008u) ||                                     //
+             (height0 > 0x10008u) ||                                    //
+             (height1 > 0x10008u) ||                                    //
+             (height2 > 0x10008u) ||                                    //
+             (height3 > 0x10008u) ||                                    //
              (src0.len < wuffs_private_impl__swizzle_flattened_length(  //
                              width0, height0, stride0)) ||              //
              (src1.len < wuffs_private_impl__swizzle_flattened_length(  //
@@ -37869,26 +37820,90 @@ wuffs_adler32__hasher__up_x86_sse42(
 
 // ---------------- VTables
 
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC uint32_t
+wuffs_adler32__hasher__checksum_u32__vtable_trampoline(
+    const void* self) {
+  return wuffs_adler32__hasher__checksum_u32(
+      (const wuffs_adler32__hasher*)self);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC uint64_t
+wuffs_adler32__hasher__get_quirk__vtable_trampoline(
+    const void* self,
+    uint32_t a_key) {
+  return wuffs_adler32__hasher__get_quirk(
+      (const wuffs_adler32__hasher*)self, a_key);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC uint64_t
+wuffs_adler32__hasher__get_quirk_u64__vtable_trampoline(
+    const void* self,
+    uint32_t a_key) {
+  return wuffs_adler32__hasher__get_quirk_u64(
+      (const wuffs_adler32__hasher*)self, a_key);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_adler32__hasher__set_quirk__vtable_trampoline(
+    void* self,
+    uint32_t a_key,
+    uint64_t a_value) {
+  return wuffs_adler32__hasher__set_quirk(
+      (wuffs_adler32__hasher*)self, a_key, a_value);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_adler32__hasher__set_quirk_bytes__vtable_trampoline(
+    void* self,
+    uint32_t a_key,
+    wuffs_base__slice_u8 a_value) {
+  return wuffs_adler32__hasher__set_quirk_bytes(
+      (wuffs_adler32__hasher*)self, a_key, a_value);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_adler32__hasher__set_quirk_u64__vtable_trampoline(
+    void* self,
+    uint32_t a_key,
+    uint64_t a_value) {
+  return wuffs_adler32__hasher__set_quirk_u64(
+      (wuffs_adler32__hasher*)self, a_key, a_value);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__empty_struct
+wuffs_adler32__hasher__update__vtable_trampoline(
+    void* self,
+    wuffs_base__slice_u8 a_x) {
+  return wuffs_adler32__hasher__update(
+      (wuffs_adler32__hasher*)self, a_x);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC uint32_t
+wuffs_adler32__hasher__update_u32__vtable_trampoline(
+    void* self,
+    wuffs_base__slice_u8 a_x) {
+  return wuffs_adler32__hasher__update_u32(
+      (wuffs_adler32__hasher*)self, a_x);
+}
+
 const wuffs_base__hasher_u32__func_ptrs
 wuffs_adler32__hasher__func_ptrs_for__wuffs_base__hasher_u32 = {
-  (uint32_t(*)(const void*))(&wuffs_adler32__hasher__checksum_u32),
-  (uint64_t(*)(const void*,
-      uint32_t))(&wuffs_adler32__hasher__get_quirk),
-  (uint64_t(*)(const void*,
-      uint32_t))(&wuffs_adler32__hasher__get_quirk_u64),
-  (wuffs_base__status(*)(void*,
-      uint32_t,
-      uint64_t))(&wuffs_adler32__hasher__set_quirk),
-  (wuffs_base__status(*)(void*,
-      uint32_t,
-      wuffs_base__slice_u8))(&wuffs_adler32__hasher__set_quirk_bytes),
-  (wuffs_base__status(*)(void*,
-      uint32_t,
-      uint64_t))(&wuffs_adler32__hasher__set_quirk_u64),
-  (wuffs_base__empty_struct(*)(void*,
-      wuffs_base__slice_u8))(&wuffs_adler32__hasher__update),
-  (uint32_t(*)(void*,
-      wuffs_base__slice_u8))(&wuffs_adler32__hasher__update_u32),
+  &wuffs_adler32__hasher__checksum_u32__vtable_trampoline,
+  &wuffs_adler32__hasher__get_quirk__vtable_trampoline,
+  &wuffs_adler32__hasher__get_quirk_u64__vtable_trampoline,
+  &wuffs_adler32__hasher__set_quirk__vtable_trampoline,
+  &wuffs_adler32__hasher__set_quirk_bytes__vtable_trampoline,
+  &wuffs_adler32__hasher__set_quirk_u64__vtable_trampoline,
+  &wuffs_adler32__hasher__update__vtable_trampoline,
+  &wuffs_adler32__hasher__update_u32__vtable_trampoline,
 };
 
 // ---------------- Initializer Implementations
@@ -37935,9 +37950,9 @@ wuffs_adler32__hasher__initialize(
   self->private_impl.choosy_up = &wuffs_adler32__hasher__up__choosy_default;
 
   self->private_impl.magic = WUFFS_BASE__MAGIC;
-  self->private_impl.vtable_for__wuffs_base__hasher_u32.vtable_name =
+  self->private_impl.vtables[0].vtable_name =
       wuffs_base__hasher_u32__vtable_name;
-  self->private_impl.vtable_for__wuffs_base__hasher_u32.function_pointers =
+  self->private_impl.vtables[0].function_pointers =
       (const void*)(&wuffs_adler32__hasher__func_ptrs_for__wuffs_base__hasher_u32);
   return wuffs_base__make_status(NULL);
 }
@@ -38526,48 +38541,176 @@ wuffs_bmp__decoder__process_masks(
 
 // ---------------- VTables
 
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_bmp__decoder__decode_frame__vtable_trampoline(
+    void* self,
+    wuffs_base__pixel_buffer* a_dst,
+    wuffs_base__io_buffer* a_src,
+    wuffs_base__pixel_blend a_blend,
+    wuffs_base__slice_u8 a_workbuf,
+    wuffs_base__decode_frame_options* a_opts) {
+  return wuffs_bmp__decoder__decode_frame(
+      (wuffs_bmp__decoder*)self, a_dst, a_src, a_blend, a_workbuf, a_opts);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_bmp__decoder__decode_frame_config__vtable_trampoline(
+    void* self,
+    wuffs_base__frame_config* a_dst,
+    wuffs_base__io_buffer* a_src) {
+  return wuffs_bmp__decoder__decode_frame_config(
+      (wuffs_bmp__decoder*)self, a_dst, a_src);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_bmp__decoder__decode_image_config__vtable_trampoline(
+    void* self,
+    wuffs_base__image_config* a_dst,
+    wuffs_base__io_buffer* a_src) {
+  return wuffs_bmp__decoder__decode_image_config(
+      (wuffs_bmp__decoder*)self, a_dst, a_src);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__rect_ie_u32
+wuffs_bmp__decoder__frame_dirty_rect__vtable_trampoline(
+    const void* self) {
+  return wuffs_bmp__decoder__frame_dirty_rect(
+      (const wuffs_bmp__decoder*)self);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC uint64_t
+wuffs_bmp__decoder__get_quirk__vtable_trampoline(
+    const void* self,
+    uint32_t a_key) {
+  return wuffs_bmp__decoder__get_quirk(
+      (const wuffs_bmp__decoder*)self, a_key);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC uint64_t
+wuffs_bmp__decoder__get_quirk_u64__vtable_trampoline(
+    const void* self,
+    uint32_t a_key) {
+  return wuffs_bmp__decoder__get_quirk_u64(
+      (const wuffs_bmp__decoder*)self, a_key);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC uint32_t
+wuffs_bmp__decoder__num_animation_loops__vtable_trampoline(
+    const void* self) {
+  return wuffs_bmp__decoder__num_animation_loops(
+      (const wuffs_bmp__decoder*)self);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC uint64_t
+wuffs_bmp__decoder__num_decoded_frame_configs__vtable_trampoline(
+    const void* self) {
+  return wuffs_bmp__decoder__num_decoded_frame_configs(
+      (const wuffs_bmp__decoder*)self);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC uint64_t
+wuffs_bmp__decoder__num_decoded_frames__vtable_trampoline(
+    const void* self) {
+  return wuffs_bmp__decoder__num_decoded_frames(
+      (const wuffs_bmp__decoder*)self);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_bmp__decoder__restart_frame__vtable_trampoline(
+    void* self,
+    uint64_t a_index,
+    uint64_t a_io_position) {
+  return wuffs_bmp__decoder__restart_frame(
+      (wuffs_bmp__decoder*)self, a_index, a_io_position);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_bmp__decoder__set_quirk__vtable_trampoline(
+    void* self,
+    uint32_t a_key,
+    uint64_t a_value) {
+  return wuffs_bmp__decoder__set_quirk(
+      (wuffs_bmp__decoder*)self, a_key, a_value);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_bmp__decoder__set_quirk_bytes__vtable_trampoline(
+    void* self,
+    uint32_t a_key,
+    wuffs_base__slice_u8 a_value) {
+  return wuffs_bmp__decoder__set_quirk_bytes(
+      (wuffs_bmp__decoder*)self, a_key, a_value);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_bmp__decoder__set_quirk_u64__vtable_trampoline(
+    void* self,
+    uint32_t a_key,
+    uint64_t a_value) {
+  return wuffs_bmp__decoder__set_quirk_u64(
+      (wuffs_bmp__decoder*)self, a_key, a_value);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__empty_struct
+wuffs_bmp__decoder__set_report_metadata__vtable_trampoline(
+    void* self,
+    uint32_t a_fourcc,
+    bool a_report) {
+  return wuffs_bmp__decoder__set_report_metadata(
+      (wuffs_bmp__decoder*)self, a_fourcc, a_report);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_bmp__decoder__tell_me_more__vtable_trampoline(
+    void* self,
+    wuffs_base__io_buffer* a_dst,
+    wuffs_base__more_information* a_minfo,
+    wuffs_base__io_buffer* a_src) {
+  return wuffs_bmp__decoder__tell_me_more(
+      (wuffs_bmp__decoder*)self, a_dst, a_minfo, a_src);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__range_ii_u64
+wuffs_bmp__decoder__workbuf_len__vtable_trampoline(
+    const void* self) {
+  return wuffs_bmp__decoder__workbuf_len(
+      (const wuffs_bmp__decoder*)self);
+}
+
 const wuffs_base__image_decoder__func_ptrs
 wuffs_bmp__decoder__func_ptrs_for__wuffs_base__image_decoder = {
-  (wuffs_base__status(*)(void*,
-      wuffs_base__pixel_buffer*,
-      wuffs_base__io_buffer*,
-      wuffs_base__pixel_blend,
-      wuffs_base__slice_u8,
-      wuffs_base__decode_frame_options*))(&wuffs_bmp__decoder__decode_frame),
-  (wuffs_base__status(*)(void*,
-      wuffs_base__frame_config*,
-      wuffs_base__io_buffer*))(&wuffs_bmp__decoder__decode_frame_config),
-  (wuffs_base__status(*)(void*,
-      wuffs_base__image_config*,
-      wuffs_base__io_buffer*))(&wuffs_bmp__decoder__decode_image_config),
-  (wuffs_base__rect_ie_u32(*)(const void*))(&wuffs_bmp__decoder__frame_dirty_rect),
-  (uint64_t(*)(const void*,
-      uint32_t))(&wuffs_bmp__decoder__get_quirk),
-  (uint64_t(*)(const void*,
-      uint32_t))(&wuffs_bmp__decoder__get_quirk_u64),
-  (uint32_t(*)(const void*))(&wuffs_bmp__decoder__num_animation_loops),
-  (uint64_t(*)(const void*))(&wuffs_bmp__decoder__num_decoded_frame_configs),
-  (uint64_t(*)(const void*))(&wuffs_bmp__decoder__num_decoded_frames),
-  (wuffs_base__status(*)(void*,
-      uint64_t,
-      uint64_t))(&wuffs_bmp__decoder__restart_frame),
-  (wuffs_base__status(*)(void*,
-      uint32_t,
-      uint64_t))(&wuffs_bmp__decoder__set_quirk),
-  (wuffs_base__status(*)(void*,
-      uint32_t,
-      wuffs_base__slice_u8))(&wuffs_bmp__decoder__set_quirk_bytes),
-  (wuffs_base__status(*)(void*,
-      uint32_t,
-      uint64_t))(&wuffs_bmp__decoder__set_quirk_u64),
-  (wuffs_base__empty_struct(*)(void*,
-      uint32_t,
-      bool))(&wuffs_bmp__decoder__set_report_metadata),
-  (wuffs_base__status(*)(void*,
-      wuffs_base__io_buffer*,
-      wuffs_base__more_information*,
-      wuffs_base__io_buffer*))(&wuffs_bmp__decoder__tell_me_more),
-  (wuffs_base__range_ii_u64(*)(const void*))(&wuffs_bmp__decoder__workbuf_len),
+  &wuffs_bmp__decoder__decode_frame__vtable_trampoline,
+  &wuffs_bmp__decoder__decode_frame_config__vtable_trampoline,
+  &wuffs_bmp__decoder__decode_image_config__vtable_trampoline,
+  &wuffs_bmp__decoder__frame_dirty_rect__vtable_trampoline,
+  &wuffs_bmp__decoder__get_quirk__vtable_trampoline,
+  &wuffs_bmp__decoder__get_quirk_u64__vtable_trampoline,
+  &wuffs_bmp__decoder__num_animation_loops__vtable_trampoline,
+  &wuffs_bmp__decoder__num_decoded_frame_configs__vtable_trampoline,
+  &wuffs_bmp__decoder__num_decoded_frames__vtable_trampoline,
+  &wuffs_bmp__decoder__restart_frame__vtable_trampoline,
+  &wuffs_bmp__decoder__set_quirk__vtable_trampoline,
+  &wuffs_bmp__decoder__set_quirk_bytes__vtable_trampoline,
+  &wuffs_bmp__decoder__set_quirk_u64__vtable_trampoline,
+  &wuffs_bmp__decoder__set_report_metadata__vtable_trampoline,
+  &wuffs_bmp__decoder__tell_me_more__vtable_trampoline,
+  &wuffs_bmp__decoder__workbuf_len__vtable_trampoline,
 };
 
 // ---------------- Initializer Implementations
@@ -38612,9 +38755,9 @@ wuffs_bmp__decoder__initialize(
   }
 
   self->private_impl.magic = WUFFS_BASE__MAGIC;
-  self->private_impl.vtable_for__wuffs_base__image_decoder.vtable_name =
+  self->private_impl.vtables[0].vtable_name =
       wuffs_base__image_decoder__vtable_name;
-  self->private_impl.vtable_for__wuffs_base__image_decoder.function_pointers =
+  self->private_impl.vtables[0].function_pointers =
       (const void*)(&wuffs_bmp__decoder__func_ptrs_for__wuffs_base__image_decoder);
   return wuffs_base__make_status(NULL);
 }
@@ -41324,6 +41467,8 @@ WUFFS_BZIP2__REV_CRC32_TABLE[256] WUFFS_BASE__POTENTIALLY_UNUSED = {
   2947551409u, 2876312838u, 2788305887u, 2733848168u, 3165939309u, 3094707162u, 3040238851u, 2985771188u,
 };
 
+#define WUFFS_BZIP2__QUIRKS_BASE 727615488u
+
 // ---------------- Private Initializer Prototypes
 
 // ---------------- Private Function Prototypes
@@ -41391,27 +41536,91 @@ wuffs_bzip2__decoder__decode_huffman_slow(
 
 // ---------------- VTables
 
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__optional_u63
+wuffs_bzip2__decoder__dst_history_retain_length__vtable_trampoline(
+    const void* self) {
+  return wuffs_bzip2__decoder__dst_history_retain_length(
+      (const wuffs_bzip2__decoder*)self);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC uint64_t
+wuffs_bzip2__decoder__get_quirk__vtable_trampoline(
+    const void* self,
+    uint32_t a_key) {
+  return wuffs_bzip2__decoder__get_quirk(
+      (const wuffs_bzip2__decoder*)self, a_key);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC uint64_t
+wuffs_bzip2__decoder__get_quirk_u64__vtable_trampoline(
+    const void* self,
+    uint32_t a_key) {
+  return wuffs_bzip2__decoder__get_quirk_u64(
+      (const wuffs_bzip2__decoder*)self, a_key);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_bzip2__decoder__set_quirk__vtable_trampoline(
+    void* self,
+    uint32_t a_key,
+    uint64_t a_value) {
+  return wuffs_bzip2__decoder__set_quirk(
+      (wuffs_bzip2__decoder*)self, a_key, a_value);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_bzip2__decoder__set_quirk_bytes__vtable_trampoline(
+    void* self,
+    uint32_t a_key,
+    wuffs_base__slice_u8 a_value) {
+  return wuffs_bzip2__decoder__set_quirk_bytes(
+      (wuffs_bzip2__decoder*)self, a_key, a_value);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_bzip2__decoder__set_quirk_u64__vtable_trampoline(
+    void* self,
+    uint32_t a_key,
+    uint64_t a_value) {
+  return wuffs_bzip2__decoder__set_quirk_u64(
+      (wuffs_bzip2__decoder*)self, a_key, a_value);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_bzip2__decoder__transform_io__vtable_trampoline(
+    void* self,
+    wuffs_base__io_buffer* a_dst,
+    wuffs_base__io_buffer* a_src,
+    wuffs_base__slice_u8 a_workbuf) {
+  return wuffs_bzip2__decoder__transform_io(
+      (wuffs_bzip2__decoder*)self, a_dst, a_src, a_workbuf);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__range_ii_u64
+wuffs_bzip2__decoder__workbuf_len__vtable_trampoline(
+    const void* self) {
+  return wuffs_bzip2__decoder__workbuf_len(
+      (const wuffs_bzip2__decoder*)self);
+}
+
 const wuffs_base__io_transformer__func_ptrs
 wuffs_bzip2__decoder__func_ptrs_for__wuffs_base__io_transformer = {
-  (wuffs_base__optional_u63(*)(const void*))(&wuffs_bzip2__decoder__dst_history_retain_length),
-  (uint64_t(*)(const void*,
-      uint32_t))(&wuffs_bzip2__decoder__get_quirk),
-  (uint64_t(*)(const void*,
-      uint32_t))(&wuffs_bzip2__decoder__get_quirk_u64),
-  (wuffs_base__status(*)(void*,
-      uint32_t,
-      uint64_t))(&wuffs_bzip2__decoder__set_quirk),
-  (wuffs_base__status(*)(void*,
-      uint32_t,
-      wuffs_base__slice_u8))(&wuffs_bzip2__decoder__set_quirk_bytes),
-  (wuffs_base__status(*)(void*,
-      uint32_t,
-      uint64_t))(&wuffs_bzip2__decoder__set_quirk_u64),
-  (wuffs_base__status(*)(void*,
-      wuffs_base__io_buffer*,
-      wuffs_base__io_buffer*,
-      wuffs_base__slice_u8))(&wuffs_bzip2__decoder__transform_io),
-  (wuffs_base__range_ii_u64(*)(const void*))(&wuffs_bzip2__decoder__workbuf_len),
+  &wuffs_bzip2__decoder__dst_history_retain_length__vtable_trampoline,
+  &wuffs_bzip2__decoder__get_quirk__vtable_trampoline,
+  &wuffs_bzip2__decoder__get_quirk_u64__vtable_trampoline,
+  &wuffs_bzip2__decoder__set_quirk__vtable_trampoline,
+  &wuffs_bzip2__decoder__set_quirk_bytes__vtable_trampoline,
+  &wuffs_bzip2__decoder__set_quirk_u64__vtable_trampoline,
+  &wuffs_bzip2__decoder__transform_io__vtable_trampoline,
+  &wuffs_bzip2__decoder__workbuf_len__vtable_trampoline,
 };
 
 // ---------------- Initializer Implementations
@@ -41456,9 +41665,9 @@ wuffs_bzip2__decoder__initialize(
   }
 
   self->private_impl.magic = WUFFS_BASE__MAGIC;
-  self->private_impl.vtable_for__wuffs_base__io_transformer.vtable_name =
+  self->private_impl.vtables[0].vtable_name =
       wuffs_base__io_transformer__vtable_name;
-  self->private_impl.vtable_for__wuffs_base__io_transformer.function_pointers =
+  self->private_impl.vtables[0].function_pointers =
       (const void*)(&wuffs_bzip2__decoder__func_ptrs_for__wuffs_base__io_transformer);
   return wuffs_base__make_status(NULL);
 }
@@ -41542,8 +41751,14 @@ wuffs_bzip2__decoder__get_quirk_u64(
     return 0;
   }
 
-  if ((a_key == 2u) && self->private_impl.f_ignore_checksum) {
-    return 1u;
+  if (a_key == 2u) {
+    if (self->private_impl.f_ignore_checksum) {
+      return 1u;
+    }
+  } else if (a_key == 727615488u) {
+    if (self->private_impl.f_decode_concatenated_streams) {
+      return 1u;
+    }
   }
   return 0u;
 }
@@ -41568,6 +41783,9 @@ wuffs_bzip2__decoder__set_quirk_u64(
 
   if (a_key == 2u) {
     self->private_impl.f_ignore_checksum = (a_value > 0u);
+    return wuffs_base__make_status(NULL);
+  } else if (a_key == 727615488u) {
+    self->private_impl.f_decode_concatenated_streams = (a_value > 0u);
     return wuffs_base__make_status(NULL);
   }
   return wuffs_base__make_status(wuffs_base__error__unsupported_option);
@@ -41707,6 +41925,7 @@ wuffs_bzip2__decoder__do_transform_io(
   wuffs_base__status status = wuffs_base__make_status(NULL);
 
   uint8_t v_c8 = 0;
+  uint32_t v_c32 = 0;
   uint32_t v_i = 0;
   uint64_t v_tag = 0;
   wuffs_base__status v_status = wuffs_base__make_status(NULL);
@@ -41732,186 +41951,206 @@ wuffs_bzip2__decoder__do_transform_io(
   switch (coro_susp_point) {
     WUFFS_BASE__COROUTINE_SUSPENSION_POINT_0;
 
-    {
-      WUFFS_BASE__COROUTINE_SUSPENSION_POINT(1);
-      if (WUFFS_BASE__UNLIKELY(iop_a_src == io2_a_src)) {
-        status = wuffs_base__make_status(wuffs_base__suspension__short_read);
-        goto suspend;
-      }
-      uint8_t t_0 = *iop_a_src++;
-      v_c8 = t_0;
-    }
-    if (v_c8 != 66u) {
-      status = wuffs_base__make_status(wuffs_bzip2__error__bad_header);
-      goto exit;
-    }
-    {
-      WUFFS_BASE__COROUTINE_SUSPENSION_POINT(2);
-      if (WUFFS_BASE__UNLIKELY(iop_a_src == io2_a_src)) {
-        status = wuffs_base__make_status(wuffs_base__suspension__short_read);
-        goto suspend;
-      }
-      uint8_t t_1 = *iop_a_src++;
-      v_c8 = t_1;
-    }
-    if (v_c8 != 90u) {
-      status = wuffs_base__make_status(wuffs_bzip2__error__bad_header);
-      goto exit;
-    }
-    {
-      WUFFS_BASE__COROUTINE_SUSPENSION_POINT(3);
-      if (WUFFS_BASE__UNLIKELY(iop_a_src == io2_a_src)) {
-        status = wuffs_base__make_status(wuffs_base__suspension__short_read);
-        goto suspend;
-      }
-      uint8_t t_2 = *iop_a_src++;
-      v_c8 = t_2;
-    }
-    if (v_c8 != 104u) {
-      status = wuffs_base__make_status(wuffs_bzip2__error__bad_header);
-      goto exit;
-    }
-    {
-      WUFFS_BASE__COROUTINE_SUSPENSION_POINT(4);
-      if (WUFFS_BASE__UNLIKELY(iop_a_src == io2_a_src)) {
-        status = wuffs_base__make_status(wuffs_base__suspension__short_read);
-        goto suspend;
-      }
-      uint8_t t_3 = *iop_a_src++;
-      v_c8 = t_3;
-    }
-    if ((v_c8 < 49u) || (57u < v_c8)) {
-      status = wuffs_base__make_status(wuffs_bzip2__error__bad_header);
-      goto exit;
-    }
-    self->private_impl.f_max_incl_block_size = (((uint32_t)(((uint8_t)(v_c8 - 48u)))) * 100000u);
     while (true) {
-      v_tag = 0u;
+      {
+        WUFFS_BASE__COROUTINE_SUSPENSION_POINT(1);
+        if (WUFFS_BASE__UNLIKELY(iop_a_src == io2_a_src)) {
+          status = wuffs_base__make_status(wuffs_base__suspension__short_read);
+          goto suspend;
+        }
+        uint8_t t_0 = *iop_a_src++;
+        v_c8 = t_0;
+      }
+      if (v_c8 != 66u) {
+        status = wuffs_base__make_status(wuffs_bzip2__error__bad_header);
+        goto exit;
+      }
+      {
+        WUFFS_BASE__COROUTINE_SUSPENSION_POINT(2);
+        if (WUFFS_BASE__UNLIKELY(iop_a_src == io2_a_src)) {
+          status = wuffs_base__make_status(wuffs_base__suspension__short_read);
+          goto suspend;
+        }
+        uint8_t t_1 = *iop_a_src++;
+        v_c8 = t_1;
+      }
+      if (v_c8 != 90u) {
+        status = wuffs_base__make_status(wuffs_bzip2__error__bad_header);
+        goto exit;
+      }
+      {
+        WUFFS_BASE__COROUTINE_SUSPENSION_POINT(3);
+        if (WUFFS_BASE__UNLIKELY(iop_a_src == io2_a_src)) {
+          status = wuffs_base__make_status(wuffs_base__suspension__short_read);
+          goto suspend;
+        }
+        uint8_t t_2 = *iop_a_src++;
+        v_c8 = t_2;
+      }
+      if (v_c8 != 104u) {
+        status = wuffs_base__make_status(wuffs_bzip2__error__bad_header);
+        goto exit;
+      }
+      {
+        WUFFS_BASE__COROUTINE_SUSPENSION_POINT(4);
+        if (WUFFS_BASE__UNLIKELY(iop_a_src == io2_a_src)) {
+          status = wuffs_base__make_status(wuffs_base__suspension__short_read);
+          goto suspend;
+        }
+        uint8_t t_3 = *iop_a_src++;
+        v_c8 = t_3;
+      }
+      if ((v_c8 < 49u) || (57u < v_c8)) {
+        status = wuffs_base__make_status(wuffs_bzip2__error__bad_header);
+        goto exit;
+      }
+      self->private_impl.f_max_incl_block_size = (((uint32_t)(((uint8_t)(v_c8 - 48u)))) * 100000u);
+      while (true) {
+        v_tag = 0u;
+        v_i = 0u;
+        while (v_i < 48u) {
+          if (self->private_impl.f_n_bits <= 0u) {
+            {
+              WUFFS_BASE__COROUTINE_SUSPENSION_POINT(5);
+              if (WUFFS_BASE__UNLIKELY(iop_a_src == io2_a_src)) {
+                status = wuffs_base__make_status(wuffs_base__suspension__short_read);
+                goto suspend;
+              }
+              uint8_t t_4 = *iop_a_src++;
+              v_c8 = t_4;
+            }
+            self->private_impl.f_bits = (((uint32_t)(v_c8)) << 24u);
+            self->private_impl.f_n_bits = 8u;
+          }
+          v_tag <<= 1u;
+          v_tag |= ((uint64_t)((self->private_impl.f_bits >> 31u)));
+          self->private_impl.f_bits <<= 1u;
+          self->private_impl.f_n_bits -= 1u;
+          v_i += 1u;
+        }
+        if (v_tag == 25779555029136u) {
+          break;
+        } else if (v_tag != 54156738319193u) {
+          status = wuffs_base__make_status(wuffs_bzip2__error__bad_block_header);
+          goto exit;
+        }
+        if (a_src) {
+          a_src->meta.ri = ((size_t)(iop_a_src - a_src->data.ptr));
+        }
+        WUFFS_BASE__COROUTINE_SUSPENSION_POINT(6);
+        status = wuffs_bzip2__decoder__prepare_block(self, a_src);
+        if (a_src) {
+          iop_a_src = a_src->data.ptr + a_src->meta.ri;
+        }
+        if (status.repr) {
+          goto suspend;
+        }
+        self->private_impl.f_block_size = 0u;
+        self->private_impl.f_decode_huffman_finished = false;
+        self->private_impl.f_decode_huffman_which = WUFFS_BZIP2__CLAMP_NO_MORE_THAN_5[((uint8_t)(self->private_data.f_huffman_selectors[0u] & 7u))];
+        self->private_impl.f_decode_huffman_ticks = 50u;
+        self->private_impl.f_decode_huffman_section = 0u;
+        self->private_impl.f_decode_huffman_run_shift = 0u;
+        while ( ! self->private_impl.f_decode_huffman_finished) {
+          if (a_src) {
+            a_src->meta.ri = ((size_t)(iop_a_src - a_src->data.ptr));
+          }
+          v_status = wuffs_bzip2__decoder__decode_huffman_fast(self, a_src);
+          if (a_src) {
+            iop_a_src = a_src->data.ptr + a_src->meta.ri;
+          }
+          if (wuffs_base__status__is_error(&v_status)) {
+            status = v_status;
+            goto exit;
+          } else if (self->private_impl.f_decode_huffman_finished) {
+            break;
+          }
+          if (a_src) {
+            a_src->meta.ri = ((size_t)(iop_a_src - a_src->data.ptr));
+          }
+          WUFFS_BASE__COROUTINE_SUSPENSION_POINT(7);
+          status = wuffs_bzip2__decoder__decode_huffman_slow(self, a_src);
+          if (a_src) {
+            iop_a_src = a_src->data.ptr + a_src->meta.ri;
+          }
+          if (status.repr) {
+            goto suspend;
+          }
+        }
+        wuffs_bzip2__decoder__invert_bwt(self);
+        self->private_impl.f_block_checksum_have = 4294967295u;
+        if (self->private_impl.f_original_pointer >= self->private_impl.f_block_size) {
+          status = wuffs_base__make_status(wuffs_bzip2__error__bad_block_length);
+          goto exit;
+        }
+        self->private_impl.f_flush_pointer = (self->private_data.f_bwt[self->private_impl.f_original_pointer] >> 12u);
+        self->private_impl.f_flush_repeat_count = 0u;
+        self->private_impl.f_flush_prev = 0u;
+        while (self->private_impl.f_block_size > 0u) {
+          wuffs_bzip2__decoder__flush_fast(self, a_dst);
+          if (self->private_impl.f_block_size <= 0u) {
+            break;
+          }
+          WUFFS_BASE__COROUTINE_SUSPENSION_POINT(8);
+          status = wuffs_bzip2__decoder__flush_slow(self, a_dst);
+          if (status.repr) {
+            goto suspend;
+          }
+        }
+        self->private_impl.f_block_checksum_have ^= 4294967295u;
+        if ( ! self->private_impl.f_ignore_checksum && (self->private_impl.f_block_checksum_have != self->private_impl.f_block_checksum_want)) {
+          status = wuffs_base__make_status(wuffs_bzip2__error__bad_checksum);
+          goto exit;
+        }
+        self->private_impl.f_final_checksum_have = (self->private_impl.f_block_checksum_have ^ ((self->private_impl.f_final_checksum_have >> 31u) | ((uint32_t)(self->private_impl.f_final_checksum_have << 1u))));
+      }
+      v_final_checksum_want = 0u;
       v_i = 0u;
-      while (v_i < 48u) {
+      while (v_i < 32u) {
         if (self->private_impl.f_n_bits <= 0u) {
           {
-            WUFFS_BASE__COROUTINE_SUSPENSION_POINT(5);
+            WUFFS_BASE__COROUTINE_SUSPENSION_POINT(9);
             if (WUFFS_BASE__UNLIKELY(iop_a_src == io2_a_src)) {
               status = wuffs_base__make_status(wuffs_base__suspension__short_read);
               goto suspend;
             }
-            uint8_t t_4 = *iop_a_src++;
-            v_c8 = t_4;
+            uint8_t t_5 = *iop_a_src++;
+            v_c8 = t_5;
           }
           self->private_impl.f_bits = (((uint32_t)(v_c8)) << 24u);
           self->private_impl.f_n_bits = 8u;
         }
-        v_tag <<= 1u;
-        v_tag |= ((uint64_t)((self->private_impl.f_bits >> 31u)));
+        v_final_checksum_want <<= 1u;
+        v_final_checksum_want |= (self->private_impl.f_bits >> 31u);
         self->private_impl.f_bits <<= 1u;
         self->private_impl.f_n_bits -= 1u;
         v_i += 1u;
       }
-      if (v_tag == 25779555029136u) {
-        break;
-      } else if (v_tag != 54156738319193u) {
-        status = wuffs_base__make_status(wuffs_bzip2__error__bad_block_header);
-        goto exit;
-      }
-      if (a_src) {
-        a_src->meta.ri = ((size_t)(iop_a_src - a_src->data.ptr));
-      }
-      WUFFS_BASE__COROUTINE_SUSPENSION_POINT(6);
-      status = wuffs_bzip2__decoder__prepare_block(self, a_src);
-      if (a_src) {
-        iop_a_src = a_src->data.ptr + a_src->meta.ri;
-      }
-      if (status.repr) {
-        goto suspend;
-      }
-      self->private_impl.f_block_size = 0u;
-      self->private_impl.f_decode_huffman_finished = false;
-      self->private_impl.f_decode_huffman_which = WUFFS_BZIP2__CLAMP_NO_MORE_THAN_5[((uint8_t)(self->private_data.f_huffman_selectors[0u] & 7u))];
-      self->private_impl.f_decode_huffman_ticks = 50u;
-      self->private_impl.f_decode_huffman_section = 0u;
-      self->private_impl.f_decode_huffman_run_shift = 0u;
-      while ( ! self->private_impl.f_decode_huffman_finished) {
-        if (a_src) {
-          a_src->meta.ri = ((size_t)(iop_a_src - a_src->data.ptr));
-        }
-        v_status = wuffs_bzip2__decoder__decode_huffman_fast(self, a_src);
-        if (a_src) {
-          iop_a_src = a_src->data.ptr + a_src->meta.ri;
-        }
-        if (wuffs_base__status__is_error(&v_status)) {
-          status = v_status;
-          goto exit;
-        } else if (self->private_impl.f_decode_huffman_finished) {
-          break;
-        }
-        if (a_src) {
-          a_src->meta.ri = ((size_t)(iop_a_src - a_src->data.ptr));
-        }
-        WUFFS_BASE__COROUTINE_SUSPENSION_POINT(7);
-        status = wuffs_bzip2__decoder__decode_huffman_slow(self, a_src);
-        if (a_src) {
-          iop_a_src = a_src->data.ptr + a_src->meta.ri;
-        }
-        if (status.repr) {
-          goto suspend;
-        }
-      }
-      wuffs_bzip2__decoder__invert_bwt(self);
-      self->private_impl.f_block_checksum_have = 4294967295u;
-      if (self->private_impl.f_original_pointer >= self->private_impl.f_block_size) {
-        status = wuffs_base__make_status(wuffs_bzip2__error__bad_block_length);
-        goto exit;
-      }
-      self->private_impl.f_flush_pointer = (self->private_data.f_bwt[self->private_impl.f_original_pointer] >> 12u);
-      self->private_impl.f_flush_repeat_count = 0u;
-      self->private_impl.f_flush_prev = 0u;
-      while (self->private_impl.f_block_size > 0u) {
-        wuffs_bzip2__decoder__flush_fast(self, a_dst);
-        if (self->private_impl.f_block_size <= 0u) {
-          break;
-        }
-        WUFFS_BASE__COROUTINE_SUSPENSION_POINT(8);
-        status = wuffs_bzip2__decoder__flush_slow(self, a_dst);
-        if (status.repr) {
-          goto suspend;
-        }
-      }
-      self->private_impl.f_block_checksum_have ^= 4294967295u;
-      if ( ! self->private_impl.f_ignore_checksum && (self->private_impl.f_block_checksum_have != self->private_impl.f_block_checksum_want)) {
+      if ( ! self->private_impl.f_ignore_checksum && (self->private_impl.f_final_checksum_have != v_final_checksum_want)) {
         status = wuffs_base__make_status(wuffs_bzip2__error__bad_checksum);
         goto exit;
       }
-      self->private_impl.f_final_checksum_have = (self->private_impl.f_block_checksum_have ^ ((self->private_impl.f_final_checksum_have >> 31u) | ((uint32_t)(self->private_impl.f_final_checksum_have << 1u))));
-    }
-    v_final_checksum_want = 0u;
-    v_i = 0u;
-    while (v_i < 32u) {
-      if (self->private_impl.f_n_bits <= 0u) {
-        {
-          WUFFS_BASE__COROUTINE_SUSPENSION_POINT(9);
-          if (WUFFS_BASE__UNLIKELY(iop_a_src == io2_a_src)) {
-            status = wuffs_base__make_status(wuffs_base__suspension__short_read);
-            goto suspend;
-          }
-          uint8_t t_5 = *iop_a_src++;
-          v_c8 = t_5;
-        }
-        self->private_impl.f_bits = (((uint32_t)(v_c8)) << 24u);
-        self->private_impl.f_n_bits = 8u;
+      if ( ! self->private_impl.f_decode_concatenated_streams) {
+        break;
       }
-      v_final_checksum_want <<= 1u;
-      v_final_checksum_want |= (self->private_impl.f_bits >> 31u);
-      self->private_impl.f_bits <<= 1u;
-      self->private_impl.f_n_bits -= 1u;
-      v_i += 1u;
+      while (((uint64_t)(io2_a_src - iop_a_src)) < 3u) {
+        if (a_src && a_src->meta.closed) {
+          goto label__streams__break;
+        }
+        status = wuffs_base__make_status(wuffs_base__suspension__short_read);
+        WUFFS_BASE__COROUTINE_SUSPENSION_POINT_MAYBE_SUSPEND(10);
+      }
+      v_c32 = ((uint32_t)(wuffs_base__peek_u24le__no_bounds_check(iop_a_src)));
+      if (v_c32 != 6838850u) {
+        break;
+      }
+      self->private_impl.f_bits = 0u;
+      self->private_impl.f_n_bits = 0u;
+      self->private_impl.f_final_checksum_have = 0u;
+      self->private_impl.f_block_checksum_have = 0u;
     }
-    if ( ! self->private_impl.f_ignore_checksum && (self->private_impl.f_final_checksum_have != v_final_checksum_want)) {
-      status = wuffs_base__make_status(wuffs_bzip2__error__bad_checksum);
-      goto exit;
-    }
+    label__streams__break:;
 
-    goto ok;
     ok:
     self->private_impl.p_do_transform_io = 0;
     goto exit;
@@ -43021,26 +43260,82 @@ WUFFS_CBOR__TOKEN_LENGTHS[32] WUFFS_BASE__POTENTIALLY_UNUSED = {
 
 // ---------------- VTables
 
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_cbor__decoder__decode_tokens__vtable_trampoline(
+    void* self,
+    wuffs_base__token_buffer* a_dst,
+    wuffs_base__io_buffer* a_src,
+    wuffs_base__slice_u8 a_workbuf) {
+  return wuffs_cbor__decoder__decode_tokens(
+      (wuffs_cbor__decoder*)self, a_dst, a_src, a_workbuf);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC uint64_t
+wuffs_cbor__decoder__get_quirk__vtable_trampoline(
+    const void* self,
+    uint32_t a_key) {
+  return wuffs_cbor__decoder__get_quirk(
+      (const wuffs_cbor__decoder*)self, a_key);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC uint64_t
+wuffs_cbor__decoder__get_quirk_u64__vtable_trampoline(
+    const void* self,
+    uint32_t a_key) {
+  return wuffs_cbor__decoder__get_quirk_u64(
+      (const wuffs_cbor__decoder*)self, a_key);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_cbor__decoder__set_quirk__vtable_trampoline(
+    void* self,
+    uint32_t a_key,
+    uint64_t a_value) {
+  return wuffs_cbor__decoder__set_quirk(
+      (wuffs_cbor__decoder*)self, a_key, a_value);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_cbor__decoder__set_quirk_bytes__vtable_trampoline(
+    void* self,
+    uint32_t a_key,
+    wuffs_base__slice_u8 a_value) {
+  return wuffs_cbor__decoder__set_quirk_bytes(
+      (wuffs_cbor__decoder*)self, a_key, a_value);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_cbor__decoder__set_quirk_u64__vtable_trampoline(
+    void* self,
+    uint32_t a_key,
+    uint64_t a_value) {
+  return wuffs_cbor__decoder__set_quirk_u64(
+      (wuffs_cbor__decoder*)self, a_key, a_value);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__range_ii_u64
+wuffs_cbor__decoder__workbuf_len__vtable_trampoline(
+    const void* self) {
+  return wuffs_cbor__decoder__workbuf_len(
+      (const wuffs_cbor__decoder*)self);
+}
+
 const wuffs_base__token_decoder__func_ptrs
 wuffs_cbor__decoder__func_ptrs_for__wuffs_base__token_decoder = {
-  (wuffs_base__status(*)(void*,
-      wuffs_base__token_buffer*,
-      wuffs_base__io_buffer*,
-      wuffs_base__slice_u8))(&wuffs_cbor__decoder__decode_tokens),
-  (uint64_t(*)(const void*,
-      uint32_t))(&wuffs_cbor__decoder__get_quirk),
-  (uint64_t(*)(const void*,
-      uint32_t))(&wuffs_cbor__decoder__get_quirk_u64),
-  (wuffs_base__status(*)(void*,
-      uint32_t,
-      uint64_t))(&wuffs_cbor__decoder__set_quirk),
-  (wuffs_base__status(*)(void*,
-      uint32_t,
-      wuffs_base__slice_u8))(&wuffs_cbor__decoder__set_quirk_bytes),
-  (wuffs_base__status(*)(void*,
-      uint32_t,
-      uint64_t))(&wuffs_cbor__decoder__set_quirk_u64),
-  (wuffs_base__range_ii_u64(*)(const void*))(&wuffs_cbor__decoder__workbuf_len),
+  &wuffs_cbor__decoder__decode_tokens__vtable_trampoline,
+  &wuffs_cbor__decoder__get_quirk__vtable_trampoline,
+  &wuffs_cbor__decoder__get_quirk_u64__vtable_trampoline,
+  &wuffs_cbor__decoder__set_quirk__vtable_trampoline,
+  &wuffs_cbor__decoder__set_quirk_bytes__vtable_trampoline,
+  &wuffs_cbor__decoder__set_quirk_u64__vtable_trampoline,
+  &wuffs_cbor__decoder__workbuf_len__vtable_trampoline,
 };
 
 // ---------------- Initializer Implementations
@@ -43085,9 +43380,9 @@ wuffs_cbor__decoder__initialize(
   }
 
   self->private_impl.magic = WUFFS_BASE__MAGIC;
-  self->private_impl.vtable_for__wuffs_base__token_decoder.vtable_name =
+  self->private_impl.vtables[0].vtable_name =
       wuffs_base__token_decoder__vtable_name;
-  self->private_impl.vtable_for__wuffs_base__token_decoder.function_pointers =
+  self->private_impl.vtables[0].function_pointers =
       (const void*)(&wuffs_cbor__decoder__func_ptrs_for__wuffs_base__token_decoder);
   return wuffs_base__make_status(NULL);
 }
@@ -44418,26 +44713,90 @@ wuffs_crc32__ieee_hasher__up_x86_sse42(
 
 // ---------------- VTables
 
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC uint32_t
+wuffs_crc32__ieee_hasher__checksum_u32__vtable_trampoline(
+    const void* self) {
+  return wuffs_crc32__ieee_hasher__checksum_u32(
+      (const wuffs_crc32__ieee_hasher*)self);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC uint64_t
+wuffs_crc32__ieee_hasher__get_quirk__vtable_trampoline(
+    const void* self,
+    uint32_t a_key) {
+  return wuffs_crc32__ieee_hasher__get_quirk(
+      (const wuffs_crc32__ieee_hasher*)self, a_key);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC uint64_t
+wuffs_crc32__ieee_hasher__get_quirk_u64__vtable_trampoline(
+    const void* self,
+    uint32_t a_key) {
+  return wuffs_crc32__ieee_hasher__get_quirk_u64(
+      (const wuffs_crc32__ieee_hasher*)self, a_key);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_crc32__ieee_hasher__set_quirk__vtable_trampoline(
+    void* self,
+    uint32_t a_key,
+    uint64_t a_value) {
+  return wuffs_crc32__ieee_hasher__set_quirk(
+      (wuffs_crc32__ieee_hasher*)self, a_key, a_value);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_crc32__ieee_hasher__set_quirk_bytes__vtable_trampoline(
+    void* self,
+    uint32_t a_key,
+    wuffs_base__slice_u8 a_value) {
+  return wuffs_crc32__ieee_hasher__set_quirk_bytes(
+      (wuffs_crc32__ieee_hasher*)self, a_key, a_value);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_crc32__ieee_hasher__set_quirk_u64__vtable_trampoline(
+    void* self,
+    uint32_t a_key,
+    uint64_t a_value) {
+  return wuffs_crc32__ieee_hasher__set_quirk_u64(
+      (wuffs_crc32__ieee_hasher*)self, a_key, a_value);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__empty_struct
+wuffs_crc32__ieee_hasher__update__vtable_trampoline(
+    void* self,
+    wuffs_base__slice_u8 a_x) {
+  return wuffs_crc32__ieee_hasher__update(
+      (wuffs_crc32__ieee_hasher*)self, a_x);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC uint32_t
+wuffs_crc32__ieee_hasher__update_u32__vtable_trampoline(
+    void* self,
+    wuffs_base__slice_u8 a_x) {
+  return wuffs_crc32__ieee_hasher__update_u32(
+      (wuffs_crc32__ieee_hasher*)self, a_x);
+}
+
 const wuffs_base__hasher_u32__func_ptrs
 wuffs_crc32__ieee_hasher__func_ptrs_for__wuffs_base__hasher_u32 = {
-  (uint32_t(*)(const void*))(&wuffs_crc32__ieee_hasher__checksum_u32),
-  (uint64_t(*)(const void*,
-      uint32_t))(&wuffs_crc32__ieee_hasher__get_quirk),
-  (uint64_t(*)(const void*,
-      uint32_t))(&wuffs_crc32__ieee_hasher__get_quirk_u64),
-  (wuffs_base__status(*)(void*,
-      uint32_t,
-      uint64_t))(&wuffs_crc32__ieee_hasher__set_quirk),
-  (wuffs_base__status(*)(void*,
-      uint32_t,
-      wuffs_base__slice_u8))(&wuffs_crc32__ieee_hasher__set_quirk_bytes),
-  (wuffs_base__status(*)(void*,
-      uint32_t,
-      uint64_t))(&wuffs_crc32__ieee_hasher__set_quirk_u64),
-  (wuffs_base__empty_struct(*)(void*,
-      wuffs_base__slice_u8))(&wuffs_crc32__ieee_hasher__update),
-  (uint32_t(*)(void*,
-      wuffs_base__slice_u8))(&wuffs_crc32__ieee_hasher__update_u32),
+  &wuffs_crc32__ieee_hasher__checksum_u32__vtable_trampoline,
+  &wuffs_crc32__ieee_hasher__get_quirk__vtable_trampoline,
+  &wuffs_crc32__ieee_hasher__get_quirk_u64__vtable_trampoline,
+  &wuffs_crc32__ieee_hasher__set_quirk__vtable_trampoline,
+  &wuffs_crc32__ieee_hasher__set_quirk_bytes__vtable_trampoline,
+  &wuffs_crc32__ieee_hasher__set_quirk_u64__vtable_trampoline,
+  &wuffs_crc32__ieee_hasher__update__vtable_trampoline,
+  &wuffs_crc32__ieee_hasher__update_u32__vtable_trampoline,
 };
 
 // ---------------- Initializer Implementations
@@ -44484,9 +44843,9 @@ wuffs_crc32__ieee_hasher__initialize(
   self->private_impl.choosy_up = &wuffs_crc32__ieee_hasher__up__choosy_default;
 
   self->private_impl.magic = WUFFS_BASE__MAGIC;
-  self->private_impl.vtable_for__wuffs_base__hasher_u32.vtable_name =
+  self->private_impl.vtables[0].vtable_name =
       wuffs_base__hasher_u32__vtable_name;
-  self->private_impl.vtable_for__wuffs_base__hasher_u32.function_pointers =
+  self->private_impl.vtables[0].function_pointers =
       (const void*)(&wuffs_crc32__ieee_hasher__func_ptrs_for__wuffs_base__hasher_u32);
   return wuffs_base__make_status(NULL);
 }
@@ -45324,26 +45683,90 @@ wuffs_crc64__ecma_hasher__up_x86_sse42(
 
 // ---------------- VTables
 
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC uint64_t
+wuffs_crc64__ecma_hasher__checksum_u64__vtable_trampoline(
+    const void* self) {
+  return wuffs_crc64__ecma_hasher__checksum_u64(
+      (const wuffs_crc64__ecma_hasher*)self);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC uint64_t
+wuffs_crc64__ecma_hasher__get_quirk__vtable_trampoline(
+    const void* self,
+    uint32_t a_key) {
+  return wuffs_crc64__ecma_hasher__get_quirk(
+      (const wuffs_crc64__ecma_hasher*)self, a_key);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC uint64_t
+wuffs_crc64__ecma_hasher__get_quirk_u64__vtable_trampoline(
+    const void* self,
+    uint32_t a_key) {
+  return wuffs_crc64__ecma_hasher__get_quirk_u64(
+      (const wuffs_crc64__ecma_hasher*)self, a_key);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_crc64__ecma_hasher__set_quirk__vtable_trampoline(
+    void* self,
+    uint32_t a_key,
+    uint64_t a_value) {
+  return wuffs_crc64__ecma_hasher__set_quirk(
+      (wuffs_crc64__ecma_hasher*)self, a_key, a_value);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_crc64__ecma_hasher__set_quirk_bytes__vtable_trampoline(
+    void* self,
+    uint32_t a_key,
+    wuffs_base__slice_u8 a_value) {
+  return wuffs_crc64__ecma_hasher__set_quirk_bytes(
+      (wuffs_crc64__ecma_hasher*)self, a_key, a_value);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_crc64__ecma_hasher__set_quirk_u64__vtable_trampoline(
+    void* self,
+    uint32_t a_key,
+    uint64_t a_value) {
+  return wuffs_crc64__ecma_hasher__set_quirk_u64(
+      (wuffs_crc64__ecma_hasher*)self, a_key, a_value);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__empty_struct
+wuffs_crc64__ecma_hasher__update__vtable_trampoline(
+    void* self,
+    wuffs_base__slice_u8 a_x) {
+  return wuffs_crc64__ecma_hasher__update(
+      (wuffs_crc64__ecma_hasher*)self, a_x);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC uint64_t
+wuffs_crc64__ecma_hasher__update_u64__vtable_trampoline(
+    void* self,
+    wuffs_base__slice_u8 a_x) {
+  return wuffs_crc64__ecma_hasher__update_u64(
+      (wuffs_crc64__ecma_hasher*)self, a_x);
+}
+
 const wuffs_base__hasher_u64__func_ptrs
 wuffs_crc64__ecma_hasher__func_ptrs_for__wuffs_base__hasher_u64 = {
-  (uint64_t(*)(const void*))(&wuffs_crc64__ecma_hasher__checksum_u64),
-  (uint64_t(*)(const void*,
-      uint32_t))(&wuffs_crc64__ecma_hasher__get_quirk),
-  (uint64_t(*)(const void*,
-      uint32_t))(&wuffs_crc64__ecma_hasher__get_quirk_u64),
-  (wuffs_base__status(*)(void*,
-      uint32_t,
-      uint64_t))(&wuffs_crc64__ecma_hasher__set_quirk),
-  (wuffs_base__status(*)(void*,
-      uint32_t,
-      wuffs_base__slice_u8))(&wuffs_crc64__ecma_hasher__set_quirk_bytes),
-  (wuffs_base__status(*)(void*,
-      uint32_t,
-      uint64_t))(&wuffs_crc64__ecma_hasher__set_quirk_u64),
-  (wuffs_base__empty_struct(*)(void*,
-      wuffs_base__slice_u8))(&wuffs_crc64__ecma_hasher__update),
-  (uint64_t(*)(void*,
-      wuffs_base__slice_u8))(&wuffs_crc64__ecma_hasher__update_u64),
+  &wuffs_crc64__ecma_hasher__checksum_u64__vtable_trampoline,
+  &wuffs_crc64__ecma_hasher__get_quirk__vtable_trampoline,
+  &wuffs_crc64__ecma_hasher__get_quirk_u64__vtable_trampoline,
+  &wuffs_crc64__ecma_hasher__set_quirk__vtable_trampoline,
+  &wuffs_crc64__ecma_hasher__set_quirk_bytes__vtable_trampoline,
+  &wuffs_crc64__ecma_hasher__set_quirk_u64__vtable_trampoline,
+  &wuffs_crc64__ecma_hasher__update__vtable_trampoline,
+  &wuffs_crc64__ecma_hasher__update_u64__vtable_trampoline,
 };
 
 // ---------------- Initializer Implementations
@@ -45390,9 +45813,9 @@ wuffs_crc64__ecma_hasher__initialize(
   self->private_impl.choosy_up = &wuffs_crc64__ecma_hasher__up__choosy_default;
 
   self->private_impl.magic = WUFFS_BASE__MAGIC;
-  self->private_impl.vtable_for__wuffs_base__hasher_u64.vtable_name =
+  self->private_impl.vtables[0].vtable_name =
       wuffs_base__hasher_u64__vtable_name;
-  self->private_impl.vtable_for__wuffs_base__hasher_u64.function_pointers =
+  self->private_impl.vtables[0].function_pointers =
       (const void*)(&wuffs_crc64__ecma_hasher__func_ptrs_for__wuffs_base__hasher_u64);
   return wuffs_base__make_status(NULL);
 }
@@ -45945,27 +46368,91 @@ wuffs_deflate__decoder__decode_huffman_slow(
 
 // ---------------- VTables
 
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__optional_u63
+wuffs_deflate__decoder__dst_history_retain_length__vtable_trampoline(
+    const void* self) {
+  return wuffs_deflate__decoder__dst_history_retain_length(
+      (const wuffs_deflate__decoder*)self);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC uint64_t
+wuffs_deflate__decoder__get_quirk__vtable_trampoline(
+    const void* self,
+    uint32_t a_key) {
+  return wuffs_deflate__decoder__get_quirk(
+      (const wuffs_deflate__decoder*)self, a_key);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC uint64_t
+wuffs_deflate__decoder__get_quirk_u64__vtable_trampoline(
+    const void* self,
+    uint32_t a_key) {
+  return wuffs_deflate__decoder__get_quirk_u64(
+      (const wuffs_deflate__decoder*)self, a_key);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_deflate__decoder__set_quirk__vtable_trampoline(
+    void* self,
+    uint32_t a_key,
+    uint64_t a_value) {
+  return wuffs_deflate__decoder__set_quirk(
+      (wuffs_deflate__decoder*)self, a_key, a_value);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_deflate__decoder__set_quirk_bytes__vtable_trampoline(
+    void* self,
+    uint32_t a_key,
+    wuffs_base__slice_u8 a_value) {
+  return wuffs_deflate__decoder__set_quirk_bytes(
+      (wuffs_deflate__decoder*)self, a_key, a_value);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_deflate__decoder__set_quirk_u64__vtable_trampoline(
+    void* self,
+    uint32_t a_key,
+    uint64_t a_value) {
+  return wuffs_deflate__decoder__set_quirk_u64(
+      (wuffs_deflate__decoder*)self, a_key, a_value);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_deflate__decoder__transform_io__vtable_trampoline(
+    void* self,
+    wuffs_base__io_buffer* a_dst,
+    wuffs_base__io_buffer* a_src,
+    wuffs_base__slice_u8 a_workbuf) {
+  return wuffs_deflate__decoder__transform_io(
+      (wuffs_deflate__decoder*)self, a_dst, a_src, a_workbuf);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__range_ii_u64
+wuffs_deflate__decoder__workbuf_len__vtable_trampoline(
+    const void* self) {
+  return wuffs_deflate__decoder__workbuf_len(
+      (const wuffs_deflate__decoder*)self);
+}
+
 const wuffs_base__io_transformer__func_ptrs
 wuffs_deflate__decoder__func_ptrs_for__wuffs_base__io_transformer = {
-  (wuffs_base__optional_u63(*)(const void*))(&wuffs_deflate__decoder__dst_history_retain_length),
-  (uint64_t(*)(const void*,
-      uint32_t))(&wuffs_deflate__decoder__get_quirk),
-  (uint64_t(*)(const void*,
-      uint32_t))(&wuffs_deflate__decoder__get_quirk_u64),
-  (wuffs_base__status(*)(void*,
-      uint32_t,
-      uint64_t))(&wuffs_deflate__decoder__set_quirk),
-  (wuffs_base__status(*)(void*,
-      uint32_t,
-      wuffs_base__slice_u8))(&wuffs_deflate__decoder__set_quirk_bytes),
-  (wuffs_base__status(*)(void*,
-      uint32_t,
-      uint64_t))(&wuffs_deflate__decoder__set_quirk_u64),
-  (wuffs_base__status(*)(void*,
-      wuffs_base__io_buffer*,
-      wuffs_base__io_buffer*,
-      wuffs_base__slice_u8))(&wuffs_deflate__decoder__transform_io),
-  (wuffs_base__range_ii_u64(*)(const void*))(&wuffs_deflate__decoder__workbuf_len),
+  &wuffs_deflate__decoder__dst_history_retain_length__vtable_trampoline,
+  &wuffs_deflate__decoder__get_quirk__vtable_trampoline,
+  &wuffs_deflate__decoder__get_quirk_u64__vtable_trampoline,
+  &wuffs_deflate__decoder__set_quirk__vtable_trampoline,
+  &wuffs_deflate__decoder__set_quirk_bytes__vtable_trampoline,
+  &wuffs_deflate__decoder__set_quirk_u64__vtable_trampoline,
+  &wuffs_deflate__decoder__transform_io__vtable_trampoline,
+  &wuffs_deflate__decoder__workbuf_len__vtable_trampoline,
 };
 
 // ---------------- Initializer Implementations
@@ -46012,9 +46499,9 @@ wuffs_deflate__decoder__initialize(
   self->private_impl.choosy_decode_huffman_fast64 = &wuffs_deflate__decoder__decode_huffman_fast64__choosy_default;
 
   self->private_impl.magic = WUFFS_BASE__MAGIC;
-  self->private_impl.vtable_for__wuffs_base__io_transformer.vtable_name =
+  self->private_impl.vtables[0].vtable_name =
       wuffs_base__io_transformer__vtable_name;
-  self->private_impl.vtable_for__wuffs_base__io_transformer.function_pointers =
+  self->private_impl.vtables[0].function_pointers =
       (const void*)(&wuffs_deflate__decoder__func_ptrs_for__wuffs_base__io_transformer);
   return wuffs_base__make_status(NULL);
 }
@@ -46322,6 +46809,7 @@ wuffs_deflate__decoder__do_transform_io(
         wuffs_base__cpu_arch__have_x86_bmi2() ? &wuffs_deflate__decoder__decode_huffman_bmi2 :
 #endif
         self->private_impl.choosy_decode_huffman_fast64);
+    self->private_impl.f_transformed_history_count = (a_dst ? a_dst->meta.pos : 0u);
     while (true) {
       v_mark = ((uint64_t)(iop_a_dst - io0_a_dst));
       {
@@ -48590,48 +49078,176 @@ wuffs_etc2__decoder__from_buffer_to_dst(
 
 // ---------------- VTables
 
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_etc2__decoder__decode_frame__vtable_trampoline(
+    void* self,
+    wuffs_base__pixel_buffer* a_dst,
+    wuffs_base__io_buffer* a_src,
+    wuffs_base__pixel_blend a_blend,
+    wuffs_base__slice_u8 a_workbuf,
+    wuffs_base__decode_frame_options* a_opts) {
+  return wuffs_etc2__decoder__decode_frame(
+      (wuffs_etc2__decoder*)self, a_dst, a_src, a_blend, a_workbuf, a_opts);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_etc2__decoder__decode_frame_config__vtable_trampoline(
+    void* self,
+    wuffs_base__frame_config* a_dst,
+    wuffs_base__io_buffer* a_src) {
+  return wuffs_etc2__decoder__decode_frame_config(
+      (wuffs_etc2__decoder*)self, a_dst, a_src);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_etc2__decoder__decode_image_config__vtable_trampoline(
+    void* self,
+    wuffs_base__image_config* a_dst,
+    wuffs_base__io_buffer* a_src) {
+  return wuffs_etc2__decoder__decode_image_config(
+      (wuffs_etc2__decoder*)self, a_dst, a_src);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__rect_ie_u32
+wuffs_etc2__decoder__frame_dirty_rect__vtable_trampoline(
+    const void* self) {
+  return wuffs_etc2__decoder__frame_dirty_rect(
+      (const wuffs_etc2__decoder*)self);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC uint64_t
+wuffs_etc2__decoder__get_quirk__vtable_trampoline(
+    const void* self,
+    uint32_t a_key) {
+  return wuffs_etc2__decoder__get_quirk(
+      (const wuffs_etc2__decoder*)self, a_key);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC uint64_t
+wuffs_etc2__decoder__get_quirk_u64__vtable_trampoline(
+    const void* self,
+    uint32_t a_key) {
+  return wuffs_etc2__decoder__get_quirk_u64(
+      (const wuffs_etc2__decoder*)self, a_key);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC uint32_t
+wuffs_etc2__decoder__num_animation_loops__vtable_trampoline(
+    const void* self) {
+  return wuffs_etc2__decoder__num_animation_loops(
+      (const wuffs_etc2__decoder*)self);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC uint64_t
+wuffs_etc2__decoder__num_decoded_frame_configs__vtable_trampoline(
+    const void* self) {
+  return wuffs_etc2__decoder__num_decoded_frame_configs(
+      (const wuffs_etc2__decoder*)self);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC uint64_t
+wuffs_etc2__decoder__num_decoded_frames__vtable_trampoline(
+    const void* self) {
+  return wuffs_etc2__decoder__num_decoded_frames(
+      (const wuffs_etc2__decoder*)self);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_etc2__decoder__restart_frame__vtable_trampoline(
+    void* self,
+    uint64_t a_index,
+    uint64_t a_io_position) {
+  return wuffs_etc2__decoder__restart_frame(
+      (wuffs_etc2__decoder*)self, a_index, a_io_position);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_etc2__decoder__set_quirk__vtable_trampoline(
+    void* self,
+    uint32_t a_key,
+    uint64_t a_value) {
+  return wuffs_etc2__decoder__set_quirk(
+      (wuffs_etc2__decoder*)self, a_key, a_value);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_etc2__decoder__set_quirk_bytes__vtable_trampoline(
+    void* self,
+    uint32_t a_key,
+    wuffs_base__slice_u8 a_value) {
+  return wuffs_etc2__decoder__set_quirk_bytes(
+      (wuffs_etc2__decoder*)self, a_key, a_value);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_etc2__decoder__set_quirk_u64__vtable_trampoline(
+    void* self,
+    uint32_t a_key,
+    uint64_t a_value) {
+  return wuffs_etc2__decoder__set_quirk_u64(
+      (wuffs_etc2__decoder*)self, a_key, a_value);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__empty_struct
+wuffs_etc2__decoder__set_report_metadata__vtable_trampoline(
+    void* self,
+    uint32_t a_fourcc,
+    bool a_report) {
+  return wuffs_etc2__decoder__set_report_metadata(
+      (wuffs_etc2__decoder*)self, a_fourcc, a_report);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_etc2__decoder__tell_me_more__vtable_trampoline(
+    void* self,
+    wuffs_base__io_buffer* a_dst,
+    wuffs_base__more_information* a_minfo,
+    wuffs_base__io_buffer* a_src) {
+  return wuffs_etc2__decoder__tell_me_more(
+      (wuffs_etc2__decoder*)self, a_dst, a_minfo, a_src);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__range_ii_u64
+wuffs_etc2__decoder__workbuf_len__vtable_trampoline(
+    const void* self) {
+  return wuffs_etc2__decoder__workbuf_len(
+      (const wuffs_etc2__decoder*)self);
+}
+
 const wuffs_base__image_decoder__func_ptrs
 wuffs_etc2__decoder__func_ptrs_for__wuffs_base__image_decoder = {
-  (wuffs_base__status(*)(void*,
-      wuffs_base__pixel_buffer*,
-      wuffs_base__io_buffer*,
-      wuffs_base__pixel_blend,
-      wuffs_base__slice_u8,
-      wuffs_base__decode_frame_options*))(&wuffs_etc2__decoder__decode_frame),
-  (wuffs_base__status(*)(void*,
-      wuffs_base__frame_config*,
-      wuffs_base__io_buffer*))(&wuffs_etc2__decoder__decode_frame_config),
-  (wuffs_base__status(*)(void*,
-      wuffs_base__image_config*,
-      wuffs_base__io_buffer*))(&wuffs_etc2__decoder__decode_image_config),
-  (wuffs_base__rect_ie_u32(*)(const void*))(&wuffs_etc2__decoder__frame_dirty_rect),
-  (uint64_t(*)(const void*,
-      uint32_t))(&wuffs_etc2__decoder__get_quirk),
-  (uint64_t(*)(const void*,
-      uint32_t))(&wuffs_etc2__decoder__get_quirk_u64),
-  (uint32_t(*)(const void*))(&wuffs_etc2__decoder__num_animation_loops),
-  (uint64_t(*)(const void*))(&wuffs_etc2__decoder__num_decoded_frame_configs),
-  (uint64_t(*)(const void*))(&wuffs_etc2__decoder__num_decoded_frames),
-  (wuffs_base__status(*)(void*,
-      uint64_t,
-      uint64_t))(&wuffs_etc2__decoder__restart_frame),
-  (wuffs_base__status(*)(void*,
-      uint32_t,
-      uint64_t))(&wuffs_etc2__decoder__set_quirk),
-  (wuffs_base__status(*)(void*,
-      uint32_t,
-      wuffs_base__slice_u8))(&wuffs_etc2__decoder__set_quirk_bytes),
-  (wuffs_base__status(*)(void*,
-      uint32_t,
-      uint64_t))(&wuffs_etc2__decoder__set_quirk_u64),
-  (wuffs_base__empty_struct(*)(void*,
-      uint32_t,
-      bool))(&wuffs_etc2__decoder__set_report_metadata),
-  (wuffs_base__status(*)(void*,
-      wuffs_base__io_buffer*,
-      wuffs_base__more_information*,
-      wuffs_base__io_buffer*))(&wuffs_etc2__decoder__tell_me_more),
-  (wuffs_base__range_ii_u64(*)(const void*))(&wuffs_etc2__decoder__workbuf_len),
+  &wuffs_etc2__decoder__decode_frame__vtable_trampoline,
+  &wuffs_etc2__decoder__decode_frame_config__vtable_trampoline,
+  &wuffs_etc2__decoder__decode_image_config__vtable_trampoline,
+  &wuffs_etc2__decoder__frame_dirty_rect__vtable_trampoline,
+  &wuffs_etc2__decoder__get_quirk__vtable_trampoline,
+  &wuffs_etc2__decoder__get_quirk_u64__vtable_trampoline,
+  &wuffs_etc2__decoder__num_animation_loops__vtable_trampoline,
+  &wuffs_etc2__decoder__num_decoded_frame_configs__vtable_trampoline,
+  &wuffs_etc2__decoder__num_decoded_frames__vtable_trampoline,
+  &wuffs_etc2__decoder__restart_frame__vtable_trampoline,
+  &wuffs_etc2__decoder__set_quirk__vtable_trampoline,
+  &wuffs_etc2__decoder__set_quirk_bytes__vtable_trampoline,
+  &wuffs_etc2__decoder__set_quirk_u64__vtable_trampoline,
+  &wuffs_etc2__decoder__set_report_metadata__vtable_trampoline,
+  &wuffs_etc2__decoder__tell_me_more__vtable_trampoline,
+  &wuffs_etc2__decoder__workbuf_len__vtable_trampoline,
 };
 
 // ---------------- Initializer Implementations
@@ -48678,9 +49294,9 @@ wuffs_etc2__decoder__initialize(
   self->private_impl.choosy_from_colors_to_buffer = &wuffs_etc2__decoder__from_colors_to_buffer__choosy_default;
 
   self->private_impl.magic = WUFFS_BASE__MAGIC;
-  self->private_impl.vtable_for__wuffs_base__image_decoder.vtable_name =
+  self->private_impl.vtables[0].vtable_name =
       wuffs_base__image_decoder__vtable_name;
-  self->private_impl.vtable_for__wuffs_base__image_decoder.function_pointers =
+  self->private_impl.vtables[0].function_pointers =
       (const void*)(&wuffs_etc2__decoder__func_ptrs_for__wuffs_base__image_decoder);
   return wuffs_base__make_status(NULL);
 }
@@ -50669,48 +51285,176 @@ wuffs_gif__decoder__lzw_read_from(
 
 // ---------------- VTables
 
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_gif__decoder__decode_frame__vtable_trampoline(
+    void* self,
+    wuffs_base__pixel_buffer* a_dst,
+    wuffs_base__io_buffer* a_src,
+    wuffs_base__pixel_blend a_blend,
+    wuffs_base__slice_u8 a_workbuf,
+    wuffs_base__decode_frame_options* a_opts) {
+  return wuffs_gif__decoder__decode_frame(
+      (wuffs_gif__decoder*)self, a_dst, a_src, a_blend, a_workbuf, a_opts);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_gif__decoder__decode_frame_config__vtable_trampoline(
+    void* self,
+    wuffs_base__frame_config* a_dst,
+    wuffs_base__io_buffer* a_src) {
+  return wuffs_gif__decoder__decode_frame_config(
+      (wuffs_gif__decoder*)self, a_dst, a_src);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_gif__decoder__decode_image_config__vtable_trampoline(
+    void* self,
+    wuffs_base__image_config* a_dst,
+    wuffs_base__io_buffer* a_src) {
+  return wuffs_gif__decoder__decode_image_config(
+      (wuffs_gif__decoder*)self, a_dst, a_src);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__rect_ie_u32
+wuffs_gif__decoder__frame_dirty_rect__vtable_trampoline(
+    const void* self) {
+  return wuffs_gif__decoder__frame_dirty_rect(
+      (const wuffs_gif__decoder*)self);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC uint64_t
+wuffs_gif__decoder__get_quirk__vtable_trampoline(
+    const void* self,
+    uint32_t a_key) {
+  return wuffs_gif__decoder__get_quirk(
+      (const wuffs_gif__decoder*)self, a_key);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC uint64_t
+wuffs_gif__decoder__get_quirk_u64__vtable_trampoline(
+    const void* self,
+    uint32_t a_key) {
+  return wuffs_gif__decoder__get_quirk_u64(
+      (const wuffs_gif__decoder*)self, a_key);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC uint32_t
+wuffs_gif__decoder__num_animation_loops__vtable_trampoline(
+    const void* self) {
+  return wuffs_gif__decoder__num_animation_loops(
+      (const wuffs_gif__decoder*)self);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC uint64_t
+wuffs_gif__decoder__num_decoded_frame_configs__vtable_trampoline(
+    const void* self) {
+  return wuffs_gif__decoder__num_decoded_frame_configs(
+      (const wuffs_gif__decoder*)self);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC uint64_t
+wuffs_gif__decoder__num_decoded_frames__vtable_trampoline(
+    const void* self) {
+  return wuffs_gif__decoder__num_decoded_frames(
+      (const wuffs_gif__decoder*)self);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_gif__decoder__restart_frame__vtable_trampoline(
+    void* self,
+    uint64_t a_index,
+    uint64_t a_io_position) {
+  return wuffs_gif__decoder__restart_frame(
+      (wuffs_gif__decoder*)self, a_index, a_io_position);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_gif__decoder__set_quirk__vtable_trampoline(
+    void* self,
+    uint32_t a_key,
+    uint64_t a_value) {
+  return wuffs_gif__decoder__set_quirk(
+      (wuffs_gif__decoder*)self, a_key, a_value);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_gif__decoder__set_quirk_bytes__vtable_trampoline(
+    void* self,
+    uint32_t a_key,
+    wuffs_base__slice_u8 a_value) {
+  return wuffs_gif__decoder__set_quirk_bytes(
+      (wuffs_gif__decoder*)self, a_key, a_value);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_gif__decoder__set_quirk_u64__vtable_trampoline(
+    void* self,
+    uint32_t a_key,
+    uint64_t a_value) {
+  return wuffs_gif__decoder__set_quirk_u64(
+      (wuffs_gif__decoder*)self, a_key, a_value);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__empty_struct
+wuffs_gif__decoder__set_report_metadata__vtable_trampoline(
+    void* self,
+    uint32_t a_fourcc,
+    bool a_report) {
+  return wuffs_gif__decoder__set_report_metadata(
+      (wuffs_gif__decoder*)self, a_fourcc, a_report);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_gif__decoder__tell_me_more__vtable_trampoline(
+    void* self,
+    wuffs_base__io_buffer* a_dst,
+    wuffs_base__more_information* a_minfo,
+    wuffs_base__io_buffer* a_src) {
+  return wuffs_gif__decoder__tell_me_more(
+      (wuffs_gif__decoder*)self, a_dst, a_minfo, a_src);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__range_ii_u64
+wuffs_gif__decoder__workbuf_len__vtable_trampoline(
+    const void* self) {
+  return wuffs_gif__decoder__workbuf_len(
+      (const wuffs_gif__decoder*)self);
+}
+
 const wuffs_base__image_decoder__func_ptrs
 wuffs_gif__decoder__func_ptrs_for__wuffs_base__image_decoder = {
-  (wuffs_base__status(*)(void*,
-      wuffs_base__pixel_buffer*,
-      wuffs_base__io_buffer*,
-      wuffs_base__pixel_blend,
-      wuffs_base__slice_u8,
-      wuffs_base__decode_frame_options*))(&wuffs_gif__decoder__decode_frame),
-  (wuffs_base__status(*)(void*,
-      wuffs_base__frame_config*,
-      wuffs_base__io_buffer*))(&wuffs_gif__decoder__decode_frame_config),
-  (wuffs_base__status(*)(void*,
-      wuffs_base__image_config*,
-      wuffs_base__io_buffer*))(&wuffs_gif__decoder__decode_image_config),
-  (wuffs_base__rect_ie_u32(*)(const void*))(&wuffs_gif__decoder__frame_dirty_rect),
-  (uint64_t(*)(const void*,
-      uint32_t))(&wuffs_gif__decoder__get_quirk),
-  (uint64_t(*)(const void*,
-      uint32_t))(&wuffs_gif__decoder__get_quirk_u64),
-  (uint32_t(*)(const void*))(&wuffs_gif__decoder__num_animation_loops),
-  (uint64_t(*)(const void*))(&wuffs_gif__decoder__num_decoded_frame_configs),
-  (uint64_t(*)(const void*))(&wuffs_gif__decoder__num_decoded_frames),
-  (wuffs_base__status(*)(void*,
-      uint64_t,
-      uint64_t))(&wuffs_gif__decoder__restart_frame),
-  (wuffs_base__status(*)(void*,
-      uint32_t,
-      uint64_t))(&wuffs_gif__decoder__set_quirk),
-  (wuffs_base__status(*)(void*,
-      uint32_t,
-      wuffs_base__slice_u8))(&wuffs_gif__decoder__set_quirk_bytes),
-  (wuffs_base__status(*)(void*,
-      uint32_t,
-      uint64_t))(&wuffs_gif__decoder__set_quirk_u64),
-  (wuffs_base__empty_struct(*)(void*,
-      uint32_t,
-      bool))(&wuffs_gif__decoder__set_report_metadata),
-  (wuffs_base__status(*)(void*,
-      wuffs_base__io_buffer*,
-      wuffs_base__more_information*,
-      wuffs_base__io_buffer*))(&wuffs_gif__decoder__tell_me_more),
-  (wuffs_base__range_ii_u64(*)(const void*))(&wuffs_gif__decoder__workbuf_len),
+  &wuffs_gif__decoder__decode_frame__vtable_trampoline,
+  &wuffs_gif__decoder__decode_frame_config__vtable_trampoline,
+  &wuffs_gif__decoder__decode_image_config__vtable_trampoline,
+  &wuffs_gif__decoder__frame_dirty_rect__vtable_trampoline,
+  &wuffs_gif__decoder__get_quirk__vtable_trampoline,
+  &wuffs_gif__decoder__get_quirk_u64__vtable_trampoline,
+  &wuffs_gif__decoder__num_animation_loops__vtable_trampoline,
+  &wuffs_gif__decoder__num_decoded_frame_configs__vtable_trampoline,
+  &wuffs_gif__decoder__num_decoded_frames__vtable_trampoline,
+  &wuffs_gif__decoder__restart_frame__vtable_trampoline,
+  &wuffs_gif__decoder__set_quirk__vtable_trampoline,
+  &wuffs_gif__decoder__set_quirk_bytes__vtable_trampoline,
+  &wuffs_gif__decoder__set_quirk_u64__vtable_trampoline,
+  &wuffs_gif__decoder__set_report_metadata__vtable_trampoline,
+  &wuffs_gif__decoder__tell_me_more__vtable_trampoline,
+  &wuffs_gif__decoder__workbuf_len__vtable_trampoline,
 };
 
 // ---------------- Initializer Implementations
@@ -50755,9 +51499,9 @@ wuffs_gif__decoder__initialize(
   }
 
   self->private_impl.magic = WUFFS_BASE__MAGIC;
-  self->private_impl.vtable_for__wuffs_base__image_decoder.vtable_name =
+  self->private_impl.vtables[0].vtable_name =
       wuffs_base__image_decoder__vtable_name;
-  self->private_impl.vtable_for__wuffs_base__image_decoder.function_pointers =
+  self->private_impl.vtables[0].function_pointers =
       (const void*)(&wuffs_gif__decoder__func_ptrs_for__wuffs_base__image_decoder);
   return wuffs_base__make_status(NULL);
 }
@@ -53644,6 +54388,8 @@ const char wuffs_gzip__error__truncated_input[] = "#gzip: truncated input";
 
 // ---------------- Private Consts
 
+#define WUFFS_GZIP__QUIRKS_BASE 1009209344u
+
 // ---------------- Private Initializer Prototypes
 
 // ---------------- Private Function Prototypes
@@ -53658,27 +54404,91 @@ wuffs_gzip__decoder__do_transform_io(
 
 // ---------------- VTables
 
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__optional_u63
+wuffs_gzip__decoder__dst_history_retain_length__vtable_trampoline(
+    const void* self) {
+  return wuffs_gzip__decoder__dst_history_retain_length(
+      (const wuffs_gzip__decoder*)self);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC uint64_t
+wuffs_gzip__decoder__get_quirk__vtable_trampoline(
+    const void* self,
+    uint32_t a_key) {
+  return wuffs_gzip__decoder__get_quirk(
+      (const wuffs_gzip__decoder*)self, a_key);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC uint64_t
+wuffs_gzip__decoder__get_quirk_u64__vtable_trampoline(
+    const void* self,
+    uint32_t a_key) {
+  return wuffs_gzip__decoder__get_quirk_u64(
+      (const wuffs_gzip__decoder*)self, a_key);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_gzip__decoder__set_quirk__vtable_trampoline(
+    void* self,
+    uint32_t a_key,
+    uint64_t a_value) {
+  return wuffs_gzip__decoder__set_quirk(
+      (wuffs_gzip__decoder*)self, a_key, a_value);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_gzip__decoder__set_quirk_bytes__vtable_trampoline(
+    void* self,
+    uint32_t a_key,
+    wuffs_base__slice_u8 a_value) {
+  return wuffs_gzip__decoder__set_quirk_bytes(
+      (wuffs_gzip__decoder*)self, a_key, a_value);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_gzip__decoder__set_quirk_u64__vtable_trampoline(
+    void* self,
+    uint32_t a_key,
+    uint64_t a_value) {
+  return wuffs_gzip__decoder__set_quirk_u64(
+      (wuffs_gzip__decoder*)self, a_key, a_value);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_gzip__decoder__transform_io__vtable_trampoline(
+    void* self,
+    wuffs_base__io_buffer* a_dst,
+    wuffs_base__io_buffer* a_src,
+    wuffs_base__slice_u8 a_workbuf) {
+  return wuffs_gzip__decoder__transform_io(
+      (wuffs_gzip__decoder*)self, a_dst, a_src, a_workbuf);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__range_ii_u64
+wuffs_gzip__decoder__workbuf_len__vtable_trampoline(
+    const void* self) {
+  return wuffs_gzip__decoder__workbuf_len(
+      (const wuffs_gzip__decoder*)self);
+}
+
 const wuffs_base__io_transformer__func_ptrs
 wuffs_gzip__decoder__func_ptrs_for__wuffs_base__io_transformer = {
-  (wuffs_base__optional_u63(*)(const void*))(&wuffs_gzip__decoder__dst_history_retain_length),
-  (uint64_t(*)(const void*,
-      uint32_t))(&wuffs_gzip__decoder__get_quirk),
-  (uint64_t(*)(const void*,
-      uint32_t))(&wuffs_gzip__decoder__get_quirk_u64),
-  (wuffs_base__status(*)(void*,
-      uint32_t,
-      uint64_t))(&wuffs_gzip__decoder__set_quirk),
-  (wuffs_base__status(*)(void*,
-      uint32_t,
-      wuffs_base__slice_u8))(&wuffs_gzip__decoder__set_quirk_bytes),
-  (wuffs_base__status(*)(void*,
-      uint32_t,
-      uint64_t))(&wuffs_gzip__decoder__set_quirk_u64),
-  (wuffs_base__status(*)(void*,
-      wuffs_base__io_buffer*,
-      wuffs_base__io_buffer*,
-      wuffs_base__slice_u8))(&wuffs_gzip__decoder__transform_io),
-  (wuffs_base__range_ii_u64(*)(const void*))(&wuffs_gzip__decoder__workbuf_len),
+  &wuffs_gzip__decoder__dst_history_retain_length__vtable_trampoline,
+  &wuffs_gzip__decoder__get_quirk__vtable_trampoline,
+  &wuffs_gzip__decoder__get_quirk_u64__vtable_trampoline,
+  &wuffs_gzip__decoder__set_quirk__vtable_trampoline,
+  &wuffs_gzip__decoder__set_quirk_bytes__vtable_trampoline,
+  &wuffs_gzip__decoder__set_quirk_u64__vtable_trampoline,
+  &wuffs_gzip__decoder__transform_io__vtable_trampoline,
+  &wuffs_gzip__decoder__workbuf_len__vtable_trampoline,
 };
 
 // ---------------- Initializer Implementations
@@ -53737,9 +54547,9 @@ wuffs_gzip__decoder__initialize(
     }
   }
   self->private_impl.magic = WUFFS_BASE__MAGIC;
-  self->private_impl.vtable_for__wuffs_base__io_transformer.vtable_name =
+  self->private_impl.vtables[0].vtable_name =
       wuffs_base__io_transformer__vtable_name;
-  self->private_impl.vtable_for__wuffs_base__io_transformer.function_pointers =
+  self->private_impl.vtables[0].function_pointers =
       (const void*)(&wuffs_gzip__decoder__func_ptrs_for__wuffs_base__io_transformer);
   return wuffs_base__make_status(NULL);
 }
@@ -53823,8 +54633,14 @@ wuffs_gzip__decoder__get_quirk_u64(
     return 0;
   }
 
-  if ((a_key == 2u) && self->private_impl.f_ignore_checksum) {
-    return 1u;
+  if (a_key == 2u) {
+    if (self->private_impl.f_ignore_checksum) {
+      return 1u;
+    }
+  } else if (a_key == 1009209344u) {
+    if (self->private_impl.f_decode_concatenated_streams) {
+      return 1u;
+    }
   }
   return 0u;
 }
@@ -53849,6 +54665,9 @@ wuffs_gzip__decoder__set_quirk_u64(
 
   if (a_key == 2u) {
     self->private_impl.f_ignore_checksum = (a_value > 0u);
+    return wuffs_base__make_status(NULL);
+  } else if (a_key == 1009209344u) {
+    self->private_impl.f_decode_concatenated_streams = (a_value > 0u);
     return wuffs_base__make_status(NULL);
   }
   return wuffs_base__make_status(wuffs_base__error__unsupported_option);
@@ -53988,6 +54807,7 @@ wuffs_gzip__decoder__do_transform_io(
   wuffs_base__status status = wuffs_base__make_status(NULL);
 
   uint8_t v_c8 = 0;
+  uint32_t v_c32 = 0;
   uint8_t v_flags = 0;
   uint16_t v_xlen = 0;
   uint64_t v_mark = 0;
@@ -54031,240 +54851,262 @@ wuffs_gzip__decoder__do_transform_io(
   switch (coro_susp_point) {
     WUFFS_BASE__COROUTINE_SUSPENSION_POINT_0;
 
-    {
-      WUFFS_BASE__COROUTINE_SUSPENSION_POINT(1);
-      if (WUFFS_BASE__UNLIKELY(iop_a_src == io2_a_src)) {
-        status = wuffs_base__make_status(wuffs_base__suspension__short_read);
-        goto suspend;
-      }
-      uint8_t t_0 = *iop_a_src++;
-      v_c8 = t_0;
-    }
-    if (v_c8 != 31u) {
-      status = wuffs_base__make_status(wuffs_gzip__error__bad_header);
-      goto exit;
-    }
-    {
-      WUFFS_BASE__COROUTINE_SUSPENSION_POINT(2);
-      if (WUFFS_BASE__UNLIKELY(iop_a_src == io2_a_src)) {
-        status = wuffs_base__make_status(wuffs_base__suspension__short_read);
-        goto suspend;
-      }
-      uint8_t t_1 = *iop_a_src++;
-      v_c8 = t_1;
-    }
-    if (v_c8 != 139u) {
-      status = wuffs_base__make_status(wuffs_gzip__error__bad_header);
-      goto exit;
-    }
-    {
-      WUFFS_BASE__COROUTINE_SUSPENSION_POINT(3);
-      if (WUFFS_BASE__UNLIKELY(iop_a_src == io2_a_src)) {
-        status = wuffs_base__make_status(wuffs_base__suspension__short_read);
-        goto suspend;
-      }
-      uint8_t t_2 = *iop_a_src++;
-      v_c8 = t_2;
-    }
-    if (v_c8 != 8u) {
-      status = wuffs_base__make_status(wuffs_gzip__error__bad_compression_method);
-      goto exit;
-    }
-    {
-      WUFFS_BASE__COROUTINE_SUSPENSION_POINT(4);
-      if (WUFFS_BASE__UNLIKELY(iop_a_src == io2_a_src)) {
-        status = wuffs_base__make_status(wuffs_base__suspension__short_read);
-        goto suspend;
-      }
-      uint8_t t_3 = *iop_a_src++;
-      v_flags = t_3;
-    }
-    self->private_data.s_do_transform_io.scratch = 6u;
-    WUFFS_BASE__COROUTINE_SUSPENSION_POINT(5);
-    if (self->private_data.s_do_transform_io.scratch > ((uint64_t)(io2_a_src - iop_a_src))) {
-      self->private_data.s_do_transform_io.scratch -= ((uint64_t)(io2_a_src - iop_a_src));
-      iop_a_src = io2_a_src;
-      status = wuffs_base__make_status(wuffs_base__suspension__short_read);
-      goto suspend;
-    }
-    iop_a_src += self->private_data.s_do_transform_io.scratch;
-    if (((uint8_t)(v_flags & 4u)) != 0u) {
+    while (true) {
       {
-        WUFFS_BASE__COROUTINE_SUSPENSION_POINT(6);
-        uint16_t t_4;
-        if (WUFFS_BASE__LIKELY(io2_a_src - iop_a_src >= 2)) {
-          t_4 = wuffs_base__peek_u16le__no_bounds_check(iop_a_src);
-          iop_a_src += 2;
+        WUFFS_BASE__COROUTINE_SUSPENSION_POINT(1);
+        if (WUFFS_BASE__UNLIKELY(iop_a_src == io2_a_src)) {
+          status = wuffs_base__make_status(wuffs_base__suspension__short_read);
+          goto suspend;
+        }
+        uint8_t t_0 = *iop_a_src++;
+        v_c8 = t_0;
+      }
+      if (v_c8 != 31u) {
+        status = wuffs_base__make_status(wuffs_gzip__error__bad_header);
+        goto exit;
+      }
+      {
+        WUFFS_BASE__COROUTINE_SUSPENSION_POINT(2);
+        if (WUFFS_BASE__UNLIKELY(iop_a_src == io2_a_src)) {
+          status = wuffs_base__make_status(wuffs_base__suspension__short_read);
+          goto suspend;
+        }
+        uint8_t t_1 = *iop_a_src++;
+        v_c8 = t_1;
+      }
+      if (v_c8 != 139u) {
+        status = wuffs_base__make_status(wuffs_gzip__error__bad_header);
+        goto exit;
+      }
+      {
+        WUFFS_BASE__COROUTINE_SUSPENSION_POINT(3);
+        if (WUFFS_BASE__UNLIKELY(iop_a_src == io2_a_src)) {
+          status = wuffs_base__make_status(wuffs_base__suspension__short_read);
+          goto suspend;
+        }
+        uint8_t t_2 = *iop_a_src++;
+        v_c8 = t_2;
+      }
+      if (v_c8 != 8u) {
+        status = wuffs_base__make_status(wuffs_gzip__error__bad_compression_method);
+        goto exit;
+      }
+      {
+        WUFFS_BASE__COROUTINE_SUSPENSION_POINT(4);
+        if (WUFFS_BASE__UNLIKELY(iop_a_src == io2_a_src)) {
+          status = wuffs_base__make_status(wuffs_base__suspension__short_read);
+          goto suspend;
+        }
+        uint8_t t_3 = *iop_a_src++;
+        v_flags = t_3;
+      }
+      self->private_data.s_do_transform_io.scratch = 6u;
+      WUFFS_BASE__COROUTINE_SUSPENSION_POINT(5);
+      if (self->private_data.s_do_transform_io.scratch > ((uint64_t)(io2_a_src - iop_a_src))) {
+        self->private_data.s_do_transform_io.scratch -= ((uint64_t)(io2_a_src - iop_a_src));
+        iop_a_src = io2_a_src;
+        status = wuffs_base__make_status(wuffs_base__suspension__short_read);
+        goto suspend;
+      }
+      iop_a_src += self->private_data.s_do_transform_io.scratch;
+      if (((uint8_t)(v_flags & 4u)) != 0u) {
+        {
+          WUFFS_BASE__COROUTINE_SUSPENSION_POINT(6);
+          uint16_t t_4;
+          if (WUFFS_BASE__LIKELY(io2_a_src - iop_a_src >= 2)) {
+            t_4 = wuffs_base__peek_u16le__no_bounds_check(iop_a_src);
+            iop_a_src += 2;
+          } else {
+            self->private_data.s_do_transform_io.scratch = 0;
+            WUFFS_BASE__COROUTINE_SUSPENSION_POINT(7);
+            while (true) {
+              if (WUFFS_BASE__UNLIKELY(iop_a_src == io2_a_src)) {
+                status = wuffs_base__make_status(wuffs_base__suspension__short_read);
+                goto suspend;
+              }
+              uint64_t* scratch = &self->private_data.s_do_transform_io.scratch;
+              uint32_t num_bits_4 = ((uint32_t)(*scratch >> 56));
+              *scratch <<= 8;
+              *scratch >>= 8;
+              *scratch |= ((uint64_t)(*iop_a_src++)) << num_bits_4;
+              if (num_bits_4 == 8) {
+                t_4 = ((uint16_t)(*scratch));
+                break;
+              }
+              num_bits_4 += 8u;
+              *scratch |= ((uint64_t)(num_bits_4)) << 56;
+            }
+          }
+          v_xlen = t_4;
+        }
+        self->private_data.s_do_transform_io.scratch = ((uint32_t)(v_xlen));
+        WUFFS_BASE__COROUTINE_SUSPENSION_POINT(8);
+        if (self->private_data.s_do_transform_io.scratch > ((uint64_t)(io2_a_src - iop_a_src))) {
+          self->private_data.s_do_transform_io.scratch -= ((uint64_t)(io2_a_src - iop_a_src));
+          iop_a_src = io2_a_src;
+          status = wuffs_base__make_status(wuffs_base__suspension__short_read);
+          goto suspend;
+        }
+        iop_a_src += self->private_data.s_do_transform_io.scratch;
+      }
+      if (((uint8_t)(v_flags & 8u)) != 0u) {
+        while (true) {
+          {
+            WUFFS_BASE__COROUTINE_SUSPENSION_POINT(9);
+            if (WUFFS_BASE__UNLIKELY(iop_a_src == io2_a_src)) {
+              status = wuffs_base__make_status(wuffs_base__suspension__short_read);
+              goto suspend;
+            }
+            uint8_t t_5 = *iop_a_src++;
+            v_c8 = t_5;
+          }
+          if (v_c8 == 0u) {
+            break;
+          }
+        }
+      }
+      if (((uint8_t)(v_flags & 16u)) != 0u) {
+        while (true) {
+          {
+            WUFFS_BASE__COROUTINE_SUSPENSION_POINT(10);
+            if (WUFFS_BASE__UNLIKELY(iop_a_src == io2_a_src)) {
+              status = wuffs_base__make_status(wuffs_base__suspension__short_read);
+              goto suspend;
+            }
+            uint8_t t_6 = *iop_a_src++;
+            v_c8 = t_6;
+          }
+          if (v_c8 == 0u) {
+            break;
+          }
+        }
+      }
+      if (((uint8_t)(v_flags & 2u)) != 0u) {
+        self->private_data.s_do_transform_io.scratch = 2u;
+        WUFFS_BASE__COROUTINE_SUSPENSION_POINT(11);
+        if (self->private_data.s_do_transform_io.scratch > ((uint64_t)(io2_a_src - iop_a_src))) {
+          self->private_data.s_do_transform_io.scratch -= ((uint64_t)(io2_a_src - iop_a_src));
+          iop_a_src = io2_a_src;
+          status = wuffs_base__make_status(wuffs_base__suspension__short_read);
+          goto suspend;
+        }
+        iop_a_src += self->private_data.s_do_transform_io.scratch;
+      }
+      if (((uint8_t)(v_flags & 224u)) != 0u) {
+        status = wuffs_base__make_status(wuffs_gzip__error__bad_encoding_flags);
+        goto exit;
+      }
+      v_decoded_length_have = 0u;
+      while (true) {
+        v_mark = ((uint64_t)(iop_a_dst - io0_a_dst));
+        {
+          if (a_dst) {
+            a_dst->meta.wi = ((size_t)(iop_a_dst - a_dst->data.ptr));
+          }
+          if (a_src) {
+            a_src->meta.ri = ((size_t)(iop_a_src - a_src->data.ptr));
+          }
+          wuffs_base__status t_7 = wuffs_deflate__decoder__transform_io(&self->private_data.f_flate, a_dst, a_src, a_workbuf);
+          v_status = t_7;
+          if (a_dst) {
+            iop_a_dst = a_dst->data.ptr + a_dst->meta.wi;
+          }
+          if (a_src) {
+            iop_a_src = a_src->data.ptr + a_src->meta.ri;
+          }
+        }
+        if ( ! self->private_impl.f_ignore_checksum) {
+          v_checksum_have = wuffs_crc32__ieee_hasher__update_u32(&self->private_data.f_checksum, wuffs_private_impl__io__since(v_mark, ((uint64_t)(iop_a_dst - io0_a_dst)), io0_a_dst));
+          v_decoded_length_have += ((uint32_t)(wuffs_private_impl__io__count_since(v_mark, ((uint64_t)(iop_a_dst - io0_a_dst)))));
+        }
+        if (wuffs_base__status__is_ok(&v_status)) {
+          break;
+        }
+        status = v_status;
+        WUFFS_BASE__COROUTINE_SUSPENSION_POINT_MAYBE_SUSPEND(12);
+      }
+      {
+        WUFFS_BASE__COROUTINE_SUSPENSION_POINT(13);
+        uint32_t t_8;
+        if (WUFFS_BASE__LIKELY(io2_a_src - iop_a_src >= 4)) {
+          t_8 = wuffs_base__peek_u32le__no_bounds_check(iop_a_src);
+          iop_a_src += 4;
         } else {
           self->private_data.s_do_transform_io.scratch = 0;
-          WUFFS_BASE__COROUTINE_SUSPENSION_POINT(7);
+          WUFFS_BASE__COROUTINE_SUSPENSION_POINT(14);
           while (true) {
             if (WUFFS_BASE__UNLIKELY(iop_a_src == io2_a_src)) {
               status = wuffs_base__make_status(wuffs_base__suspension__short_read);
               goto suspend;
             }
             uint64_t* scratch = &self->private_data.s_do_transform_io.scratch;
-            uint32_t num_bits_4 = ((uint32_t)(*scratch >> 56));
+            uint32_t num_bits_8 = ((uint32_t)(*scratch >> 56));
             *scratch <<= 8;
             *scratch >>= 8;
-            *scratch |= ((uint64_t)(*iop_a_src++)) << num_bits_4;
-            if (num_bits_4 == 8) {
-              t_4 = ((uint16_t)(*scratch));
+            *scratch |= ((uint64_t)(*iop_a_src++)) << num_bits_8;
+            if (num_bits_8 == 24) {
+              t_8 = ((uint32_t)(*scratch));
               break;
             }
-            num_bits_4 += 8u;
-            *scratch |= ((uint64_t)(num_bits_4)) << 56;
+            num_bits_8 += 8u;
+            *scratch |= ((uint64_t)(num_bits_8)) << 56;
           }
         }
-        v_xlen = t_4;
+        v_checksum_want = t_8;
       }
-      self->private_data.s_do_transform_io.scratch = ((uint32_t)(v_xlen));
-      WUFFS_BASE__COROUTINE_SUSPENSION_POINT(8);
-      if (self->private_data.s_do_transform_io.scratch > ((uint64_t)(io2_a_src - iop_a_src))) {
-        self->private_data.s_do_transform_io.scratch -= ((uint64_t)(io2_a_src - iop_a_src));
-        iop_a_src = io2_a_src;
-        status = wuffs_base__make_status(wuffs_base__suspension__short_read);
-        goto suspend;
-      }
-      iop_a_src += self->private_data.s_do_transform_io.scratch;
-    }
-    if (((uint8_t)(v_flags & 8u)) != 0u) {
-      while (true) {
-        {
-          WUFFS_BASE__COROUTINE_SUSPENSION_POINT(9);
-          if (WUFFS_BASE__UNLIKELY(iop_a_src == io2_a_src)) {
-            status = wuffs_base__make_status(wuffs_base__suspension__short_read);
-            goto suspend;
-          }
-          uint8_t t_5 = *iop_a_src++;
-          v_c8 = t_5;
-        }
-        if (v_c8 == 0u) {
-          break;
-        }
-      }
-    }
-    if (((uint8_t)(v_flags & 16u)) != 0u) {
-      while (true) {
-        {
-          WUFFS_BASE__COROUTINE_SUSPENSION_POINT(10);
-          if (WUFFS_BASE__UNLIKELY(iop_a_src == io2_a_src)) {
-            status = wuffs_base__make_status(wuffs_base__suspension__short_read);
-            goto suspend;
-          }
-          uint8_t t_6 = *iop_a_src++;
-          v_c8 = t_6;
-        }
-        if (v_c8 == 0u) {
-          break;
-        }
-      }
-    }
-    if (((uint8_t)(v_flags & 2u)) != 0u) {
-      self->private_data.s_do_transform_io.scratch = 2u;
-      WUFFS_BASE__COROUTINE_SUSPENSION_POINT(11);
-      if (self->private_data.s_do_transform_io.scratch > ((uint64_t)(io2_a_src - iop_a_src))) {
-        self->private_data.s_do_transform_io.scratch -= ((uint64_t)(io2_a_src - iop_a_src));
-        iop_a_src = io2_a_src;
-        status = wuffs_base__make_status(wuffs_base__suspension__short_read);
-        goto suspend;
-      }
-      iop_a_src += self->private_data.s_do_transform_io.scratch;
-    }
-    if (((uint8_t)(v_flags & 224u)) != 0u) {
-      status = wuffs_base__make_status(wuffs_gzip__error__bad_encoding_flags);
-      goto exit;
-    }
-    while (true) {
-      v_mark = ((uint64_t)(iop_a_dst - io0_a_dst));
       {
-        if (a_dst) {
-          a_dst->meta.wi = ((size_t)(iop_a_dst - a_dst->data.ptr));
+        WUFFS_BASE__COROUTINE_SUSPENSION_POINT(15);
+        uint32_t t_9;
+        if (WUFFS_BASE__LIKELY(io2_a_src - iop_a_src >= 4)) {
+          t_9 = wuffs_base__peek_u32le__no_bounds_check(iop_a_src);
+          iop_a_src += 4;
+        } else {
+          self->private_data.s_do_transform_io.scratch = 0;
+          WUFFS_BASE__COROUTINE_SUSPENSION_POINT(16);
+          while (true) {
+            if (WUFFS_BASE__UNLIKELY(iop_a_src == io2_a_src)) {
+              status = wuffs_base__make_status(wuffs_base__suspension__short_read);
+              goto suspend;
+            }
+            uint64_t* scratch = &self->private_data.s_do_transform_io.scratch;
+            uint32_t num_bits_9 = ((uint32_t)(*scratch >> 56));
+            *scratch <<= 8;
+            *scratch >>= 8;
+            *scratch |= ((uint64_t)(*iop_a_src++)) << num_bits_9;
+            if (num_bits_9 == 24) {
+              t_9 = ((uint32_t)(*scratch));
+              break;
+            }
+            num_bits_9 += 8u;
+            *scratch |= ((uint64_t)(num_bits_9)) << 56;
+          }
         }
-        if (a_src) {
-          a_src->meta.ri = ((size_t)(iop_a_src - a_src->data.ptr));
-        }
-        wuffs_base__status t_7 = wuffs_deflate__decoder__transform_io(&self->private_data.f_flate, a_dst, a_src, a_workbuf);
-        v_status = t_7;
-        if (a_dst) {
-          iop_a_dst = a_dst->data.ptr + a_dst->meta.wi;
-        }
-        if (a_src) {
-          iop_a_src = a_src->data.ptr + a_src->meta.ri;
-        }
+        v_decoded_length_want = t_9;
       }
-      if ( ! self->private_impl.f_ignore_checksum) {
-        v_checksum_have = wuffs_crc32__ieee_hasher__update_u32(&self->private_data.f_checksum, wuffs_private_impl__io__since(v_mark, ((uint64_t)(iop_a_dst - io0_a_dst)), io0_a_dst));
-        v_decoded_length_have += ((uint32_t)(wuffs_private_impl__io__count_since(v_mark, ((uint64_t)(iop_a_dst - io0_a_dst)))));
+      if ( ! self->private_impl.f_ignore_checksum && ((v_checksum_have != v_checksum_want) || (v_decoded_length_have != v_decoded_length_want))) {
+        status = wuffs_base__make_status(wuffs_gzip__error__bad_checksum);
+        goto exit;
       }
-      if (wuffs_base__status__is_ok(&v_status)) {
+      if ( ! self->private_impl.f_decode_concatenated_streams) {
         break;
       }
-      status = v_status;
-      WUFFS_BASE__COROUTINE_SUSPENSION_POINT_MAYBE_SUSPEND(12);
-    }
-    {
-      WUFFS_BASE__COROUTINE_SUSPENSION_POINT(13);
-      uint32_t t_8;
-      if (WUFFS_BASE__LIKELY(io2_a_src - iop_a_src >= 4)) {
-        t_8 = wuffs_base__peek_u32le__no_bounds_check(iop_a_src);
-        iop_a_src += 4;
-      } else {
-        self->private_data.s_do_transform_io.scratch = 0;
-        WUFFS_BASE__COROUTINE_SUSPENSION_POINT(14);
-        while (true) {
-          if (WUFFS_BASE__UNLIKELY(iop_a_src == io2_a_src)) {
-            status = wuffs_base__make_status(wuffs_base__suspension__short_read);
-            goto suspend;
-          }
-          uint64_t* scratch = &self->private_data.s_do_transform_io.scratch;
-          uint32_t num_bits_8 = ((uint32_t)(*scratch >> 56));
-          *scratch <<= 8;
-          *scratch >>= 8;
-          *scratch |= ((uint64_t)(*iop_a_src++)) << num_bits_8;
-          if (num_bits_8 == 24) {
-            t_8 = ((uint32_t)(*scratch));
-            break;
-          }
-          num_bits_8 += 8u;
-          *scratch |= ((uint64_t)(num_bits_8)) << 56;
+      while (((uint64_t)(io2_a_src - iop_a_src)) < 3u) {
+        if (a_src && a_src->meta.closed) {
+          goto label__streams__break;
         }
+        status = wuffs_base__make_status(wuffs_base__suspension__short_read);
+        WUFFS_BASE__COROUTINE_SUSPENSION_POINT_MAYBE_SUSPEND(17);
       }
-      v_checksum_want = t_8;
-    }
-    {
-      WUFFS_BASE__COROUTINE_SUSPENSION_POINT(15);
-      uint32_t t_9;
-      if (WUFFS_BASE__LIKELY(io2_a_src - iop_a_src >= 4)) {
-        t_9 = wuffs_base__peek_u32le__no_bounds_check(iop_a_src);
-        iop_a_src += 4;
-      } else {
-        self->private_data.s_do_transform_io.scratch = 0;
-        WUFFS_BASE__COROUTINE_SUSPENSION_POINT(16);
-        while (true) {
-          if (WUFFS_BASE__UNLIKELY(iop_a_src == io2_a_src)) {
-            status = wuffs_base__make_status(wuffs_base__suspension__short_read);
-            goto suspend;
-          }
-          uint64_t* scratch = &self->private_data.s_do_transform_io.scratch;
-          uint32_t num_bits_9 = ((uint32_t)(*scratch >> 56));
-          *scratch <<= 8;
-          *scratch >>= 8;
-          *scratch |= ((uint64_t)(*iop_a_src++)) << num_bits_9;
-          if (num_bits_9 == 24) {
-            t_9 = ((uint32_t)(*scratch));
-            break;
-          }
-          num_bits_9 += 8u;
-          *scratch |= ((uint64_t)(num_bits_9)) << 56;
-        }
+      v_c32 = ((uint32_t)(wuffs_base__peek_u24le__no_bounds_check(iop_a_src)));
+      if (v_c32 != 559903u) {
+        break;
       }
-      v_decoded_length_want = t_9;
+      wuffs_private_impl__ignore_status(wuffs_crc32__ieee_hasher__initialize(&self->private_data.f_checksum,
+          sizeof (wuffs_crc32__ieee_hasher), WUFFS_VERSION, WUFFS_INITIALIZE__LEAVE_INTERNAL_BUFFERS_UNINITIALIZED));
+      wuffs_private_impl__ignore_status(wuffs_deflate__decoder__initialize(&self->private_data.f_flate,
+          sizeof (wuffs_deflate__decoder), WUFFS_VERSION, WUFFS_INITIALIZE__LEAVE_INTERNAL_BUFFERS_UNINITIALIZED));
     }
-    if ( ! self->private_impl.f_ignore_checksum && ((v_checksum_have != v_checksum_want) || (v_decoded_length_have != v_decoded_length_want))) {
-      status = wuffs_base__make_status(wuffs_gzip__error__bad_checksum);
-      goto exit;
-    }
+    label__streams__break:;
 
     ok:
     self->private_impl.p_do_transform_io = 0;
@@ -54665,48 +55507,176 @@ wuffs_handsum__decoder__from_pixels_to_dst(
 
 // ---------------- VTables
 
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_handsum__decoder__decode_frame__vtable_trampoline(
+    void* self,
+    wuffs_base__pixel_buffer* a_dst,
+    wuffs_base__io_buffer* a_src,
+    wuffs_base__pixel_blend a_blend,
+    wuffs_base__slice_u8 a_workbuf,
+    wuffs_base__decode_frame_options* a_opts) {
+  return wuffs_handsum__decoder__decode_frame(
+      (wuffs_handsum__decoder*)self, a_dst, a_src, a_blend, a_workbuf, a_opts);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_handsum__decoder__decode_frame_config__vtable_trampoline(
+    void* self,
+    wuffs_base__frame_config* a_dst,
+    wuffs_base__io_buffer* a_src) {
+  return wuffs_handsum__decoder__decode_frame_config(
+      (wuffs_handsum__decoder*)self, a_dst, a_src);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_handsum__decoder__decode_image_config__vtable_trampoline(
+    void* self,
+    wuffs_base__image_config* a_dst,
+    wuffs_base__io_buffer* a_src) {
+  return wuffs_handsum__decoder__decode_image_config(
+      (wuffs_handsum__decoder*)self, a_dst, a_src);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__rect_ie_u32
+wuffs_handsum__decoder__frame_dirty_rect__vtable_trampoline(
+    const void* self) {
+  return wuffs_handsum__decoder__frame_dirty_rect(
+      (const wuffs_handsum__decoder*)self);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC uint64_t
+wuffs_handsum__decoder__get_quirk__vtable_trampoline(
+    const void* self,
+    uint32_t a_key) {
+  return wuffs_handsum__decoder__get_quirk(
+      (const wuffs_handsum__decoder*)self, a_key);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC uint64_t
+wuffs_handsum__decoder__get_quirk_u64__vtable_trampoline(
+    const void* self,
+    uint32_t a_key) {
+  return wuffs_handsum__decoder__get_quirk_u64(
+      (const wuffs_handsum__decoder*)self, a_key);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC uint32_t
+wuffs_handsum__decoder__num_animation_loops__vtable_trampoline(
+    const void* self) {
+  return wuffs_handsum__decoder__num_animation_loops(
+      (const wuffs_handsum__decoder*)self);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC uint64_t
+wuffs_handsum__decoder__num_decoded_frame_configs__vtable_trampoline(
+    const void* self) {
+  return wuffs_handsum__decoder__num_decoded_frame_configs(
+      (const wuffs_handsum__decoder*)self);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC uint64_t
+wuffs_handsum__decoder__num_decoded_frames__vtable_trampoline(
+    const void* self) {
+  return wuffs_handsum__decoder__num_decoded_frames(
+      (const wuffs_handsum__decoder*)self);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_handsum__decoder__restart_frame__vtable_trampoline(
+    void* self,
+    uint64_t a_index,
+    uint64_t a_io_position) {
+  return wuffs_handsum__decoder__restart_frame(
+      (wuffs_handsum__decoder*)self, a_index, a_io_position);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_handsum__decoder__set_quirk__vtable_trampoline(
+    void* self,
+    uint32_t a_key,
+    uint64_t a_value) {
+  return wuffs_handsum__decoder__set_quirk(
+      (wuffs_handsum__decoder*)self, a_key, a_value);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_handsum__decoder__set_quirk_bytes__vtable_trampoline(
+    void* self,
+    uint32_t a_key,
+    wuffs_base__slice_u8 a_value) {
+  return wuffs_handsum__decoder__set_quirk_bytes(
+      (wuffs_handsum__decoder*)self, a_key, a_value);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_handsum__decoder__set_quirk_u64__vtable_trampoline(
+    void* self,
+    uint32_t a_key,
+    uint64_t a_value) {
+  return wuffs_handsum__decoder__set_quirk_u64(
+      (wuffs_handsum__decoder*)self, a_key, a_value);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__empty_struct
+wuffs_handsum__decoder__set_report_metadata__vtable_trampoline(
+    void* self,
+    uint32_t a_fourcc,
+    bool a_report) {
+  return wuffs_handsum__decoder__set_report_metadata(
+      (wuffs_handsum__decoder*)self, a_fourcc, a_report);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_handsum__decoder__tell_me_more__vtable_trampoline(
+    void* self,
+    wuffs_base__io_buffer* a_dst,
+    wuffs_base__more_information* a_minfo,
+    wuffs_base__io_buffer* a_src) {
+  return wuffs_handsum__decoder__tell_me_more(
+      (wuffs_handsum__decoder*)self, a_dst, a_minfo, a_src);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__range_ii_u64
+wuffs_handsum__decoder__workbuf_len__vtable_trampoline(
+    const void* self) {
+  return wuffs_handsum__decoder__workbuf_len(
+      (const wuffs_handsum__decoder*)self);
+}
+
 const wuffs_base__image_decoder__func_ptrs
 wuffs_handsum__decoder__func_ptrs_for__wuffs_base__image_decoder = {
-  (wuffs_base__status(*)(void*,
-      wuffs_base__pixel_buffer*,
-      wuffs_base__io_buffer*,
-      wuffs_base__pixel_blend,
-      wuffs_base__slice_u8,
-      wuffs_base__decode_frame_options*))(&wuffs_handsum__decoder__decode_frame),
-  (wuffs_base__status(*)(void*,
-      wuffs_base__frame_config*,
-      wuffs_base__io_buffer*))(&wuffs_handsum__decoder__decode_frame_config),
-  (wuffs_base__status(*)(void*,
-      wuffs_base__image_config*,
-      wuffs_base__io_buffer*))(&wuffs_handsum__decoder__decode_image_config),
-  (wuffs_base__rect_ie_u32(*)(const void*))(&wuffs_handsum__decoder__frame_dirty_rect),
-  (uint64_t(*)(const void*,
-      uint32_t))(&wuffs_handsum__decoder__get_quirk),
-  (uint64_t(*)(const void*,
-      uint32_t))(&wuffs_handsum__decoder__get_quirk_u64),
-  (uint32_t(*)(const void*))(&wuffs_handsum__decoder__num_animation_loops),
-  (uint64_t(*)(const void*))(&wuffs_handsum__decoder__num_decoded_frame_configs),
-  (uint64_t(*)(const void*))(&wuffs_handsum__decoder__num_decoded_frames),
-  (wuffs_base__status(*)(void*,
-      uint64_t,
-      uint64_t))(&wuffs_handsum__decoder__restart_frame),
-  (wuffs_base__status(*)(void*,
-      uint32_t,
-      uint64_t))(&wuffs_handsum__decoder__set_quirk),
-  (wuffs_base__status(*)(void*,
-      uint32_t,
-      wuffs_base__slice_u8))(&wuffs_handsum__decoder__set_quirk_bytes),
-  (wuffs_base__status(*)(void*,
-      uint32_t,
-      uint64_t))(&wuffs_handsum__decoder__set_quirk_u64),
-  (wuffs_base__empty_struct(*)(void*,
-      uint32_t,
-      bool))(&wuffs_handsum__decoder__set_report_metadata),
-  (wuffs_base__status(*)(void*,
-      wuffs_base__io_buffer*,
-      wuffs_base__more_information*,
-      wuffs_base__io_buffer*))(&wuffs_handsum__decoder__tell_me_more),
-  (wuffs_base__range_ii_u64(*)(const void*))(&wuffs_handsum__decoder__workbuf_len),
+  &wuffs_handsum__decoder__decode_frame__vtable_trampoline,
+  &wuffs_handsum__decoder__decode_frame_config__vtable_trampoline,
+  &wuffs_handsum__decoder__decode_image_config__vtable_trampoline,
+  &wuffs_handsum__decoder__frame_dirty_rect__vtable_trampoline,
+  &wuffs_handsum__decoder__get_quirk__vtable_trampoline,
+  &wuffs_handsum__decoder__get_quirk_u64__vtable_trampoline,
+  &wuffs_handsum__decoder__num_animation_loops__vtable_trampoline,
+  &wuffs_handsum__decoder__num_decoded_frame_configs__vtable_trampoline,
+  &wuffs_handsum__decoder__num_decoded_frames__vtable_trampoline,
+  &wuffs_handsum__decoder__restart_frame__vtable_trampoline,
+  &wuffs_handsum__decoder__set_quirk__vtable_trampoline,
+  &wuffs_handsum__decoder__set_quirk_bytes__vtable_trampoline,
+  &wuffs_handsum__decoder__set_quirk_u64__vtable_trampoline,
+  &wuffs_handsum__decoder__set_report_metadata__vtable_trampoline,
+  &wuffs_handsum__decoder__tell_me_more__vtable_trampoline,
+  &wuffs_handsum__decoder__workbuf_len__vtable_trampoline,
 };
 
 // ---------------- Initializer Implementations
@@ -54751,9 +55721,9 @@ wuffs_handsum__decoder__initialize(
   }
 
   self->private_impl.magic = WUFFS_BASE__MAGIC;
-  self->private_impl.vtable_for__wuffs_base__image_decoder.vtable_name =
+  self->private_impl.vtables[0].vtable_name =
       wuffs_base__image_decoder__vtable_name;
-  self->private_impl.vtable_for__wuffs_base__image_decoder.function_pointers =
+  self->private_impl.vtables[0].function_pointers =
       (const void*)(&wuffs_handsum__decoder__func_ptrs_for__wuffs_base__image_decoder);
   return wuffs_base__make_status(NULL);
 }
@@ -56939,48 +57909,176 @@ wuffs_jpeg__decoder__decode_mcu_progressive_dc_low_bit(
 
 // ---------------- VTables
 
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_jpeg__decoder__decode_frame__vtable_trampoline(
+    void* self,
+    wuffs_base__pixel_buffer* a_dst,
+    wuffs_base__io_buffer* a_src,
+    wuffs_base__pixel_blend a_blend,
+    wuffs_base__slice_u8 a_workbuf,
+    wuffs_base__decode_frame_options* a_opts) {
+  return wuffs_jpeg__decoder__decode_frame(
+      (wuffs_jpeg__decoder*)self, a_dst, a_src, a_blend, a_workbuf, a_opts);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_jpeg__decoder__decode_frame_config__vtable_trampoline(
+    void* self,
+    wuffs_base__frame_config* a_dst,
+    wuffs_base__io_buffer* a_src) {
+  return wuffs_jpeg__decoder__decode_frame_config(
+      (wuffs_jpeg__decoder*)self, a_dst, a_src);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_jpeg__decoder__decode_image_config__vtable_trampoline(
+    void* self,
+    wuffs_base__image_config* a_dst,
+    wuffs_base__io_buffer* a_src) {
+  return wuffs_jpeg__decoder__decode_image_config(
+      (wuffs_jpeg__decoder*)self, a_dst, a_src);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__rect_ie_u32
+wuffs_jpeg__decoder__frame_dirty_rect__vtable_trampoline(
+    const void* self) {
+  return wuffs_jpeg__decoder__frame_dirty_rect(
+      (const wuffs_jpeg__decoder*)self);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC uint64_t
+wuffs_jpeg__decoder__get_quirk__vtable_trampoline(
+    const void* self,
+    uint32_t a_key) {
+  return wuffs_jpeg__decoder__get_quirk(
+      (const wuffs_jpeg__decoder*)self, a_key);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC uint64_t
+wuffs_jpeg__decoder__get_quirk_u64__vtable_trampoline(
+    const void* self,
+    uint32_t a_key) {
+  return wuffs_jpeg__decoder__get_quirk_u64(
+      (const wuffs_jpeg__decoder*)self, a_key);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC uint32_t
+wuffs_jpeg__decoder__num_animation_loops__vtable_trampoline(
+    const void* self) {
+  return wuffs_jpeg__decoder__num_animation_loops(
+      (const wuffs_jpeg__decoder*)self);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC uint64_t
+wuffs_jpeg__decoder__num_decoded_frame_configs__vtable_trampoline(
+    const void* self) {
+  return wuffs_jpeg__decoder__num_decoded_frame_configs(
+      (const wuffs_jpeg__decoder*)self);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC uint64_t
+wuffs_jpeg__decoder__num_decoded_frames__vtable_trampoline(
+    const void* self) {
+  return wuffs_jpeg__decoder__num_decoded_frames(
+      (const wuffs_jpeg__decoder*)self);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_jpeg__decoder__restart_frame__vtable_trampoline(
+    void* self,
+    uint64_t a_index,
+    uint64_t a_io_position) {
+  return wuffs_jpeg__decoder__restart_frame(
+      (wuffs_jpeg__decoder*)self, a_index, a_io_position);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_jpeg__decoder__set_quirk__vtable_trampoline(
+    void* self,
+    uint32_t a_key,
+    uint64_t a_value) {
+  return wuffs_jpeg__decoder__set_quirk(
+      (wuffs_jpeg__decoder*)self, a_key, a_value);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_jpeg__decoder__set_quirk_bytes__vtable_trampoline(
+    void* self,
+    uint32_t a_key,
+    wuffs_base__slice_u8 a_value) {
+  return wuffs_jpeg__decoder__set_quirk_bytes(
+      (wuffs_jpeg__decoder*)self, a_key, a_value);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_jpeg__decoder__set_quirk_u64__vtable_trampoline(
+    void* self,
+    uint32_t a_key,
+    uint64_t a_value) {
+  return wuffs_jpeg__decoder__set_quirk_u64(
+      (wuffs_jpeg__decoder*)self, a_key, a_value);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__empty_struct
+wuffs_jpeg__decoder__set_report_metadata__vtable_trampoline(
+    void* self,
+    uint32_t a_fourcc,
+    bool a_report) {
+  return wuffs_jpeg__decoder__set_report_metadata(
+      (wuffs_jpeg__decoder*)self, a_fourcc, a_report);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_jpeg__decoder__tell_me_more__vtable_trampoline(
+    void* self,
+    wuffs_base__io_buffer* a_dst,
+    wuffs_base__more_information* a_minfo,
+    wuffs_base__io_buffer* a_src) {
+  return wuffs_jpeg__decoder__tell_me_more(
+      (wuffs_jpeg__decoder*)self, a_dst, a_minfo, a_src);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__range_ii_u64
+wuffs_jpeg__decoder__workbuf_len__vtable_trampoline(
+    const void* self) {
+  return wuffs_jpeg__decoder__workbuf_len(
+      (const wuffs_jpeg__decoder*)self);
+}
+
 const wuffs_base__image_decoder__func_ptrs
 wuffs_jpeg__decoder__func_ptrs_for__wuffs_base__image_decoder = {
-  (wuffs_base__status(*)(void*,
-      wuffs_base__pixel_buffer*,
-      wuffs_base__io_buffer*,
-      wuffs_base__pixel_blend,
-      wuffs_base__slice_u8,
-      wuffs_base__decode_frame_options*))(&wuffs_jpeg__decoder__decode_frame),
-  (wuffs_base__status(*)(void*,
-      wuffs_base__frame_config*,
-      wuffs_base__io_buffer*))(&wuffs_jpeg__decoder__decode_frame_config),
-  (wuffs_base__status(*)(void*,
-      wuffs_base__image_config*,
-      wuffs_base__io_buffer*))(&wuffs_jpeg__decoder__decode_image_config),
-  (wuffs_base__rect_ie_u32(*)(const void*))(&wuffs_jpeg__decoder__frame_dirty_rect),
-  (uint64_t(*)(const void*,
-      uint32_t))(&wuffs_jpeg__decoder__get_quirk),
-  (uint64_t(*)(const void*,
-      uint32_t))(&wuffs_jpeg__decoder__get_quirk_u64),
-  (uint32_t(*)(const void*))(&wuffs_jpeg__decoder__num_animation_loops),
-  (uint64_t(*)(const void*))(&wuffs_jpeg__decoder__num_decoded_frame_configs),
-  (uint64_t(*)(const void*))(&wuffs_jpeg__decoder__num_decoded_frames),
-  (wuffs_base__status(*)(void*,
-      uint64_t,
-      uint64_t))(&wuffs_jpeg__decoder__restart_frame),
-  (wuffs_base__status(*)(void*,
-      uint32_t,
-      uint64_t))(&wuffs_jpeg__decoder__set_quirk),
-  (wuffs_base__status(*)(void*,
-      uint32_t,
-      wuffs_base__slice_u8))(&wuffs_jpeg__decoder__set_quirk_bytes),
-  (wuffs_base__status(*)(void*,
-      uint32_t,
-      uint64_t))(&wuffs_jpeg__decoder__set_quirk_u64),
-  (wuffs_base__empty_struct(*)(void*,
-      uint32_t,
-      bool))(&wuffs_jpeg__decoder__set_report_metadata),
-  (wuffs_base__status(*)(void*,
-      wuffs_base__io_buffer*,
-      wuffs_base__more_information*,
-      wuffs_base__io_buffer*))(&wuffs_jpeg__decoder__tell_me_more),
-  (wuffs_base__range_ii_u64(*)(const void*))(&wuffs_jpeg__decoder__workbuf_len),
+  &wuffs_jpeg__decoder__decode_frame__vtable_trampoline,
+  &wuffs_jpeg__decoder__decode_frame_config__vtable_trampoline,
+  &wuffs_jpeg__decoder__decode_image_config__vtable_trampoline,
+  &wuffs_jpeg__decoder__frame_dirty_rect__vtable_trampoline,
+  &wuffs_jpeg__decoder__get_quirk__vtable_trampoline,
+  &wuffs_jpeg__decoder__get_quirk_u64__vtable_trampoline,
+  &wuffs_jpeg__decoder__num_animation_loops__vtable_trampoline,
+  &wuffs_jpeg__decoder__num_decoded_frame_configs__vtable_trampoline,
+  &wuffs_jpeg__decoder__num_decoded_frames__vtable_trampoline,
+  &wuffs_jpeg__decoder__restart_frame__vtable_trampoline,
+  &wuffs_jpeg__decoder__set_quirk__vtable_trampoline,
+  &wuffs_jpeg__decoder__set_quirk_bytes__vtable_trampoline,
+  &wuffs_jpeg__decoder__set_quirk_u64__vtable_trampoline,
+  &wuffs_jpeg__decoder__set_report_metadata__vtable_trampoline,
+  &wuffs_jpeg__decoder__tell_me_more__vtable_trampoline,
+  &wuffs_jpeg__decoder__workbuf_len__vtable_trampoline,
 };
 
 // ---------------- Initializer Implementations
@@ -57029,9 +58127,9 @@ wuffs_jpeg__decoder__initialize(
   self->private_impl.choosy_decode_mcu = &wuffs_jpeg__decoder__decode_mcu__choosy_default;
 
   self->private_impl.magic = WUFFS_BASE__MAGIC;
-  self->private_impl.vtable_for__wuffs_base__image_decoder.vtable_name =
+  self->private_impl.vtables[0].vtable_name =
       wuffs_base__image_decoder__vtable_name;
-  self->private_impl.vtable_for__wuffs_base__image_decoder.function_pointers =
+  self->private_impl.vtables[0].function_pointers =
       (const void*)(&wuffs_jpeg__decoder__func_ptrs_for__wuffs_base__image_decoder);
   return wuffs_base__make_status(NULL);
 }
@@ -63530,26 +64628,82 @@ wuffs_json__decoder__decode_trailer(
 
 // ---------------- VTables
 
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_json__decoder__decode_tokens__vtable_trampoline(
+    void* self,
+    wuffs_base__token_buffer* a_dst,
+    wuffs_base__io_buffer* a_src,
+    wuffs_base__slice_u8 a_workbuf) {
+  return wuffs_json__decoder__decode_tokens(
+      (wuffs_json__decoder*)self, a_dst, a_src, a_workbuf);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC uint64_t
+wuffs_json__decoder__get_quirk__vtable_trampoline(
+    const void* self,
+    uint32_t a_key) {
+  return wuffs_json__decoder__get_quirk(
+      (const wuffs_json__decoder*)self, a_key);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC uint64_t
+wuffs_json__decoder__get_quirk_u64__vtable_trampoline(
+    const void* self,
+    uint32_t a_key) {
+  return wuffs_json__decoder__get_quirk_u64(
+      (const wuffs_json__decoder*)self, a_key);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_json__decoder__set_quirk__vtable_trampoline(
+    void* self,
+    uint32_t a_key,
+    uint64_t a_value) {
+  return wuffs_json__decoder__set_quirk(
+      (wuffs_json__decoder*)self, a_key, a_value);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_json__decoder__set_quirk_bytes__vtable_trampoline(
+    void* self,
+    uint32_t a_key,
+    wuffs_base__slice_u8 a_value) {
+  return wuffs_json__decoder__set_quirk_bytes(
+      (wuffs_json__decoder*)self, a_key, a_value);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_json__decoder__set_quirk_u64__vtable_trampoline(
+    void* self,
+    uint32_t a_key,
+    uint64_t a_value) {
+  return wuffs_json__decoder__set_quirk_u64(
+      (wuffs_json__decoder*)self, a_key, a_value);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__range_ii_u64
+wuffs_json__decoder__workbuf_len__vtable_trampoline(
+    const void* self) {
+  return wuffs_json__decoder__workbuf_len(
+      (const wuffs_json__decoder*)self);
+}
+
 const wuffs_base__token_decoder__func_ptrs
 wuffs_json__decoder__func_ptrs_for__wuffs_base__token_decoder = {
-  (wuffs_base__status(*)(void*,
-      wuffs_base__token_buffer*,
-      wuffs_base__io_buffer*,
-      wuffs_base__slice_u8))(&wuffs_json__decoder__decode_tokens),
-  (uint64_t(*)(const void*,
-      uint32_t))(&wuffs_json__decoder__get_quirk),
-  (uint64_t(*)(const void*,
-      uint32_t))(&wuffs_json__decoder__get_quirk_u64),
-  (wuffs_base__status(*)(void*,
-      uint32_t,
-      uint64_t))(&wuffs_json__decoder__set_quirk),
-  (wuffs_base__status(*)(void*,
-      uint32_t,
-      wuffs_base__slice_u8))(&wuffs_json__decoder__set_quirk_bytes),
-  (wuffs_base__status(*)(void*,
-      uint32_t,
-      uint64_t))(&wuffs_json__decoder__set_quirk_u64),
-  (wuffs_base__range_ii_u64(*)(const void*))(&wuffs_json__decoder__workbuf_len),
+  &wuffs_json__decoder__decode_tokens__vtable_trampoline,
+  &wuffs_json__decoder__get_quirk__vtable_trampoline,
+  &wuffs_json__decoder__get_quirk_u64__vtable_trampoline,
+  &wuffs_json__decoder__set_quirk__vtable_trampoline,
+  &wuffs_json__decoder__set_quirk_bytes__vtable_trampoline,
+  &wuffs_json__decoder__set_quirk_u64__vtable_trampoline,
+  &wuffs_json__decoder__workbuf_len__vtable_trampoline,
 };
 
 // ---------------- Initializer Implementations
@@ -63594,9 +64748,9 @@ wuffs_json__decoder__initialize(
   }
 
   self->private_impl.magic = WUFFS_BASE__MAGIC;
-  self->private_impl.vtable_for__wuffs_base__token_decoder.vtable_name =
+  self->private_impl.vtables[0].vtable_name =
       wuffs_base__token_decoder__vtable_name;
-  self->private_impl.vtable_for__wuffs_base__token_decoder.function_pointers =
+  self->private_impl.vtables[0].function_pointers =
       (const void*)(&wuffs_json__decoder__func_ptrs_for__wuffs_base__token_decoder);
   return wuffs_base__make_status(NULL);
 }
@@ -65658,27 +66812,91 @@ wuffs_lzma__decoder__initialize_probs(
 
 // ---------------- VTables
 
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__optional_u63
+wuffs_lzma__decoder__dst_history_retain_length__vtable_trampoline(
+    const void* self) {
+  return wuffs_lzma__decoder__dst_history_retain_length(
+      (const wuffs_lzma__decoder*)self);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC uint64_t
+wuffs_lzma__decoder__get_quirk__vtable_trampoline(
+    const void* self,
+    uint32_t a_key) {
+  return wuffs_lzma__decoder__get_quirk(
+      (const wuffs_lzma__decoder*)self, a_key);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC uint64_t
+wuffs_lzma__decoder__get_quirk_u64__vtable_trampoline(
+    const void* self,
+    uint32_t a_key) {
+  return wuffs_lzma__decoder__get_quirk_u64(
+      (const wuffs_lzma__decoder*)self, a_key);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_lzma__decoder__set_quirk__vtable_trampoline(
+    void* self,
+    uint32_t a_key,
+    uint64_t a_value) {
+  return wuffs_lzma__decoder__set_quirk(
+      (wuffs_lzma__decoder*)self, a_key, a_value);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_lzma__decoder__set_quirk_bytes__vtable_trampoline(
+    void* self,
+    uint32_t a_key,
+    wuffs_base__slice_u8 a_value) {
+  return wuffs_lzma__decoder__set_quirk_bytes(
+      (wuffs_lzma__decoder*)self, a_key, a_value);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_lzma__decoder__set_quirk_u64__vtable_trampoline(
+    void* self,
+    uint32_t a_key,
+    uint64_t a_value) {
+  return wuffs_lzma__decoder__set_quirk_u64(
+      (wuffs_lzma__decoder*)self, a_key, a_value);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_lzma__decoder__transform_io__vtable_trampoline(
+    void* self,
+    wuffs_base__io_buffer* a_dst,
+    wuffs_base__io_buffer* a_src,
+    wuffs_base__slice_u8 a_workbuf) {
+  return wuffs_lzma__decoder__transform_io(
+      (wuffs_lzma__decoder*)self, a_dst, a_src, a_workbuf);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__range_ii_u64
+wuffs_lzma__decoder__workbuf_len__vtable_trampoline(
+    const void* self) {
+  return wuffs_lzma__decoder__workbuf_len(
+      (const wuffs_lzma__decoder*)self);
+}
+
 const wuffs_base__io_transformer__func_ptrs
 wuffs_lzma__decoder__func_ptrs_for__wuffs_base__io_transformer = {
-  (wuffs_base__optional_u63(*)(const void*))(&wuffs_lzma__decoder__dst_history_retain_length),
-  (uint64_t(*)(const void*,
-      uint32_t))(&wuffs_lzma__decoder__get_quirk),
-  (uint64_t(*)(const void*,
-      uint32_t))(&wuffs_lzma__decoder__get_quirk_u64),
-  (wuffs_base__status(*)(void*,
-      uint32_t,
-      uint64_t))(&wuffs_lzma__decoder__set_quirk),
-  (wuffs_base__status(*)(void*,
-      uint32_t,
-      wuffs_base__slice_u8))(&wuffs_lzma__decoder__set_quirk_bytes),
-  (wuffs_base__status(*)(void*,
-      uint32_t,
-      uint64_t))(&wuffs_lzma__decoder__set_quirk_u64),
-  (wuffs_base__status(*)(void*,
-      wuffs_base__io_buffer*,
-      wuffs_base__io_buffer*,
-      wuffs_base__slice_u8))(&wuffs_lzma__decoder__transform_io),
-  (wuffs_base__range_ii_u64(*)(const void*))(&wuffs_lzma__decoder__workbuf_len),
+  &wuffs_lzma__decoder__dst_history_retain_length__vtable_trampoline,
+  &wuffs_lzma__decoder__get_quirk__vtable_trampoline,
+  &wuffs_lzma__decoder__get_quirk_u64__vtable_trampoline,
+  &wuffs_lzma__decoder__set_quirk__vtable_trampoline,
+  &wuffs_lzma__decoder__set_quirk_bytes__vtable_trampoline,
+  &wuffs_lzma__decoder__set_quirk_u64__vtable_trampoline,
+  &wuffs_lzma__decoder__transform_io__vtable_trampoline,
+  &wuffs_lzma__decoder__workbuf_len__vtable_trampoline,
 };
 
 // ---------------- Initializer Implementations
@@ -65723,9 +66941,9 @@ wuffs_lzma__decoder__initialize(
   }
 
   self->private_impl.magic = WUFFS_BASE__MAGIC;
-  self->private_impl.vtable_for__wuffs_base__io_transformer.vtable_name =
+  self->private_impl.vtables[0].vtable_name =
       wuffs_base__io_transformer__vtable_name;
-  self->private_impl.vtable_for__wuffs_base__io_transformer.function_pointers =
+  self->private_impl.vtables[0].function_pointers =
       (const void*)(&wuffs_lzma__decoder__func_ptrs_for__wuffs_base__io_transformer);
   return wuffs_base__make_status(NULL);
 }
@@ -68928,27 +70146,91 @@ wuffs_lzip__decoder__do_transform_io(
 
 // ---------------- VTables
 
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__optional_u63
+wuffs_lzip__decoder__dst_history_retain_length__vtable_trampoline(
+    const void* self) {
+  return wuffs_lzip__decoder__dst_history_retain_length(
+      (const wuffs_lzip__decoder*)self);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC uint64_t
+wuffs_lzip__decoder__get_quirk__vtable_trampoline(
+    const void* self,
+    uint32_t a_key) {
+  return wuffs_lzip__decoder__get_quirk(
+      (const wuffs_lzip__decoder*)self, a_key);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC uint64_t
+wuffs_lzip__decoder__get_quirk_u64__vtable_trampoline(
+    const void* self,
+    uint32_t a_key) {
+  return wuffs_lzip__decoder__get_quirk_u64(
+      (const wuffs_lzip__decoder*)self, a_key);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_lzip__decoder__set_quirk__vtable_trampoline(
+    void* self,
+    uint32_t a_key,
+    uint64_t a_value) {
+  return wuffs_lzip__decoder__set_quirk(
+      (wuffs_lzip__decoder*)self, a_key, a_value);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_lzip__decoder__set_quirk_bytes__vtable_trampoline(
+    void* self,
+    uint32_t a_key,
+    wuffs_base__slice_u8 a_value) {
+  return wuffs_lzip__decoder__set_quirk_bytes(
+      (wuffs_lzip__decoder*)self, a_key, a_value);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_lzip__decoder__set_quirk_u64__vtable_trampoline(
+    void* self,
+    uint32_t a_key,
+    uint64_t a_value) {
+  return wuffs_lzip__decoder__set_quirk_u64(
+      (wuffs_lzip__decoder*)self, a_key, a_value);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_lzip__decoder__transform_io__vtable_trampoline(
+    void* self,
+    wuffs_base__io_buffer* a_dst,
+    wuffs_base__io_buffer* a_src,
+    wuffs_base__slice_u8 a_workbuf) {
+  return wuffs_lzip__decoder__transform_io(
+      (wuffs_lzip__decoder*)self, a_dst, a_src, a_workbuf);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__range_ii_u64
+wuffs_lzip__decoder__workbuf_len__vtable_trampoline(
+    const void* self) {
+  return wuffs_lzip__decoder__workbuf_len(
+      (const wuffs_lzip__decoder*)self);
+}
+
 const wuffs_base__io_transformer__func_ptrs
 wuffs_lzip__decoder__func_ptrs_for__wuffs_base__io_transformer = {
-  (wuffs_base__optional_u63(*)(const void*))(&wuffs_lzip__decoder__dst_history_retain_length),
-  (uint64_t(*)(const void*,
-      uint32_t))(&wuffs_lzip__decoder__get_quirk),
-  (uint64_t(*)(const void*,
-      uint32_t))(&wuffs_lzip__decoder__get_quirk_u64),
-  (wuffs_base__status(*)(void*,
-      uint32_t,
-      uint64_t))(&wuffs_lzip__decoder__set_quirk),
-  (wuffs_base__status(*)(void*,
-      uint32_t,
-      wuffs_base__slice_u8))(&wuffs_lzip__decoder__set_quirk_bytes),
-  (wuffs_base__status(*)(void*,
-      uint32_t,
-      uint64_t))(&wuffs_lzip__decoder__set_quirk_u64),
-  (wuffs_base__status(*)(void*,
-      wuffs_base__io_buffer*,
-      wuffs_base__io_buffer*,
-      wuffs_base__slice_u8))(&wuffs_lzip__decoder__transform_io),
-  (wuffs_base__range_ii_u64(*)(const void*))(&wuffs_lzip__decoder__workbuf_len),
+  &wuffs_lzip__decoder__dst_history_retain_length__vtable_trampoline,
+  &wuffs_lzip__decoder__get_quirk__vtable_trampoline,
+  &wuffs_lzip__decoder__get_quirk_u64__vtable_trampoline,
+  &wuffs_lzip__decoder__set_quirk__vtable_trampoline,
+  &wuffs_lzip__decoder__set_quirk_bytes__vtable_trampoline,
+  &wuffs_lzip__decoder__set_quirk_u64__vtable_trampoline,
+  &wuffs_lzip__decoder__transform_io__vtable_trampoline,
+  &wuffs_lzip__decoder__workbuf_len__vtable_trampoline,
 };
 
 // ---------------- Initializer Implementations
@@ -69007,9 +70289,9 @@ wuffs_lzip__decoder__initialize(
     }
   }
   self->private_impl.magic = WUFFS_BASE__MAGIC;
-  self->private_impl.vtable_for__wuffs_base__io_transformer.vtable_name =
+  self->private_impl.vtables[0].vtable_name =
       wuffs_base__io_transformer__vtable_name;
-  self->private_impl.vtable_for__wuffs_base__io_transformer.function_pointers =
+  self->private_impl.vtables[0].function_pointers =
       (const void*)(&wuffs_lzip__decoder__func_ptrs_for__wuffs_base__io_transformer);
   return wuffs_base__make_status(NULL);
 }
@@ -69562,27 +70844,91 @@ wuffs_lzw__decoder__write_to(
 
 // ---------------- VTables
 
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__optional_u63
+wuffs_lzw__decoder__dst_history_retain_length__vtable_trampoline(
+    const void* self) {
+  return wuffs_lzw__decoder__dst_history_retain_length(
+      (const wuffs_lzw__decoder*)self);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC uint64_t
+wuffs_lzw__decoder__get_quirk__vtable_trampoline(
+    const void* self,
+    uint32_t a_key) {
+  return wuffs_lzw__decoder__get_quirk(
+      (const wuffs_lzw__decoder*)self, a_key);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC uint64_t
+wuffs_lzw__decoder__get_quirk_u64__vtable_trampoline(
+    const void* self,
+    uint32_t a_key) {
+  return wuffs_lzw__decoder__get_quirk_u64(
+      (const wuffs_lzw__decoder*)self, a_key);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_lzw__decoder__set_quirk__vtable_trampoline(
+    void* self,
+    uint32_t a_key,
+    uint64_t a_value) {
+  return wuffs_lzw__decoder__set_quirk(
+      (wuffs_lzw__decoder*)self, a_key, a_value);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_lzw__decoder__set_quirk_bytes__vtable_trampoline(
+    void* self,
+    uint32_t a_key,
+    wuffs_base__slice_u8 a_value) {
+  return wuffs_lzw__decoder__set_quirk_bytes(
+      (wuffs_lzw__decoder*)self, a_key, a_value);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_lzw__decoder__set_quirk_u64__vtable_trampoline(
+    void* self,
+    uint32_t a_key,
+    uint64_t a_value) {
+  return wuffs_lzw__decoder__set_quirk_u64(
+      (wuffs_lzw__decoder*)self, a_key, a_value);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_lzw__decoder__transform_io__vtable_trampoline(
+    void* self,
+    wuffs_base__io_buffer* a_dst,
+    wuffs_base__io_buffer* a_src,
+    wuffs_base__slice_u8 a_workbuf) {
+  return wuffs_lzw__decoder__transform_io(
+      (wuffs_lzw__decoder*)self, a_dst, a_src, a_workbuf);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__range_ii_u64
+wuffs_lzw__decoder__workbuf_len__vtable_trampoline(
+    const void* self) {
+  return wuffs_lzw__decoder__workbuf_len(
+      (const wuffs_lzw__decoder*)self);
+}
+
 const wuffs_base__io_transformer__func_ptrs
 wuffs_lzw__decoder__func_ptrs_for__wuffs_base__io_transformer = {
-  (wuffs_base__optional_u63(*)(const void*))(&wuffs_lzw__decoder__dst_history_retain_length),
-  (uint64_t(*)(const void*,
-      uint32_t))(&wuffs_lzw__decoder__get_quirk),
-  (uint64_t(*)(const void*,
-      uint32_t))(&wuffs_lzw__decoder__get_quirk_u64),
-  (wuffs_base__status(*)(void*,
-      uint32_t,
-      uint64_t))(&wuffs_lzw__decoder__set_quirk),
-  (wuffs_base__status(*)(void*,
-      uint32_t,
-      wuffs_base__slice_u8))(&wuffs_lzw__decoder__set_quirk_bytes),
-  (wuffs_base__status(*)(void*,
-      uint32_t,
-      uint64_t))(&wuffs_lzw__decoder__set_quirk_u64),
-  (wuffs_base__status(*)(void*,
-      wuffs_base__io_buffer*,
-      wuffs_base__io_buffer*,
-      wuffs_base__slice_u8))(&wuffs_lzw__decoder__transform_io),
-  (wuffs_base__range_ii_u64(*)(const void*))(&wuffs_lzw__decoder__workbuf_len),
+  &wuffs_lzw__decoder__dst_history_retain_length__vtable_trampoline,
+  &wuffs_lzw__decoder__get_quirk__vtable_trampoline,
+  &wuffs_lzw__decoder__get_quirk_u64__vtable_trampoline,
+  &wuffs_lzw__decoder__set_quirk__vtable_trampoline,
+  &wuffs_lzw__decoder__set_quirk_bytes__vtable_trampoline,
+  &wuffs_lzw__decoder__set_quirk_u64__vtable_trampoline,
+  &wuffs_lzw__decoder__transform_io__vtable_trampoline,
+  &wuffs_lzw__decoder__workbuf_len__vtable_trampoline,
 };
 
 // ---------------- Initializer Implementations
@@ -69627,9 +70973,9 @@ wuffs_lzw__decoder__initialize(
   }
 
   self->private_impl.magic = WUFFS_BASE__MAGIC;
-  self->private_impl.vtable_for__wuffs_base__io_transformer.vtable_name =
+  self->private_impl.vtables[0].vtable_name =
       wuffs_base__io_transformer__vtable_name;
-  self->private_impl.vtable_for__wuffs_base__io_transformer.function_pointers =
+  self->private_impl.vtables[0].function_pointers =
       (const void*)(&wuffs_lzw__decoder__func_ptrs_for__wuffs_base__io_transformer);
   return wuffs_base__make_status(NULL);
 }
@@ -70209,48 +71555,176 @@ wuffs_netpbm__decoder__swizzle_hard(
 
 // ---------------- VTables
 
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_netpbm__decoder__decode_frame__vtable_trampoline(
+    void* self,
+    wuffs_base__pixel_buffer* a_dst,
+    wuffs_base__io_buffer* a_src,
+    wuffs_base__pixel_blend a_blend,
+    wuffs_base__slice_u8 a_workbuf,
+    wuffs_base__decode_frame_options* a_opts) {
+  return wuffs_netpbm__decoder__decode_frame(
+      (wuffs_netpbm__decoder*)self, a_dst, a_src, a_blend, a_workbuf, a_opts);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_netpbm__decoder__decode_frame_config__vtable_trampoline(
+    void* self,
+    wuffs_base__frame_config* a_dst,
+    wuffs_base__io_buffer* a_src) {
+  return wuffs_netpbm__decoder__decode_frame_config(
+      (wuffs_netpbm__decoder*)self, a_dst, a_src);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_netpbm__decoder__decode_image_config__vtable_trampoline(
+    void* self,
+    wuffs_base__image_config* a_dst,
+    wuffs_base__io_buffer* a_src) {
+  return wuffs_netpbm__decoder__decode_image_config(
+      (wuffs_netpbm__decoder*)self, a_dst, a_src);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__rect_ie_u32
+wuffs_netpbm__decoder__frame_dirty_rect__vtable_trampoline(
+    const void* self) {
+  return wuffs_netpbm__decoder__frame_dirty_rect(
+      (const wuffs_netpbm__decoder*)self);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC uint64_t
+wuffs_netpbm__decoder__get_quirk__vtable_trampoline(
+    const void* self,
+    uint32_t a_key) {
+  return wuffs_netpbm__decoder__get_quirk(
+      (const wuffs_netpbm__decoder*)self, a_key);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC uint64_t
+wuffs_netpbm__decoder__get_quirk_u64__vtable_trampoline(
+    const void* self,
+    uint32_t a_key) {
+  return wuffs_netpbm__decoder__get_quirk_u64(
+      (const wuffs_netpbm__decoder*)self, a_key);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC uint32_t
+wuffs_netpbm__decoder__num_animation_loops__vtable_trampoline(
+    const void* self) {
+  return wuffs_netpbm__decoder__num_animation_loops(
+      (const wuffs_netpbm__decoder*)self);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC uint64_t
+wuffs_netpbm__decoder__num_decoded_frame_configs__vtable_trampoline(
+    const void* self) {
+  return wuffs_netpbm__decoder__num_decoded_frame_configs(
+      (const wuffs_netpbm__decoder*)self);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC uint64_t
+wuffs_netpbm__decoder__num_decoded_frames__vtable_trampoline(
+    const void* self) {
+  return wuffs_netpbm__decoder__num_decoded_frames(
+      (const wuffs_netpbm__decoder*)self);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_netpbm__decoder__restart_frame__vtable_trampoline(
+    void* self,
+    uint64_t a_index,
+    uint64_t a_io_position) {
+  return wuffs_netpbm__decoder__restart_frame(
+      (wuffs_netpbm__decoder*)self, a_index, a_io_position);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_netpbm__decoder__set_quirk__vtable_trampoline(
+    void* self,
+    uint32_t a_key,
+    uint64_t a_value) {
+  return wuffs_netpbm__decoder__set_quirk(
+      (wuffs_netpbm__decoder*)self, a_key, a_value);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_netpbm__decoder__set_quirk_bytes__vtable_trampoline(
+    void* self,
+    uint32_t a_key,
+    wuffs_base__slice_u8 a_value) {
+  return wuffs_netpbm__decoder__set_quirk_bytes(
+      (wuffs_netpbm__decoder*)self, a_key, a_value);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_netpbm__decoder__set_quirk_u64__vtable_trampoline(
+    void* self,
+    uint32_t a_key,
+    uint64_t a_value) {
+  return wuffs_netpbm__decoder__set_quirk_u64(
+      (wuffs_netpbm__decoder*)self, a_key, a_value);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__empty_struct
+wuffs_netpbm__decoder__set_report_metadata__vtable_trampoline(
+    void* self,
+    uint32_t a_fourcc,
+    bool a_report) {
+  return wuffs_netpbm__decoder__set_report_metadata(
+      (wuffs_netpbm__decoder*)self, a_fourcc, a_report);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_netpbm__decoder__tell_me_more__vtable_trampoline(
+    void* self,
+    wuffs_base__io_buffer* a_dst,
+    wuffs_base__more_information* a_minfo,
+    wuffs_base__io_buffer* a_src) {
+  return wuffs_netpbm__decoder__tell_me_more(
+      (wuffs_netpbm__decoder*)self, a_dst, a_minfo, a_src);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__range_ii_u64
+wuffs_netpbm__decoder__workbuf_len__vtable_trampoline(
+    const void* self) {
+  return wuffs_netpbm__decoder__workbuf_len(
+      (const wuffs_netpbm__decoder*)self);
+}
+
 const wuffs_base__image_decoder__func_ptrs
 wuffs_netpbm__decoder__func_ptrs_for__wuffs_base__image_decoder = {
-  (wuffs_base__status(*)(void*,
-      wuffs_base__pixel_buffer*,
-      wuffs_base__io_buffer*,
-      wuffs_base__pixel_blend,
-      wuffs_base__slice_u8,
-      wuffs_base__decode_frame_options*))(&wuffs_netpbm__decoder__decode_frame),
-  (wuffs_base__status(*)(void*,
-      wuffs_base__frame_config*,
-      wuffs_base__io_buffer*))(&wuffs_netpbm__decoder__decode_frame_config),
-  (wuffs_base__status(*)(void*,
-      wuffs_base__image_config*,
-      wuffs_base__io_buffer*))(&wuffs_netpbm__decoder__decode_image_config),
-  (wuffs_base__rect_ie_u32(*)(const void*))(&wuffs_netpbm__decoder__frame_dirty_rect),
-  (uint64_t(*)(const void*,
-      uint32_t))(&wuffs_netpbm__decoder__get_quirk),
-  (uint64_t(*)(const void*,
-      uint32_t))(&wuffs_netpbm__decoder__get_quirk_u64),
-  (uint32_t(*)(const void*))(&wuffs_netpbm__decoder__num_animation_loops),
-  (uint64_t(*)(const void*))(&wuffs_netpbm__decoder__num_decoded_frame_configs),
-  (uint64_t(*)(const void*))(&wuffs_netpbm__decoder__num_decoded_frames),
-  (wuffs_base__status(*)(void*,
-      uint64_t,
-      uint64_t))(&wuffs_netpbm__decoder__restart_frame),
-  (wuffs_base__status(*)(void*,
-      uint32_t,
-      uint64_t))(&wuffs_netpbm__decoder__set_quirk),
-  (wuffs_base__status(*)(void*,
-      uint32_t,
-      wuffs_base__slice_u8))(&wuffs_netpbm__decoder__set_quirk_bytes),
-  (wuffs_base__status(*)(void*,
-      uint32_t,
-      uint64_t))(&wuffs_netpbm__decoder__set_quirk_u64),
-  (wuffs_base__empty_struct(*)(void*,
-      uint32_t,
-      bool))(&wuffs_netpbm__decoder__set_report_metadata),
-  (wuffs_base__status(*)(void*,
-      wuffs_base__io_buffer*,
-      wuffs_base__more_information*,
-      wuffs_base__io_buffer*))(&wuffs_netpbm__decoder__tell_me_more),
-  (wuffs_base__range_ii_u64(*)(const void*))(&wuffs_netpbm__decoder__workbuf_len),
+  &wuffs_netpbm__decoder__decode_frame__vtable_trampoline,
+  &wuffs_netpbm__decoder__decode_frame_config__vtable_trampoline,
+  &wuffs_netpbm__decoder__decode_image_config__vtable_trampoline,
+  &wuffs_netpbm__decoder__frame_dirty_rect__vtable_trampoline,
+  &wuffs_netpbm__decoder__get_quirk__vtable_trampoline,
+  &wuffs_netpbm__decoder__get_quirk_u64__vtable_trampoline,
+  &wuffs_netpbm__decoder__num_animation_loops__vtable_trampoline,
+  &wuffs_netpbm__decoder__num_decoded_frame_configs__vtable_trampoline,
+  &wuffs_netpbm__decoder__num_decoded_frames__vtable_trampoline,
+  &wuffs_netpbm__decoder__restart_frame__vtable_trampoline,
+  &wuffs_netpbm__decoder__set_quirk__vtable_trampoline,
+  &wuffs_netpbm__decoder__set_quirk_bytes__vtable_trampoline,
+  &wuffs_netpbm__decoder__set_quirk_u64__vtable_trampoline,
+  &wuffs_netpbm__decoder__set_report_metadata__vtable_trampoline,
+  &wuffs_netpbm__decoder__tell_me_more__vtable_trampoline,
+  &wuffs_netpbm__decoder__workbuf_len__vtable_trampoline,
 };
 
 // ---------------- Initializer Implementations
@@ -70295,9 +71769,9 @@ wuffs_netpbm__decoder__initialize(
   }
 
   self->private_impl.magic = WUFFS_BASE__MAGIC;
-  self->private_impl.vtable_for__wuffs_base__image_decoder.vtable_name =
+  self->private_impl.vtables[0].vtable_name =
       wuffs_base__image_decoder__vtable_name;
-  self->private_impl.vtable_for__wuffs_base__image_decoder.function_pointers =
+  self->private_impl.vtables[0].function_pointers =
       (const void*)(&wuffs_netpbm__decoder__func_ptrs_for__wuffs_base__image_decoder);
   return wuffs_base__make_status(NULL);
 }
@@ -71544,48 +73018,176 @@ wuffs_nie__decoder__swizzle(
 
 // ---------------- VTables
 
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_nie__decoder__decode_frame__vtable_trampoline(
+    void* self,
+    wuffs_base__pixel_buffer* a_dst,
+    wuffs_base__io_buffer* a_src,
+    wuffs_base__pixel_blend a_blend,
+    wuffs_base__slice_u8 a_workbuf,
+    wuffs_base__decode_frame_options* a_opts) {
+  return wuffs_nie__decoder__decode_frame(
+      (wuffs_nie__decoder*)self, a_dst, a_src, a_blend, a_workbuf, a_opts);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_nie__decoder__decode_frame_config__vtable_trampoline(
+    void* self,
+    wuffs_base__frame_config* a_dst,
+    wuffs_base__io_buffer* a_src) {
+  return wuffs_nie__decoder__decode_frame_config(
+      (wuffs_nie__decoder*)self, a_dst, a_src);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_nie__decoder__decode_image_config__vtable_trampoline(
+    void* self,
+    wuffs_base__image_config* a_dst,
+    wuffs_base__io_buffer* a_src) {
+  return wuffs_nie__decoder__decode_image_config(
+      (wuffs_nie__decoder*)self, a_dst, a_src);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__rect_ie_u32
+wuffs_nie__decoder__frame_dirty_rect__vtable_trampoline(
+    const void* self) {
+  return wuffs_nie__decoder__frame_dirty_rect(
+      (const wuffs_nie__decoder*)self);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC uint64_t
+wuffs_nie__decoder__get_quirk__vtable_trampoline(
+    const void* self,
+    uint32_t a_key) {
+  return wuffs_nie__decoder__get_quirk(
+      (const wuffs_nie__decoder*)self, a_key);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC uint64_t
+wuffs_nie__decoder__get_quirk_u64__vtable_trampoline(
+    const void* self,
+    uint32_t a_key) {
+  return wuffs_nie__decoder__get_quirk_u64(
+      (const wuffs_nie__decoder*)self, a_key);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC uint32_t
+wuffs_nie__decoder__num_animation_loops__vtable_trampoline(
+    const void* self) {
+  return wuffs_nie__decoder__num_animation_loops(
+      (const wuffs_nie__decoder*)self);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC uint64_t
+wuffs_nie__decoder__num_decoded_frame_configs__vtable_trampoline(
+    const void* self) {
+  return wuffs_nie__decoder__num_decoded_frame_configs(
+      (const wuffs_nie__decoder*)self);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC uint64_t
+wuffs_nie__decoder__num_decoded_frames__vtable_trampoline(
+    const void* self) {
+  return wuffs_nie__decoder__num_decoded_frames(
+      (const wuffs_nie__decoder*)self);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_nie__decoder__restart_frame__vtable_trampoline(
+    void* self,
+    uint64_t a_index,
+    uint64_t a_io_position) {
+  return wuffs_nie__decoder__restart_frame(
+      (wuffs_nie__decoder*)self, a_index, a_io_position);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_nie__decoder__set_quirk__vtable_trampoline(
+    void* self,
+    uint32_t a_key,
+    uint64_t a_value) {
+  return wuffs_nie__decoder__set_quirk(
+      (wuffs_nie__decoder*)self, a_key, a_value);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_nie__decoder__set_quirk_bytes__vtable_trampoline(
+    void* self,
+    uint32_t a_key,
+    wuffs_base__slice_u8 a_value) {
+  return wuffs_nie__decoder__set_quirk_bytes(
+      (wuffs_nie__decoder*)self, a_key, a_value);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_nie__decoder__set_quirk_u64__vtable_trampoline(
+    void* self,
+    uint32_t a_key,
+    uint64_t a_value) {
+  return wuffs_nie__decoder__set_quirk_u64(
+      (wuffs_nie__decoder*)self, a_key, a_value);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__empty_struct
+wuffs_nie__decoder__set_report_metadata__vtable_trampoline(
+    void* self,
+    uint32_t a_fourcc,
+    bool a_report) {
+  return wuffs_nie__decoder__set_report_metadata(
+      (wuffs_nie__decoder*)self, a_fourcc, a_report);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_nie__decoder__tell_me_more__vtable_trampoline(
+    void* self,
+    wuffs_base__io_buffer* a_dst,
+    wuffs_base__more_information* a_minfo,
+    wuffs_base__io_buffer* a_src) {
+  return wuffs_nie__decoder__tell_me_more(
+      (wuffs_nie__decoder*)self, a_dst, a_minfo, a_src);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__range_ii_u64
+wuffs_nie__decoder__workbuf_len__vtable_trampoline(
+    const void* self) {
+  return wuffs_nie__decoder__workbuf_len(
+      (const wuffs_nie__decoder*)self);
+}
+
 const wuffs_base__image_decoder__func_ptrs
 wuffs_nie__decoder__func_ptrs_for__wuffs_base__image_decoder = {
-  (wuffs_base__status(*)(void*,
-      wuffs_base__pixel_buffer*,
-      wuffs_base__io_buffer*,
-      wuffs_base__pixel_blend,
-      wuffs_base__slice_u8,
-      wuffs_base__decode_frame_options*))(&wuffs_nie__decoder__decode_frame),
-  (wuffs_base__status(*)(void*,
-      wuffs_base__frame_config*,
-      wuffs_base__io_buffer*))(&wuffs_nie__decoder__decode_frame_config),
-  (wuffs_base__status(*)(void*,
-      wuffs_base__image_config*,
-      wuffs_base__io_buffer*))(&wuffs_nie__decoder__decode_image_config),
-  (wuffs_base__rect_ie_u32(*)(const void*))(&wuffs_nie__decoder__frame_dirty_rect),
-  (uint64_t(*)(const void*,
-      uint32_t))(&wuffs_nie__decoder__get_quirk),
-  (uint64_t(*)(const void*,
-      uint32_t))(&wuffs_nie__decoder__get_quirk_u64),
-  (uint32_t(*)(const void*))(&wuffs_nie__decoder__num_animation_loops),
-  (uint64_t(*)(const void*))(&wuffs_nie__decoder__num_decoded_frame_configs),
-  (uint64_t(*)(const void*))(&wuffs_nie__decoder__num_decoded_frames),
-  (wuffs_base__status(*)(void*,
-      uint64_t,
-      uint64_t))(&wuffs_nie__decoder__restart_frame),
-  (wuffs_base__status(*)(void*,
-      uint32_t,
-      uint64_t))(&wuffs_nie__decoder__set_quirk),
-  (wuffs_base__status(*)(void*,
-      uint32_t,
-      wuffs_base__slice_u8))(&wuffs_nie__decoder__set_quirk_bytes),
-  (wuffs_base__status(*)(void*,
-      uint32_t,
-      uint64_t))(&wuffs_nie__decoder__set_quirk_u64),
-  (wuffs_base__empty_struct(*)(void*,
-      uint32_t,
-      bool))(&wuffs_nie__decoder__set_report_metadata),
-  (wuffs_base__status(*)(void*,
-      wuffs_base__io_buffer*,
-      wuffs_base__more_information*,
-      wuffs_base__io_buffer*))(&wuffs_nie__decoder__tell_me_more),
-  (wuffs_base__range_ii_u64(*)(const void*))(&wuffs_nie__decoder__workbuf_len),
+  &wuffs_nie__decoder__decode_frame__vtable_trampoline,
+  &wuffs_nie__decoder__decode_frame_config__vtable_trampoline,
+  &wuffs_nie__decoder__decode_image_config__vtable_trampoline,
+  &wuffs_nie__decoder__frame_dirty_rect__vtable_trampoline,
+  &wuffs_nie__decoder__get_quirk__vtable_trampoline,
+  &wuffs_nie__decoder__get_quirk_u64__vtable_trampoline,
+  &wuffs_nie__decoder__num_animation_loops__vtable_trampoline,
+  &wuffs_nie__decoder__num_decoded_frame_configs__vtable_trampoline,
+  &wuffs_nie__decoder__num_decoded_frames__vtable_trampoline,
+  &wuffs_nie__decoder__restart_frame__vtable_trampoline,
+  &wuffs_nie__decoder__set_quirk__vtable_trampoline,
+  &wuffs_nie__decoder__set_quirk_bytes__vtable_trampoline,
+  &wuffs_nie__decoder__set_quirk_u64__vtable_trampoline,
+  &wuffs_nie__decoder__set_report_metadata__vtable_trampoline,
+  &wuffs_nie__decoder__tell_me_more__vtable_trampoline,
+  &wuffs_nie__decoder__workbuf_len__vtable_trampoline,
 };
 
 // ---------------- Initializer Implementations
@@ -71630,9 +73232,9 @@ wuffs_nie__decoder__initialize(
   }
 
   self->private_impl.magic = WUFFS_BASE__MAGIC;
-  self->private_impl.vtable_for__wuffs_base__image_decoder.vtable_name =
+  self->private_impl.vtables[0].vtable_name =
       wuffs_base__image_decoder__vtable_name;
-  self->private_impl.vtable_for__wuffs_base__image_decoder.function_pointers =
+  self->private_impl.vtables[0].function_pointers =
       (const void*)(&wuffs_nie__decoder__func_ptrs_for__wuffs_base__image_decoder);
   return wuffs_base__make_status(NULL);
 }
@@ -73042,27 +74644,91 @@ wuffs_zlib__decoder__do_transform_io(
 
 // ---------------- VTables
 
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__optional_u63
+wuffs_zlib__decoder__dst_history_retain_length__vtable_trampoline(
+    const void* self) {
+  return wuffs_zlib__decoder__dst_history_retain_length(
+      (const wuffs_zlib__decoder*)self);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC uint64_t
+wuffs_zlib__decoder__get_quirk__vtable_trampoline(
+    const void* self,
+    uint32_t a_key) {
+  return wuffs_zlib__decoder__get_quirk(
+      (const wuffs_zlib__decoder*)self, a_key);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC uint64_t
+wuffs_zlib__decoder__get_quirk_u64__vtable_trampoline(
+    const void* self,
+    uint32_t a_key) {
+  return wuffs_zlib__decoder__get_quirk_u64(
+      (const wuffs_zlib__decoder*)self, a_key);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_zlib__decoder__set_quirk__vtable_trampoline(
+    void* self,
+    uint32_t a_key,
+    uint64_t a_value) {
+  return wuffs_zlib__decoder__set_quirk(
+      (wuffs_zlib__decoder*)self, a_key, a_value);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_zlib__decoder__set_quirk_bytes__vtable_trampoline(
+    void* self,
+    uint32_t a_key,
+    wuffs_base__slice_u8 a_value) {
+  return wuffs_zlib__decoder__set_quirk_bytes(
+      (wuffs_zlib__decoder*)self, a_key, a_value);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_zlib__decoder__set_quirk_u64__vtable_trampoline(
+    void* self,
+    uint32_t a_key,
+    uint64_t a_value) {
+  return wuffs_zlib__decoder__set_quirk_u64(
+      (wuffs_zlib__decoder*)self, a_key, a_value);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_zlib__decoder__transform_io__vtable_trampoline(
+    void* self,
+    wuffs_base__io_buffer* a_dst,
+    wuffs_base__io_buffer* a_src,
+    wuffs_base__slice_u8 a_workbuf) {
+  return wuffs_zlib__decoder__transform_io(
+      (wuffs_zlib__decoder*)self, a_dst, a_src, a_workbuf);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__range_ii_u64
+wuffs_zlib__decoder__workbuf_len__vtable_trampoline(
+    const void* self) {
+  return wuffs_zlib__decoder__workbuf_len(
+      (const wuffs_zlib__decoder*)self);
+}
+
 const wuffs_base__io_transformer__func_ptrs
 wuffs_zlib__decoder__func_ptrs_for__wuffs_base__io_transformer = {
-  (wuffs_base__optional_u63(*)(const void*))(&wuffs_zlib__decoder__dst_history_retain_length),
-  (uint64_t(*)(const void*,
-      uint32_t))(&wuffs_zlib__decoder__get_quirk),
-  (uint64_t(*)(const void*,
-      uint32_t))(&wuffs_zlib__decoder__get_quirk_u64),
-  (wuffs_base__status(*)(void*,
-      uint32_t,
-      uint64_t))(&wuffs_zlib__decoder__set_quirk),
-  (wuffs_base__status(*)(void*,
-      uint32_t,
-      wuffs_base__slice_u8))(&wuffs_zlib__decoder__set_quirk_bytes),
-  (wuffs_base__status(*)(void*,
-      uint32_t,
-      uint64_t))(&wuffs_zlib__decoder__set_quirk_u64),
-  (wuffs_base__status(*)(void*,
-      wuffs_base__io_buffer*,
-      wuffs_base__io_buffer*,
-      wuffs_base__slice_u8))(&wuffs_zlib__decoder__transform_io),
-  (wuffs_base__range_ii_u64(*)(const void*))(&wuffs_zlib__decoder__workbuf_len),
+  &wuffs_zlib__decoder__dst_history_retain_length__vtable_trampoline,
+  &wuffs_zlib__decoder__get_quirk__vtable_trampoline,
+  &wuffs_zlib__decoder__get_quirk_u64__vtable_trampoline,
+  &wuffs_zlib__decoder__set_quirk__vtable_trampoline,
+  &wuffs_zlib__decoder__set_quirk_bytes__vtable_trampoline,
+  &wuffs_zlib__decoder__set_quirk_u64__vtable_trampoline,
+  &wuffs_zlib__decoder__transform_io__vtable_trampoline,
+  &wuffs_zlib__decoder__workbuf_len__vtable_trampoline,
 };
 
 // ---------------- Initializer Implementations
@@ -73128,9 +74794,9 @@ wuffs_zlib__decoder__initialize(
     }
   }
   self->private_impl.magic = WUFFS_BASE__MAGIC;
-  self->private_impl.vtable_for__wuffs_base__io_transformer.vtable_name =
+  self->private_impl.vtables[0].vtable_name =
       wuffs_base__io_transformer__vtable_name;
-  self->private_impl.vtable_for__wuffs_base__io_transformer.function_pointers =
+  self->private_impl.vtables[0].function_pointers =
       (const void*)(&wuffs_zlib__decoder__func_ptrs_for__wuffs_base__io_transformer);
   return wuffs_base__make_status(NULL);
 }
@@ -73750,6 +75416,8 @@ WUFFS_PNG__LATIN_1[256] WUFFS_BASE__POTENTIALLY_UNUSED = {
   47299u, 47555u, 47811u, 48067u, 48323u, 48579u, 48835u, 49091u,
 };
 
+#define WUFFS_PNG__QUIRKS_BASE 1497061376u
+
 // ---------------- Private Initializer Prototypes
 
 // ---------------- Private Function Prototypes
@@ -74073,48 +75741,176 @@ wuffs_png__decoder__filter_and_swizzle_tricky(
 
 // ---------------- VTables
 
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_png__decoder__decode_frame__vtable_trampoline(
+    void* self,
+    wuffs_base__pixel_buffer* a_dst,
+    wuffs_base__io_buffer* a_src,
+    wuffs_base__pixel_blend a_blend,
+    wuffs_base__slice_u8 a_workbuf,
+    wuffs_base__decode_frame_options* a_opts) {
+  return wuffs_png__decoder__decode_frame(
+      (wuffs_png__decoder*)self, a_dst, a_src, a_blend, a_workbuf, a_opts);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_png__decoder__decode_frame_config__vtable_trampoline(
+    void* self,
+    wuffs_base__frame_config* a_dst,
+    wuffs_base__io_buffer* a_src) {
+  return wuffs_png__decoder__decode_frame_config(
+      (wuffs_png__decoder*)self, a_dst, a_src);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_png__decoder__decode_image_config__vtable_trampoline(
+    void* self,
+    wuffs_base__image_config* a_dst,
+    wuffs_base__io_buffer* a_src) {
+  return wuffs_png__decoder__decode_image_config(
+      (wuffs_png__decoder*)self, a_dst, a_src);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__rect_ie_u32
+wuffs_png__decoder__frame_dirty_rect__vtable_trampoline(
+    const void* self) {
+  return wuffs_png__decoder__frame_dirty_rect(
+      (const wuffs_png__decoder*)self);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC uint64_t
+wuffs_png__decoder__get_quirk__vtable_trampoline(
+    const void* self,
+    uint32_t a_key) {
+  return wuffs_png__decoder__get_quirk(
+      (const wuffs_png__decoder*)self, a_key);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC uint64_t
+wuffs_png__decoder__get_quirk_u64__vtable_trampoline(
+    const void* self,
+    uint32_t a_key) {
+  return wuffs_png__decoder__get_quirk_u64(
+      (const wuffs_png__decoder*)self, a_key);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC uint32_t
+wuffs_png__decoder__num_animation_loops__vtable_trampoline(
+    const void* self) {
+  return wuffs_png__decoder__num_animation_loops(
+      (const wuffs_png__decoder*)self);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC uint64_t
+wuffs_png__decoder__num_decoded_frame_configs__vtable_trampoline(
+    const void* self) {
+  return wuffs_png__decoder__num_decoded_frame_configs(
+      (const wuffs_png__decoder*)self);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC uint64_t
+wuffs_png__decoder__num_decoded_frames__vtable_trampoline(
+    const void* self) {
+  return wuffs_png__decoder__num_decoded_frames(
+      (const wuffs_png__decoder*)self);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_png__decoder__restart_frame__vtable_trampoline(
+    void* self,
+    uint64_t a_index,
+    uint64_t a_io_position) {
+  return wuffs_png__decoder__restart_frame(
+      (wuffs_png__decoder*)self, a_index, a_io_position);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_png__decoder__set_quirk__vtable_trampoline(
+    void* self,
+    uint32_t a_key,
+    uint64_t a_value) {
+  return wuffs_png__decoder__set_quirk(
+      (wuffs_png__decoder*)self, a_key, a_value);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_png__decoder__set_quirk_bytes__vtable_trampoline(
+    void* self,
+    uint32_t a_key,
+    wuffs_base__slice_u8 a_value) {
+  return wuffs_png__decoder__set_quirk_bytes(
+      (wuffs_png__decoder*)self, a_key, a_value);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_png__decoder__set_quirk_u64__vtable_trampoline(
+    void* self,
+    uint32_t a_key,
+    uint64_t a_value) {
+  return wuffs_png__decoder__set_quirk_u64(
+      (wuffs_png__decoder*)self, a_key, a_value);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__empty_struct
+wuffs_png__decoder__set_report_metadata__vtable_trampoline(
+    void* self,
+    uint32_t a_fourcc,
+    bool a_report) {
+  return wuffs_png__decoder__set_report_metadata(
+      (wuffs_png__decoder*)self, a_fourcc, a_report);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_png__decoder__tell_me_more__vtable_trampoline(
+    void* self,
+    wuffs_base__io_buffer* a_dst,
+    wuffs_base__more_information* a_minfo,
+    wuffs_base__io_buffer* a_src) {
+  return wuffs_png__decoder__tell_me_more(
+      (wuffs_png__decoder*)self, a_dst, a_minfo, a_src);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__range_ii_u64
+wuffs_png__decoder__workbuf_len__vtable_trampoline(
+    const void* self) {
+  return wuffs_png__decoder__workbuf_len(
+      (const wuffs_png__decoder*)self);
+}
+
 const wuffs_base__image_decoder__func_ptrs
 wuffs_png__decoder__func_ptrs_for__wuffs_base__image_decoder = {
-  (wuffs_base__status(*)(void*,
-      wuffs_base__pixel_buffer*,
-      wuffs_base__io_buffer*,
-      wuffs_base__pixel_blend,
-      wuffs_base__slice_u8,
-      wuffs_base__decode_frame_options*))(&wuffs_png__decoder__decode_frame),
-  (wuffs_base__status(*)(void*,
-      wuffs_base__frame_config*,
-      wuffs_base__io_buffer*))(&wuffs_png__decoder__decode_frame_config),
-  (wuffs_base__status(*)(void*,
-      wuffs_base__image_config*,
-      wuffs_base__io_buffer*))(&wuffs_png__decoder__decode_image_config),
-  (wuffs_base__rect_ie_u32(*)(const void*))(&wuffs_png__decoder__frame_dirty_rect),
-  (uint64_t(*)(const void*,
-      uint32_t))(&wuffs_png__decoder__get_quirk),
-  (uint64_t(*)(const void*,
-      uint32_t))(&wuffs_png__decoder__get_quirk_u64),
-  (uint32_t(*)(const void*))(&wuffs_png__decoder__num_animation_loops),
-  (uint64_t(*)(const void*))(&wuffs_png__decoder__num_decoded_frame_configs),
-  (uint64_t(*)(const void*))(&wuffs_png__decoder__num_decoded_frames),
-  (wuffs_base__status(*)(void*,
-      uint64_t,
-      uint64_t))(&wuffs_png__decoder__restart_frame),
-  (wuffs_base__status(*)(void*,
-      uint32_t,
-      uint64_t))(&wuffs_png__decoder__set_quirk),
-  (wuffs_base__status(*)(void*,
-      uint32_t,
-      wuffs_base__slice_u8))(&wuffs_png__decoder__set_quirk_bytes),
-  (wuffs_base__status(*)(void*,
-      uint32_t,
-      uint64_t))(&wuffs_png__decoder__set_quirk_u64),
-  (wuffs_base__empty_struct(*)(void*,
-      uint32_t,
-      bool))(&wuffs_png__decoder__set_report_metadata),
-  (wuffs_base__status(*)(void*,
-      wuffs_base__io_buffer*,
-      wuffs_base__more_information*,
-      wuffs_base__io_buffer*))(&wuffs_png__decoder__tell_me_more),
-  (wuffs_base__range_ii_u64(*)(const void*))(&wuffs_png__decoder__workbuf_len),
+  &wuffs_png__decoder__decode_frame__vtable_trampoline,
+  &wuffs_png__decoder__decode_frame_config__vtable_trampoline,
+  &wuffs_png__decoder__decode_image_config__vtable_trampoline,
+  &wuffs_png__decoder__frame_dirty_rect__vtable_trampoline,
+  &wuffs_png__decoder__get_quirk__vtable_trampoline,
+  &wuffs_png__decoder__get_quirk_u64__vtable_trampoline,
+  &wuffs_png__decoder__num_animation_loops__vtable_trampoline,
+  &wuffs_png__decoder__num_decoded_frame_configs__vtable_trampoline,
+  &wuffs_png__decoder__num_decoded_frames__vtable_trampoline,
+  &wuffs_png__decoder__restart_frame__vtable_trampoline,
+  &wuffs_png__decoder__set_quirk__vtable_trampoline,
+  &wuffs_png__decoder__set_quirk_bytes__vtable_trampoline,
+  &wuffs_png__decoder__set_quirk_u64__vtable_trampoline,
+  &wuffs_png__decoder__set_report_metadata__vtable_trampoline,
+  &wuffs_png__decoder__tell_me_more__vtable_trampoline,
+  &wuffs_png__decoder__workbuf_len__vtable_trampoline,
 };
 
 // ---------------- Initializer Implementations
@@ -74178,9 +75974,9 @@ wuffs_png__decoder__initialize(
     }
   }
   self->private_impl.magic = WUFFS_BASE__MAGIC;
-  self->private_impl.vtable_for__wuffs_base__image_decoder.vtable_name =
+  self->private_impl.vtables[0].vtable_name =
       wuffs_base__image_decoder__vtable_name;
-  self->private_impl.vtable_for__wuffs_base__image_decoder.function_pointers =
+  self->private_impl.vtables[0].function_pointers =
       (const void*)(&wuffs_png__decoder__func_ptrs_for__wuffs_base__image_decoder);
   return wuffs_base__make_status(NULL);
 }
@@ -80539,48 +82335,176 @@ wuffs_qoi__decoder__from_buffer_to_dst(
 
 // ---------------- VTables
 
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_qoi__decoder__decode_frame__vtable_trampoline(
+    void* self,
+    wuffs_base__pixel_buffer* a_dst,
+    wuffs_base__io_buffer* a_src,
+    wuffs_base__pixel_blend a_blend,
+    wuffs_base__slice_u8 a_workbuf,
+    wuffs_base__decode_frame_options* a_opts) {
+  return wuffs_qoi__decoder__decode_frame(
+      (wuffs_qoi__decoder*)self, a_dst, a_src, a_blend, a_workbuf, a_opts);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_qoi__decoder__decode_frame_config__vtable_trampoline(
+    void* self,
+    wuffs_base__frame_config* a_dst,
+    wuffs_base__io_buffer* a_src) {
+  return wuffs_qoi__decoder__decode_frame_config(
+      (wuffs_qoi__decoder*)self, a_dst, a_src);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_qoi__decoder__decode_image_config__vtable_trampoline(
+    void* self,
+    wuffs_base__image_config* a_dst,
+    wuffs_base__io_buffer* a_src) {
+  return wuffs_qoi__decoder__decode_image_config(
+      (wuffs_qoi__decoder*)self, a_dst, a_src);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__rect_ie_u32
+wuffs_qoi__decoder__frame_dirty_rect__vtable_trampoline(
+    const void* self) {
+  return wuffs_qoi__decoder__frame_dirty_rect(
+      (const wuffs_qoi__decoder*)self);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC uint64_t
+wuffs_qoi__decoder__get_quirk__vtable_trampoline(
+    const void* self,
+    uint32_t a_key) {
+  return wuffs_qoi__decoder__get_quirk(
+      (const wuffs_qoi__decoder*)self, a_key);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC uint64_t
+wuffs_qoi__decoder__get_quirk_u64__vtable_trampoline(
+    const void* self,
+    uint32_t a_key) {
+  return wuffs_qoi__decoder__get_quirk_u64(
+      (const wuffs_qoi__decoder*)self, a_key);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC uint32_t
+wuffs_qoi__decoder__num_animation_loops__vtable_trampoline(
+    const void* self) {
+  return wuffs_qoi__decoder__num_animation_loops(
+      (const wuffs_qoi__decoder*)self);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC uint64_t
+wuffs_qoi__decoder__num_decoded_frame_configs__vtable_trampoline(
+    const void* self) {
+  return wuffs_qoi__decoder__num_decoded_frame_configs(
+      (const wuffs_qoi__decoder*)self);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC uint64_t
+wuffs_qoi__decoder__num_decoded_frames__vtable_trampoline(
+    const void* self) {
+  return wuffs_qoi__decoder__num_decoded_frames(
+      (const wuffs_qoi__decoder*)self);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_qoi__decoder__restart_frame__vtable_trampoline(
+    void* self,
+    uint64_t a_index,
+    uint64_t a_io_position) {
+  return wuffs_qoi__decoder__restart_frame(
+      (wuffs_qoi__decoder*)self, a_index, a_io_position);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_qoi__decoder__set_quirk__vtable_trampoline(
+    void* self,
+    uint32_t a_key,
+    uint64_t a_value) {
+  return wuffs_qoi__decoder__set_quirk(
+      (wuffs_qoi__decoder*)self, a_key, a_value);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_qoi__decoder__set_quirk_bytes__vtable_trampoline(
+    void* self,
+    uint32_t a_key,
+    wuffs_base__slice_u8 a_value) {
+  return wuffs_qoi__decoder__set_quirk_bytes(
+      (wuffs_qoi__decoder*)self, a_key, a_value);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_qoi__decoder__set_quirk_u64__vtable_trampoline(
+    void* self,
+    uint32_t a_key,
+    uint64_t a_value) {
+  return wuffs_qoi__decoder__set_quirk_u64(
+      (wuffs_qoi__decoder*)self, a_key, a_value);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__empty_struct
+wuffs_qoi__decoder__set_report_metadata__vtable_trampoline(
+    void* self,
+    uint32_t a_fourcc,
+    bool a_report) {
+  return wuffs_qoi__decoder__set_report_metadata(
+      (wuffs_qoi__decoder*)self, a_fourcc, a_report);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_qoi__decoder__tell_me_more__vtable_trampoline(
+    void* self,
+    wuffs_base__io_buffer* a_dst,
+    wuffs_base__more_information* a_minfo,
+    wuffs_base__io_buffer* a_src) {
+  return wuffs_qoi__decoder__tell_me_more(
+      (wuffs_qoi__decoder*)self, a_dst, a_minfo, a_src);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__range_ii_u64
+wuffs_qoi__decoder__workbuf_len__vtable_trampoline(
+    const void* self) {
+  return wuffs_qoi__decoder__workbuf_len(
+      (const wuffs_qoi__decoder*)self);
+}
+
 const wuffs_base__image_decoder__func_ptrs
 wuffs_qoi__decoder__func_ptrs_for__wuffs_base__image_decoder = {
-  (wuffs_base__status(*)(void*,
-      wuffs_base__pixel_buffer*,
-      wuffs_base__io_buffer*,
-      wuffs_base__pixel_blend,
-      wuffs_base__slice_u8,
-      wuffs_base__decode_frame_options*))(&wuffs_qoi__decoder__decode_frame),
-  (wuffs_base__status(*)(void*,
-      wuffs_base__frame_config*,
-      wuffs_base__io_buffer*))(&wuffs_qoi__decoder__decode_frame_config),
-  (wuffs_base__status(*)(void*,
-      wuffs_base__image_config*,
-      wuffs_base__io_buffer*))(&wuffs_qoi__decoder__decode_image_config),
-  (wuffs_base__rect_ie_u32(*)(const void*))(&wuffs_qoi__decoder__frame_dirty_rect),
-  (uint64_t(*)(const void*,
-      uint32_t))(&wuffs_qoi__decoder__get_quirk),
-  (uint64_t(*)(const void*,
-      uint32_t))(&wuffs_qoi__decoder__get_quirk_u64),
-  (uint32_t(*)(const void*))(&wuffs_qoi__decoder__num_animation_loops),
-  (uint64_t(*)(const void*))(&wuffs_qoi__decoder__num_decoded_frame_configs),
-  (uint64_t(*)(const void*))(&wuffs_qoi__decoder__num_decoded_frames),
-  (wuffs_base__status(*)(void*,
-      uint64_t,
-      uint64_t))(&wuffs_qoi__decoder__restart_frame),
-  (wuffs_base__status(*)(void*,
-      uint32_t,
-      uint64_t))(&wuffs_qoi__decoder__set_quirk),
-  (wuffs_base__status(*)(void*,
-      uint32_t,
-      wuffs_base__slice_u8))(&wuffs_qoi__decoder__set_quirk_bytes),
-  (wuffs_base__status(*)(void*,
-      uint32_t,
-      uint64_t))(&wuffs_qoi__decoder__set_quirk_u64),
-  (wuffs_base__empty_struct(*)(void*,
-      uint32_t,
-      bool))(&wuffs_qoi__decoder__set_report_metadata),
-  (wuffs_base__status(*)(void*,
-      wuffs_base__io_buffer*,
-      wuffs_base__more_information*,
-      wuffs_base__io_buffer*))(&wuffs_qoi__decoder__tell_me_more),
-  (wuffs_base__range_ii_u64(*)(const void*))(&wuffs_qoi__decoder__workbuf_len),
+  &wuffs_qoi__decoder__decode_frame__vtable_trampoline,
+  &wuffs_qoi__decoder__decode_frame_config__vtable_trampoline,
+  &wuffs_qoi__decoder__decode_image_config__vtable_trampoline,
+  &wuffs_qoi__decoder__frame_dirty_rect__vtable_trampoline,
+  &wuffs_qoi__decoder__get_quirk__vtable_trampoline,
+  &wuffs_qoi__decoder__get_quirk_u64__vtable_trampoline,
+  &wuffs_qoi__decoder__num_animation_loops__vtable_trampoline,
+  &wuffs_qoi__decoder__num_decoded_frame_configs__vtable_trampoline,
+  &wuffs_qoi__decoder__num_decoded_frames__vtable_trampoline,
+  &wuffs_qoi__decoder__restart_frame__vtable_trampoline,
+  &wuffs_qoi__decoder__set_quirk__vtable_trampoline,
+  &wuffs_qoi__decoder__set_quirk_bytes__vtable_trampoline,
+  &wuffs_qoi__decoder__set_quirk_u64__vtable_trampoline,
+  &wuffs_qoi__decoder__set_report_metadata__vtable_trampoline,
+  &wuffs_qoi__decoder__tell_me_more__vtable_trampoline,
+  &wuffs_qoi__decoder__workbuf_len__vtable_trampoline,
 };
 
 // ---------------- Initializer Implementations
@@ -80625,9 +82549,9 @@ wuffs_qoi__decoder__initialize(
   }
 
   self->private_impl.magic = WUFFS_BASE__MAGIC;
-  self->private_impl.vtable_for__wuffs_base__image_decoder.vtable_name =
+  self->private_impl.vtables[0].vtable_name =
       wuffs_base__image_decoder__vtable_name;
-  self->private_impl.vtable_for__wuffs_base__image_decoder.function_pointers =
+  self->private_impl.vtables[0].function_pointers =
       (const void*)(&wuffs_qoi__decoder__func_ptrs_for__wuffs_base__image_decoder);
   return wuffs_base__make_status(NULL);
 }
@@ -81874,26 +83798,90 @@ wuffs_sha256__hasher__up(
 
 // ---------------- VTables
 
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__bitvec256
+wuffs_sha256__hasher__checksum_bitvec256__vtable_trampoline(
+    const void* self) {
+  return wuffs_sha256__hasher__checksum_bitvec256(
+      (const wuffs_sha256__hasher*)self);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC uint64_t
+wuffs_sha256__hasher__get_quirk__vtable_trampoline(
+    const void* self,
+    uint32_t a_key) {
+  return wuffs_sha256__hasher__get_quirk(
+      (const wuffs_sha256__hasher*)self, a_key);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC uint64_t
+wuffs_sha256__hasher__get_quirk_u64__vtable_trampoline(
+    const void* self,
+    uint32_t a_key) {
+  return wuffs_sha256__hasher__get_quirk_u64(
+      (const wuffs_sha256__hasher*)self, a_key);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_sha256__hasher__set_quirk__vtable_trampoline(
+    void* self,
+    uint32_t a_key,
+    uint64_t a_value) {
+  return wuffs_sha256__hasher__set_quirk(
+      (wuffs_sha256__hasher*)self, a_key, a_value);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_sha256__hasher__set_quirk_bytes__vtable_trampoline(
+    void* self,
+    uint32_t a_key,
+    wuffs_base__slice_u8 a_value) {
+  return wuffs_sha256__hasher__set_quirk_bytes(
+      (wuffs_sha256__hasher*)self, a_key, a_value);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_sha256__hasher__set_quirk_u64__vtable_trampoline(
+    void* self,
+    uint32_t a_key,
+    uint64_t a_value) {
+  return wuffs_sha256__hasher__set_quirk_u64(
+      (wuffs_sha256__hasher*)self, a_key, a_value);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__empty_struct
+wuffs_sha256__hasher__update__vtable_trampoline(
+    void* self,
+    wuffs_base__slice_u8 a_x) {
+  return wuffs_sha256__hasher__update(
+      (wuffs_sha256__hasher*)self, a_x);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__bitvec256
+wuffs_sha256__hasher__update_bitvec256__vtable_trampoline(
+    void* self,
+    wuffs_base__slice_u8 a_x) {
+  return wuffs_sha256__hasher__update_bitvec256(
+      (wuffs_sha256__hasher*)self, a_x);
+}
+
 const wuffs_base__hasher_bitvec256__func_ptrs
 wuffs_sha256__hasher__func_ptrs_for__wuffs_base__hasher_bitvec256 = {
-  (wuffs_base__bitvec256(*)(const void*))(&wuffs_sha256__hasher__checksum_bitvec256),
-  (uint64_t(*)(const void*,
-      uint32_t))(&wuffs_sha256__hasher__get_quirk),
-  (uint64_t(*)(const void*,
-      uint32_t))(&wuffs_sha256__hasher__get_quirk_u64),
-  (wuffs_base__status(*)(void*,
-      uint32_t,
-      uint64_t))(&wuffs_sha256__hasher__set_quirk),
-  (wuffs_base__status(*)(void*,
-      uint32_t,
-      wuffs_base__slice_u8))(&wuffs_sha256__hasher__set_quirk_bytes),
-  (wuffs_base__status(*)(void*,
-      uint32_t,
-      uint64_t))(&wuffs_sha256__hasher__set_quirk_u64),
-  (wuffs_base__empty_struct(*)(void*,
-      wuffs_base__slice_u8))(&wuffs_sha256__hasher__update),
-  (wuffs_base__bitvec256(*)(void*,
-      wuffs_base__slice_u8))(&wuffs_sha256__hasher__update_bitvec256),
+  &wuffs_sha256__hasher__checksum_bitvec256__vtable_trampoline,
+  &wuffs_sha256__hasher__get_quirk__vtable_trampoline,
+  &wuffs_sha256__hasher__get_quirk_u64__vtable_trampoline,
+  &wuffs_sha256__hasher__set_quirk__vtable_trampoline,
+  &wuffs_sha256__hasher__set_quirk_bytes__vtable_trampoline,
+  &wuffs_sha256__hasher__set_quirk_u64__vtable_trampoline,
+  &wuffs_sha256__hasher__update__vtable_trampoline,
+  &wuffs_sha256__hasher__update_bitvec256__vtable_trampoline,
 };
 
 // ---------------- Initializer Implementations
@@ -81938,9 +83926,9 @@ wuffs_sha256__hasher__initialize(
   }
 
   self->private_impl.magic = WUFFS_BASE__MAGIC;
-  self->private_impl.vtable_for__wuffs_base__hasher_bitvec256.vtable_name =
+  self->private_impl.vtables[0].vtable_name =
       wuffs_base__hasher_bitvec256__vtable_name;
-  self->private_impl.vtable_for__wuffs_base__hasher_bitvec256.function_pointers =
+  self->private_impl.vtables[0].function_pointers =
       (const void*)(&wuffs_sha256__hasher__func_ptrs_for__wuffs_base__hasher_bitvec256);
   return wuffs_base__make_status(NULL);
 }
@@ -82556,48 +84544,176 @@ wuffs_targa__decoder__do_decode_frame(
 
 // ---------------- VTables
 
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_targa__decoder__decode_frame__vtable_trampoline(
+    void* self,
+    wuffs_base__pixel_buffer* a_dst,
+    wuffs_base__io_buffer* a_src,
+    wuffs_base__pixel_blend a_blend,
+    wuffs_base__slice_u8 a_workbuf,
+    wuffs_base__decode_frame_options* a_opts) {
+  return wuffs_targa__decoder__decode_frame(
+      (wuffs_targa__decoder*)self, a_dst, a_src, a_blend, a_workbuf, a_opts);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_targa__decoder__decode_frame_config__vtable_trampoline(
+    void* self,
+    wuffs_base__frame_config* a_dst,
+    wuffs_base__io_buffer* a_src) {
+  return wuffs_targa__decoder__decode_frame_config(
+      (wuffs_targa__decoder*)self, a_dst, a_src);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_targa__decoder__decode_image_config__vtable_trampoline(
+    void* self,
+    wuffs_base__image_config* a_dst,
+    wuffs_base__io_buffer* a_src) {
+  return wuffs_targa__decoder__decode_image_config(
+      (wuffs_targa__decoder*)self, a_dst, a_src);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__rect_ie_u32
+wuffs_targa__decoder__frame_dirty_rect__vtable_trampoline(
+    const void* self) {
+  return wuffs_targa__decoder__frame_dirty_rect(
+      (const wuffs_targa__decoder*)self);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC uint64_t
+wuffs_targa__decoder__get_quirk__vtable_trampoline(
+    const void* self,
+    uint32_t a_key) {
+  return wuffs_targa__decoder__get_quirk(
+      (const wuffs_targa__decoder*)self, a_key);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC uint64_t
+wuffs_targa__decoder__get_quirk_u64__vtable_trampoline(
+    const void* self,
+    uint32_t a_key) {
+  return wuffs_targa__decoder__get_quirk_u64(
+      (const wuffs_targa__decoder*)self, a_key);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC uint32_t
+wuffs_targa__decoder__num_animation_loops__vtable_trampoline(
+    const void* self) {
+  return wuffs_targa__decoder__num_animation_loops(
+      (const wuffs_targa__decoder*)self);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC uint64_t
+wuffs_targa__decoder__num_decoded_frame_configs__vtable_trampoline(
+    const void* self) {
+  return wuffs_targa__decoder__num_decoded_frame_configs(
+      (const wuffs_targa__decoder*)self);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC uint64_t
+wuffs_targa__decoder__num_decoded_frames__vtable_trampoline(
+    const void* self) {
+  return wuffs_targa__decoder__num_decoded_frames(
+      (const wuffs_targa__decoder*)self);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_targa__decoder__restart_frame__vtable_trampoline(
+    void* self,
+    uint64_t a_index,
+    uint64_t a_io_position) {
+  return wuffs_targa__decoder__restart_frame(
+      (wuffs_targa__decoder*)self, a_index, a_io_position);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_targa__decoder__set_quirk__vtable_trampoline(
+    void* self,
+    uint32_t a_key,
+    uint64_t a_value) {
+  return wuffs_targa__decoder__set_quirk(
+      (wuffs_targa__decoder*)self, a_key, a_value);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_targa__decoder__set_quirk_bytes__vtable_trampoline(
+    void* self,
+    uint32_t a_key,
+    wuffs_base__slice_u8 a_value) {
+  return wuffs_targa__decoder__set_quirk_bytes(
+      (wuffs_targa__decoder*)self, a_key, a_value);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_targa__decoder__set_quirk_u64__vtable_trampoline(
+    void* self,
+    uint32_t a_key,
+    uint64_t a_value) {
+  return wuffs_targa__decoder__set_quirk_u64(
+      (wuffs_targa__decoder*)self, a_key, a_value);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__empty_struct
+wuffs_targa__decoder__set_report_metadata__vtable_trampoline(
+    void* self,
+    uint32_t a_fourcc,
+    bool a_report) {
+  return wuffs_targa__decoder__set_report_metadata(
+      (wuffs_targa__decoder*)self, a_fourcc, a_report);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_targa__decoder__tell_me_more__vtable_trampoline(
+    void* self,
+    wuffs_base__io_buffer* a_dst,
+    wuffs_base__more_information* a_minfo,
+    wuffs_base__io_buffer* a_src) {
+  return wuffs_targa__decoder__tell_me_more(
+      (wuffs_targa__decoder*)self, a_dst, a_minfo, a_src);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__range_ii_u64
+wuffs_targa__decoder__workbuf_len__vtable_trampoline(
+    const void* self) {
+  return wuffs_targa__decoder__workbuf_len(
+      (const wuffs_targa__decoder*)self);
+}
+
 const wuffs_base__image_decoder__func_ptrs
 wuffs_targa__decoder__func_ptrs_for__wuffs_base__image_decoder = {
-  (wuffs_base__status(*)(void*,
-      wuffs_base__pixel_buffer*,
-      wuffs_base__io_buffer*,
-      wuffs_base__pixel_blend,
-      wuffs_base__slice_u8,
-      wuffs_base__decode_frame_options*))(&wuffs_targa__decoder__decode_frame),
-  (wuffs_base__status(*)(void*,
-      wuffs_base__frame_config*,
-      wuffs_base__io_buffer*))(&wuffs_targa__decoder__decode_frame_config),
-  (wuffs_base__status(*)(void*,
-      wuffs_base__image_config*,
-      wuffs_base__io_buffer*))(&wuffs_targa__decoder__decode_image_config),
-  (wuffs_base__rect_ie_u32(*)(const void*))(&wuffs_targa__decoder__frame_dirty_rect),
-  (uint64_t(*)(const void*,
-      uint32_t))(&wuffs_targa__decoder__get_quirk),
-  (uint64_t(*)(const void*,
-      uint32_t))(&wuffs_targa__decoder__get_quirk_u64),
-  (uint32_t(*)(const void*))(&wuffs_targa__decoder__num_animation_loops),
-  (uint64_t(*)(const void*))(&wuffs_targa__decoder__num_decoded_frame_configs),
-  (uint64_t(*)(const void*))(&wuffs_targa__decoder__num_decoded_frames),
-  (wuffs_base__status(*)(void*,
-      uint64_t,
-      uint64_t))(&wuffs_targa__decoder__restart_frame),
-  (wuffs_base__status(*)(void*,
-      uint32_t,
-      uint64_t))(&wuffs_targa__decoder__set_quirk),
-  (wuffs_base__status(*)(void*,
-      uint32_t,
-      wuffs_base__slice_u8))(&wuffs_targa__decoder__set_quirk_bytes),
-  (wuffs_base__status(*)(void*,
-      uint32_t,
-      uint64_t))(&wuffs_targa__decoder__set_quirk_u64),
-  (wuffs_base__empty_struct(*)(void*,
-      uint32_t,
-      bool))(&wuffs_targa__decoder__set_report_metadata),
-  (wuffs_base__status(*)(void*,
-      wuffs_base__io_buffer*,
-      wuffs_base__more_information*,
-      wuffs_base__io_buffer*))(&wuffs_targa__decoder__tell_me_more),
-  (wuffs_base__range_ii_u64(*)(const void*))(&wuffs_targa__decoder__workbuf_len),
+  &wuffs_targa__decoder__decode_frame__vtable_trampoline,
+  &wuffs_targa__decoder__decode_frame_config__vtable_trampoline,
+  &wuffs_targa__decoder__decode_image_config__vtable_trampoline,
+  &wuffs_targa__decoder__frame_dirty_rect__vtable_trampoline,
+  &wuffs_targa__decoder__get_quirk__vtable_trampoline,
+  &wuffs_targa__decoder__get_quirk_u64__vtable_trampoline,
+  &wuffs_targa__decoder__num_animation_loops__vtable_trampoline,
+  &wuffs_targa__decoder__num_decoded_frame_configs__vtable_trampoline,
+  &wuffs_targa__decoder__num_decoded_frames__vtable_trampoline,
+  &wuffs_targa__decoder__restart_frame__vtable_trampoline,
+  &wuffs_targa__decoder__set_quirk__vtable_trampoline,
+  &wuffs_targa__decoder__set_quirk_bytes__vtable_trampoline,
+  &wuffs_targa__decoder__set_quirk_u64__vtable_trampoline,
+  &wuffs_targa__decoder__set_report_metadata__vtable_trampoline,
+  &wuffs_targa__decoder__tell_me_more__vtable_trampoline,
+  &wuffs_targa__decoder__workbuf_len__vtable_trampoline,
 };
 
 // ---------------- Initializer Implementations
@@ -82642,9 +84758,9 @@ wuffs_targa__decoder__initialize(
   }
 
   self->private_impl.magic = WUFFS_BASE__MAGIC;
-  self->private_impl.vtable_for__wuffs_base__image_decoder.vtable_name =
+  self->private_impl.vtables[0].vtable_name =
       wuffs_base__image_decoder__vtable_name;
-  self->private_impl.vtable_for__wuffs_base__image_decoder.function_pointers =
+  self->private_impl.vtables[0].function_pointers =
       (const void*)(&wuffs_targa__decoder__func_ptrs_for__wuffs_base__image_decoder);
   return wuffs_base__make_status(NULL);
 }
@@ -84458,48 +86574,176 @@ wuffs_thumbhash__decoder__from_pixels_to_dst(
 
 // ---------------- VTables
 
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_thumbhash__decoder__decode_frame__vtable_trampoline(
+    void* self,
+    wuffs_base__pixel_buffer* a_dst,
+    wuffs_base__io_buffer* a_src,
+    wuffs_base__pixel_blend a_blend,
+    wuffs_base__slice_u8 a_workbuf,
+    wuffs_base__decode_frame_options* a_opts) {
+  return wuffs_thumbhash__decoder__decode_frame(
+      (wuffs_thumbhash__decoder*)self, a_dst, a_src, a_blend, a_workbuf, a_opts);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_thumbhash__decoder__decode_frame_config__vtable_trampoline(
+    void* self,
+    wuffs_base__frame_config* a_dst,
+    wuffs_base__io_buffer* a_src) {
+  return wuffs_thumbhash__decoder__decode_frame_config(
+      (wuffs_thumbhash__decoder*)self, a_dst, a_src);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_thumbhash__decoder__decode_image_config__vtable_trampoline(
+    void* self,
+    wuffs_base__image_config* a_dst,
+    wuffs_base__io_buffer* a_src) {
+  return wuffs_thumbhash__decoder__decode_image_config(
+      (wuffs_thumbhash__decoder*)self, a_dst, a_src);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__rect_ie_u32
+wuffs_thumbhash__decoder__frame_dirty_rect__vtable_trampoline(
+    const void* self) {
+  return wuffs_thumbhash__decoder__frame_dirty_rect(
+      (const wuffs_thumbhash__decoder*)self);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC uint64_t
+wuffs_thumbhash__decoder__get_quirk__vtable_trampoline(
+    const void* self,
+    uint32_t a_key) {
+  return wuffs_thumbhash__decoder__get_quirk(
+      (const wuffs_thumbhash__decoder*)self, a_key);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC uint64_t
+wuffs_thumbhash__decoder__get_quirk_u64__vtable_trampoline(
+    const void* self,
+    uint32_t a_key) {
+  return wuffs_thumbhash__decoder__get_quirk_u64(
+      (const wuffs_thumbhash__decoder*)self, a_key);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC uint32_t
+wuffs_thumbhash__decoder__num_animation_loops__vtable_trampoline(
+    const void* self) {
+  return wuffs_thumbhash__decoder__num_animation_loops(
+      (const wuffs_thumbhash__decoder*)self);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC uint64_t
+wuffs_thumbhash__decoder__num_decoded_frame_configs__vtable_trampoline(
+    const void* self) {
+  return wuffs_thumbhash__decoder__num_decoded_frame_configs(
+      (const wuffs_thumbhash__decoder*)self);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC uint64_t
+wuffs_thumbhash__decoder__num_decoded_frames__vtable_trampoline(
+    const void* self) {
+  return wuffs_thumbhash__decoder__num_decoded_frames(
+      (const wuffs_thumbhash__decoder*)self);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_thumbhash__decoder__restart_frame__vtable_trampoline(
+    void* self,
+    uint64_t a_index,
+    uint64_t a_io_position) {
+  return wuffs_thumbhash__decoder__restart_frame(
+      (wuffs_thumbhash__decoder*)self, a_index, a_io_position);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_thumbhash__decoder__set_quirk__vtable_trampoline(
+    void* self,
+    uint32_t a_key,
+    uint64_t a_value) {
+  return wuffs_thumbhash__decoder__set_quirk(
+      (wuffs_thumbhash__decoder*)self, a_key, a_value);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_thumbhash__decoder__set_quirk_bytes__vtable_trampoline(
+    void* self,
+    uint32_t a_key,
+    wuffs_base__slice_u8 a_value) {
+  return wuffs_thumbhash__decoder__set_quirk_bytes(
+      (wuffs_thumbhash__decoder*)self, a_key, a_value);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_thumbhash__decoder__set_quirk_u64__vtable_trampoline(
+    void* self,
+    uint32_t a_key,
+    uint64_t a_value) {
+  return wuffs_thumbhash__decoder__set_quirk_u64(
+      (wuffs_thumbhash__decoder*)self, a_key, a_value);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__empty_struct
+wuffs_thumbhash__decoder__set_report_metadata__vtable_trampoline(
+    void* self,
+    uint32_t a_fourcc,
+    bool a_report) {
+  return wuffs_thumbhash__decoder__set_report_metadata(
+      (wuffs_thumbhash__decoder*)self, a_fourcc, a_report);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_thumbhash__decoder__tell_me_more__vtable_trampoline(
+    void* self,
+    wuffs_base__io_buffer* a_dst,
+    wuffs_base__more_information* a_minfo,
+    wuffs_base__io_buffer* a_src) {
+  return wuffs_thumbhash__decoder__tell_me_more(
+      (wuffs_thumbhash__decoder*)self, a_dst, a_minfo, a_src);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__range_ii_u64
+wuffs_thumbhash__decoder__workbuf_len__vtable_trampoline(
+    const void* self) {
+  return wuffs_thumbhash__decoder__workbuf_len(
+      (const wuffs_thumbhash__decoder*)self);
+}
+
 const wuffs_base__image_decoder__func_ptrs
 wuffs_thumbhash__decoder__func_ptrs_for__wuffs_base__image_decoder = {
-  (wuffs_base__status(*)(void*,
-      wuffs_base__pixel_buffer*,
-      wuffs_base__io_buffer*,
-      wuffs_base__pixel_blend,
-      wuffs_base__slice_u8,
-      wuffs_base__decode_frame_options*))(&wuffs_thumbhash__decoder__decode_frame),
-  (wuffs_base__status(*)(void*,
-      wuffs_base__frame_config*,
-      wuffs_base__io_buffer*))(&wuffs_thumbhash__decoder__decode_frame_config),
-  (wuffs_base__status(*)(void*,
-      wuffs_base__image_config*,
-      wuffs_base__io_buffer*))(&wuffs_thumbhash__decoder__decode_image_config),
-  (wuffs_base__rect_ie_u32(*)(const void*))(&wuffs_thumbhash__decoder__frame_dirty_rect),
-  (uint64_t(*)(const void*,
-      uint32_t))(&wuffs_thumbhash__decoder__get_quirk),
-  (uint64_t(*)(const void*,
-      uint32_t))(&wuffs_thumbhash__decoder__get_quirk_u64),
-  (uint32_t(*)(const void*))(&wuffs_thumbhash__decoder__num_animation_loops),
-  (uint64_t(*)(const void*))(&wuffs_thumbhash__decoder__num_decoded_frame_configs),
-  (uint64_t(*)(const void*))(&wuffs_thumbhash__decoder__num_decoded_frames),
-  (wuffs_base__status(*)(void*,
-      uint64_t,
-      uint64_t))(&wuffs_thumbhash__decoder__restart_frame),
-  (wuffs_base__status(*)(void*,
-      uint32_t,
-      uint64_t))(&wuffs_thumbhash__decoder__set_quirk),
-  (wuffs_base__status(*)(void*,
-      uint32_t,
-      wuffs_base__slice_u8))(&wuffs_thumbhash__decoder__set_quirk_bytes),
-  (wuffs_base__status(*)(void*,
-      uint32_t,
-      uint64_t))(&wuffs_thumbhash__decoder__set_quirk_u64),
-  (wuffs_base__empty_struct(*)(void*,
-      uint32_t,
-      bool))(&wuffs_thumbhash__decoder__set_report_metadata),
-  (wuffs_base__status(*)(void*,
-      wuffs_base__io_buffer*,
-      wuffs_base__more_information*,
-      wuffs_base__io_buffer*))(&wuffs_thumbhash__decoder__tell_me_more),
-  (wuffs_base__range_ii_u64(*)(const void*))(&wuffs_thumbhash__decoder__workbuf_len),
+  &wuffs_thumbhash__decoder__decode_frame__vtable_trampoline,
+  &wuffs_thumbhash__decoder__decode_frame_config__vtable_trampoline,
+  &wuffs_thumbhash__decoder__decode_image_config__vtable_trampoline,
+  &wuffs_thumbhash__decoder__frame_dirty_rect__vtable_trampoline,
+  &wuffs_thumbhash__decoder__get_quirk__vtable_trampoline,
+  &wuffs_thumbhash__decoder__get_quirk_u64__vtable_trampoline,
+  &wuffs_thumbhash__decoder__num_animation_loops__vtable_trampoline,
+  &wuffs_thumbhash__decoder__num_decoded_frame_configs__vtable_trampoline,
+  &wuffs_thumbhash__decoder__num_decoded_frames__vtable_trampoline,
+  &wuffs_thumbhash__decoder__restart_frame__vtable_trampoline,
+  &wuffs_thumbhash__decoder__set_quirk__vtable_trampoline,
+  &wuffs_thumbhash__decoder__set_quirk_bytes__vtable_trampoline,
+  &wuffs_thumbhash__decoder__set_quirk_u64__vtable_trampoline,
+  &wuffs_thumbhash__decoder__set_report_metadata__vtable_trampoline,
+  &wuffs_thumbhash__decoder__tell_me_more__vtable_trampoline,
+  &wuffs_thumbhash__decoder__workbuf_len__vtable_trampoline,
 };
 
 // ---------------- Initializer Implementations
@@ -84544,9 +86788,9 @@ wuffs_thumbhash__decoder__initialize(
   }
 
   self->private_impl.magic = WUFFS_BASE__MAGIC;
-  self->private_impl.vtable_for__wuffs_base__image_decoder.vtable_name =
+  self->private_impl.vtables[0].vtable_name =
       wuffs_base__image_decoder__vtable_name;
-  self->private_impl.vtable_for__wuffs_base__image_decoder.function_pointers =
+  self->private_impl.vtables[0].function_pointers =
       (const void*)(&wuffs_thumbhash__decoder__func_ptrs_for__wuffs_base__image_decoder);
   return wuffs_base__make_status(NULL);
 }
@@ -87048,48 +89292,176 @@ wuffs_vp8__decoder__do_decode_frame(
 
 // ---------------- VTables
 
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_vp8__decoder__decode_frame__vtable_trampoline(
+    void* self,
+    wuffs_base__pixel_buffer* a_dst,
+    wuffs_base__io_buffer* a_src,
+    wuffs_base__pixel_blend a_blend,
+    wuffs_base__slice_u8 a_workbuf,
+    wuffs_base__decode_frame_options* a_opts) {
+  return wuffs_vp8__decoder__decode_frame(
+      (wuffs_vp8__decoder*)self, a_dst, a_src, a_blend, a_workbuf, a_opts);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_vp8__decoder__decode_frame_config__vtable_trampoline(
+    void* self,
+    wuffs_base__frame_config* a_dst,
+    wuffs_base__io_buffer* a_src) {
+  return wuffs_vp8__decoder__decode_frame_config(
+      (wuffs_vp8__decoder*)self, a_dst, a_src);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_vp8__decoder__decode_image_config__vtable_trampoline(
+    void* self,
+    wuffs_base__image_config* a_dst,
+    wuffs_base__io_buffer* a_src) {
+  return wuffs_vp8__decoder__decode_image_config(
+      (wuffs_vp8__decoder*)self, a_dst, a_src);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__rect_ie_u32
+wuffs_vp8__decoder__frame_dirty_rect__vtable_trampoline(
+    const void* self) {
+  return wuffs_vp8__decoder__frame_dirty_rect(
+      (const wuffs_vp8__decoder*)self);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC uint64_t
+wuffs_vp8__decoder__get_quirk__vtable_trampoline(
+    const void* self,
+    uint32_t a_key) {
+  return wuffs_vp8__decoder__get_quirk(
+      (const wuffs_vp8__decoder*)self, a_key);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC uint64_t
+wuffs_vp8__decoder__get_quirk_u64__vtable_trampoline(
+    const void* self,
+    uint32_t a_key) {
+  return wuffs_vp8__decoder__get_quirk_u64(
+      (const wuffs_vp8__decoder*)self, a_key);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC uint32_t
+wuffs_vp8__decoder__num_animation_loops__vtable_trampoline(
+    const void* self) {
+  return wuffs_vp8__decoder__num_animation_loops(
+      (const wuffs_vp8__decoder*)self);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC uint64_t
+wuffs_vp8__decoder__num_decoded_frame_configs__vtable_trampoline(
+    const void* self) {
+  return wuffs_vp8__decoder__num_decoded_frame_configs(
+      (const wuffs_vp8__decoder*)self);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC uint64_t
+wuffs_vp8__decoder__num_decoded_frames__vtable_trampoline(
+    const void* self) {
+  return wuffs_vp8__decoder__num_decoded_frames(
+      (const wuffs_vp8__decoder*)self);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_vp8__decoder__restart_frame__vtable_trampoline(
+    void* self,
+    uint64_t a_index,
+    uint64_t a_io_position) {
+  return wuffs_vp8__decoder__restart_frame(
+      (wuffs_vp8__decoder*)self, a_index, a_io_position);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_vp8__decoder__set_quirk__vtable_trampoline(
+    void* self,
+    uint32_t a_key,
+    uint64_t a_value) {
+  return wuffs_vp8__decoder__set_quirk(
+      (wuffs_vp8__decoder*)self, a_key, a_value);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_vp8__decoder__set_quirk_bytes__vtable_trampoline(
+    void* self,
+    uint32_t a_key,
+    wuffs_base__slice_u8 a_value) {
+  return wuffs_vp8__decoder__set_quirk_bytes(
+      (wuffs_vp8__decoder*)self, a_key, a_value);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_vp8__decoder__set_quirk_u64__vtable_trampoline(
+    void* self,
+    uint32_t a_key,
+    uint64_t a_value) {
+  return wuffs_vp8__decoder__set_quirk_u64(
+      (wuffs_vp8__decoder*)self, a_key, a_value);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__empty_struct
+wuffs_vp8__decoder__set_report_metadata__vtable_trampoline(
+    void* self,
+    uint32_t a_fourcc,
+    bool a_report) {
+  return wuffs_vp8__decoder__set_report_metadata(
+      (wuffs_vp8__decoder*)self, a_fourcc, a_report);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_vp8__decoder__tell_me_more__vtable_trampoline(
+    void* self,
+    wuffs_base__io_buffer* a_dst,
+    wuffs_base__more_information* a_minfo,
+    wuffs_base__io_buffer* a_src) {
+  return wuffs_vp8__decoder__tell_me_more(
+      (wuffs_vp8__decoder*)self, a_dst, a_minfo, a_src);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__range_ii_u64
+wuffs_vp8__decoder__workbuf_len__vtable_trampoline(
+    const void* self) {
+  return wuffs_vp8__decoder__workbuf_len(
+      (const wuffs_vp8__decoder*)self);
+}
+
 const wuffs_base__image_decoder__func_ptrs
 wuffs_vp8__decoder__func_ptrs_for__wuffs_base__image_decoder = {
-  (wuffs_base__status(*)(void*,
-      wuffs_base__pixel_buffer*,
-      wuffs_base__io_buffer*,
-      wuffs_base__pixel_blend,
-      wuffs_base__slice_u8,
-      wuffs_base__decode_frame_options*))(&wuffs_vp8__decoder__decode_frame),
-  (wuffs_base__status(*)(void*,
-      wuffs_base__frame_config*,
-      wuffs_base__io_buffer*))(&wuffs_vp8__decoder__decode_frame_config),
-  (wuffs_base__status(*)(void*,
-      wuffs_base__image_config*,
-      wuffs_base__io_buffer*))(&wuffs_vp8__decoder__decode_image_config),
-  (wuffs_base__rect_ie_u32(*)(const void*))(&wuffs_vp8__decoder__frame_dirty_rect),
-  (uint64_t(*)(const void*,
-      uint32_t))(&wuffs_vp8__decoder__get_quirk),
-  (uint64_t(*)(const void*,
-      uint32_t))(&wuffs_vp8__decoder__get_quirk_u64),
-  (uint32_t(*)(const void*))(&wuffs_vp8__decoder__num_animation_loops),
-  (uint64_t(*)(const void*))(&wuffs_vp8__decoder__num_decoded_frame_configs),
-  (uint64_t(*)(const void*))(&wuffs_vp8__decoder__num_decoded_frames),
-  (wuffs_base__status(*)(void*,
-      uint64_t,
-      uint64_t))(&wuffs_vp8__decoder__restart_frame),
-  (wuffs_base__status(*)(void*,
-      uint32_t,
-      uint64_t))(&wuffs_vp8__decoder__set_quirk),
-  (wuffs_base__status(*)(void*,
-      uint32_t,
-      wuffs_base__slice_u8))(&wuffs_vp8__decoder__set_quirk_bytes),
-  (wuffs_base__status(*)(void*,
-      uint32_t,
-      uint64_t))(&wuffs_vp8__decoder__set_quirk_u64),
-  (wuffs_base__empty_struct(*)(void*,
-      uint32_t,
-      bool))(&wuffs_vp8__decoder__set_report_metadata),
-  (wuffs_base__status(*)(void*,
-      wuffs_base__io_buffer*,
-      wuffs_base__more_information*,
-      wuffs_base__io_buffer*))(&wuffs_vp8__decoder__tell_me_more),
-  (wuffs_base__range_ii_u64(*)(const void*))(&wuffs_vp8__decoder__workbuf_len),
+  &wuffs_vp8__decoder__decode_frame__vtable_trampoline,
+  &wuffs_vp8__decoder__decode_frame_config__vtable_trampoline,
+  &wuffs_vp8__decoder__decode_image_config__vtable_trampoline,
+  &wuffs_vp8__decoder__frame_dirty_rect__vtable_trampoline,
+  &wuffs_vp8__decoder__get_quirk__vtable_trampoline,
+  &wuffs_vp8__decoder__get_quirk_u64__vtable_trampoline,
+  &wuffs_vp8__decoder__num_animation_loops__vtable_trampoline,
+  &wuffs_vp8__decoder__num_decoded_frame_configs__vtable_trampoline,
+  &wuffs_vp8__decoder__num_decoded_frames__vtable_trampoline,
+  &wuffs_vp8__decoder__restart_frame__vtable_trampoline,
+  &wuffs_vp8__decoder__set_quirk__vtable_trampoline,
+  &wuffs_vp8__decoder__set_quirk_bytes__vtable_trampoline,
+  &wuffs_vp8__decoder__set_quirk_u64__vtable_trampoline,
+  &wuffs_vp8__decoder__set_report_metadata__vtable_trampoline,
+  &wuffs_vp8__decoder__tell_me_more__vtable_trampoline,
+  &wuffs_vp8__decoder__workbuf_len__vtable_trampoline,
 };
 
 // ---------------- Initializer Implementations
@@ -87134,9 +89506,9 @@ wuffs_vp8__decoder__initialize(
   }
 
   self->private_impl.magic = WUFFS_BASE__MAGIC;
-  self->private_impl.vtable_for__wuffs_base__image_decoder.vtable_name =
+  self->private_impl.vtables[0].vtable_name =
       wuffs_base__image_decoder__vtable_name;
-  self->private_impl.vtable_for__wuffs_base__image_decoder.function_pointers =
+  self->private_impl.vtables[0].function_pointers =
       (const void*)(&wuffs_vp8__decoder__func_ptrs_for__wuffs_base__image_decoder);
   return wuffs_base__make_status(NULL);
 }
@@ -91104,48 +93476,176 @@ wuffs_wbmp__decoder__do_decode_frame(
 
 // ---------------- VTables
 
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_wbmp__decoder__decode_frame__vtable_trampoline(
+    void* self,
+    wuffs_base__pixel_buffer* a_dst,
+    wuffs_base__io_buffer* a_src,
+    wuffs_base__pixel_blend a_blend,
+    wuffs_base__slice_u8 a_workbuf,
+    wuffs_base__decode_frame_options* a_opts) {
+  return wuffs_wbmp__decoder__decode_frame(
+      (wuffs_wbmp__decoder*)self, a_dst, a_src, a_blend, a_workbuf, a_opts);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_wbmp__decoder__decode_frame_config__vtable_trampoline(
+    void* self,
+    wuffs_base__frame_config* a_dst,
+    wuffs_base__io_buffer* a_src) {
+  return wuffs_wbmp__decoder__decode_frame_config(
+      (wuffs_wbmp__decoder*)self, a_dst, a_src);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_wbmp__decoder__decode_image_config__vtable_trampoline(
+    void* self,
+    wuffs_base__image_config* a_dst,
+    wuffs_base__io_buffer* a_src) {
+  return wuffs_wbmp__decoder__decode_image_config(
+      (wuffs_wbmp__decoder*)self, a_dst, a_src);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__rect_ie_u32
+wuffs_wbmp__decoder__frame_dirty_rect__vtable_trampoline(
+    const void* self) {
+  return wuffs_wbmp__decoder__frame_dirty_rect(
+      (const wuffs_wbmp__decoder*)self);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC uint64_t
+wuffs_wbmp__decoder__get_quirk__vtable_trampoline(
+    const void* self,
+    uint32_t a_key) {
+  return wuffs_wbmp__decoder__get_quirk(
+      (const wuffs_wbmp__decoder*)self, a_key);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC uint64_t
+wuffs_wbmp__decoder__get_quirk_u64__vtable_trampoline(
+    const void* self,
+    uint32_t a_key) {
+  return wuffs_wbmp__decoder__get_quirk_u64(
+      (const wuffs_wbmp__decoder*)self, a_key);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC uint32_t
+wuffs_wbmp__decoder__num_animation_loops__vtable_trampoline(
+    const void* self) {
+  return wuffs_wbmp__decoder__num_animation_loops(
+      (const wuffs_wbmp__decoder*)self);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC uint64_t
+wuffs_wbmp__decoder__num_decoded_frame_configs__vtable_trampoline(
+    const void* self) {
+  return wuffs_wbmp__decoder__num_decoded_frame_configs(
+      (const wuffs_wbmp__decoder*)self);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC uint64_t
+wuffs_wbmp__decoder__num_decoded_frames__vtable_trampoline(
+    const void* self) {
+  return wuffs_wbmp__decoder__num_decoded_frames(
+      (const wuffs_wbmp__decoder*)self);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_wbmp__decoder__restart_frame__vtable_trampoline(
+    void* self,
+    uint64_t a_index,
+    uint64_t a_io_position) {
+  return wuffs_wbmp__decoder__restart_frame(
+      (wuffs_wbmp__decoder*)self, a_index, a_io_position);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_wbmp__decoder__set_quirk__vtable_trampoline(
+    void* self,
+    uint32_t a_key,
+    uint64_t a_value) {
+  return wuffs_wbmp__decoder__set_quirk(
+      (wuffs_wbmp__decoder*)self, a_key, a_value);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_wbmp__decoder__set_quirk_bytes__vtable_trampoline(
+    void* self,
+    uint32_t a_key,
+    wuffs_base__slice_u8 a_value) {
+  return wuffs_wbmp__decoder__set_quirk_bytes(
+      (wuffs_wbmp__decoder*)self, a_key, a_value);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_wbmp__decoder__set_quirk_u64__vtable_trampoline(
+    void* self,
+    uint32_t a_key,
+    uint64_t a_value) {
+  return wuffs_wbmp__decoder__set_quirk_u64(
+      (wuffs_wbmp__decoder*)self, a_key, a_value);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__empty_struct
+wuffs_wbmp__decoder__set_report_metadata__vtable_trampoline(
+    void* self,
+    uint32_t a_fourcc,
+    bool a_report) {
+  return wuffs_wbmp__decoder__set_report_metadata(
+      (wuffs_wbmp__decoder*)self, a_fourcc, a_report);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_wbmp__decoder__tell_me_more__vtable_trampoline(
+    void* self,
+    wuffs_base__io_buffer* a_dst,
+    wuffs_base__more_information* a_minfo,
+    wuffs_base__io_buffer* a_src) {
+  return wuffs_wbmp__decoder__tell_me_more(
+      (wuffs_wbmp__decoder*)self, a_dst, a_minfo, a_src);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__range_ii_u64
+wuffs_wbmp__decoder__workbuf_len__vtable_trampoline(
+    const void* self) {
+  return wuffs_wbmp__decoder__workbuf_len(
+      (const wuffs_wbmp__decoder*)self);
+}
+
 const wuffs_base__image_decoder__func_ptrs
 wuffs_wbmp__decoder__func_ptrs_for__wuffs_base__image_decoder = {
-  (wuffs_base__status(*)(void*,
-      wuffs_base__pixel_buffer*,
-      wuffs_base__io_buffer*,
-      wuffs_base__pixel_blend,
-      wuffs_base__slice_u8,
-      wuffs_base__decode_frame_options*))(&wuffs_wbmp__decoder__decode_frame),
-  (wuffs_base__status(*)(void*,
-      wuffs_base__frame_config*,
-      wuffs_base__io_buffer*))(&wuffs_wbmp__decoder__decode_frame_config),
-  (wuffs_base__status(*)(void*,
-      wuffs_base__image_config*,
-      wuffs_base__io_buffer*))(&wuffs_wbmp__decoder__decode_image_config),
-  (wuffs_base__rect_ie_u32(*)(const void*))(&wuffs_wbmp__decoder__frame_dirty_rect),
-  (uint64_t(*)(const void*,
-      uint32_t))(&wuffs_wbmp__decoder__get_quirk),
-  (uint64_t(*)(const void*,
-      uint32_t))(&wuffs_wbmp__decoder__get_quirk_u64),
-  (uint32_t(*)(const void*))(&wuffs_wbmp__decoder__num_animation_loops),
-  (uint64_t(*)(const void*))(&wuffs_wbmp__decoder__num_decoded_frame_configs),
-  (uint64_t(*)(const void*))(&wuffs_wbmp__decoder__num_decoded_frames),
-  (wuffs_base__status(*)(void*,
-      uint64_t,
-      uint64_t))(&wuffs_wbmp__decoder__restart_frame),
-  (wuffs_base__status(*)(void*,
-      uint32_t,
-      uint64_t))(&wuffs_wbmp__decoder__set_quirk),
-  (wuffs_base__status(*)(void*,
-      uint32_t,
-      wuffs_base__slice_u8))(&wuffs_wbmp__decoder__set_quirk_bytes),
-  (wuffs_base__status(*)(void*,
-      uint32_t,
-      uint64_t))(&wuffs_wbmp__decoder__set_quirk_u64),
-  (wuffs_base__empty_struct(*)(void*,
-      uint32_t,
-      bool))(&wuffs_wbmp__decoder__set_report_metadata),
-  (wuffs_base__status(*)(void*,
-      wuffs_base__io_buffer*,
-      wuffs_base__more_information*,
-      wuffs_base__io_buffer*))(&wuffs_wbmp__decoder__tell_me_more),
-  (wuffs_base__range_ii_u64(*)(const void*))(&wuffs_wbmp__decoder__workbuf_len),
+  &wuffs_wbmp__decoder__decode_frame__vtable_trampoline,
+  &wuffs_wbmp__decoder__decode_frame_config__vtable_trampoline,
+  &wuffs_wbmp__decoder__decode_image_config__vtable_trampoline,
+  &wuffs_wbmp__decoder__frame_dirty_rect__vtable_trampoline,
+  &wuffs_wbmp__decoder__get_quirk__vtable_trampoline,
+  &wuffs_wbmp__decoder__get_quirk_u64__vtable_trampoline,
+  &wuffs_wbmp__decoder__num_animation_loops__vtable_trampoline,
+  &wuffs_wbmp__decoder__num_decoded_frame_configs__vtable_trampoline,
+  &wuffs_wbmp__decoder__num_decoded_frames__vtable_trampoline,
+  &wuffs_wbmp__decoder__restart_frame__vtable_trampoline,
+  &wuffs_wbmp__decoder__set_quirk__vtable_trampoline,
+  &wuffs_wbmp__decoder__set_quirk_bytes__vtable_trampoline,
+  &wuffs_wbmp__decoder__set_quirk_u64__vtable_trampoline,
+  &wuffs_wbmp__decoder__set_report_metadata__vtable_trampoline,
+  &wuffs_wbmp__decoder__tell_me_more__vtable_trampoline,
+  &wuffs_wbmp__decoder__workbuf_len__vtable_trampoline,
 };
 
 // ---------------- Initializer Implementations
@@ -91190,9 +93690,9 @@ wuffs_wbmp__decoder__initialize(
   }
 
   self->private_impl.magic = WUFFS_BASE__MAGIC;
-  self->private_impl.vtable_for__wuffs_base__image_decoder.vtable_name =
+  self->private_impl.vtables[0].vtable_name =
       wuffs_base__image_decoder__vtable_name;
-  self->private_impl.vtable_for__wuffs_base__image_decoder.function_pointers =
+  self->private_impl.vtables[0].function_pointers =
       (const void*)(&wuffs_wbmp__decoder__func_ptrs_for__wuffs_base__image_decoder);
   return wuffs_base__make_status(NULL);
 }
@@ -92370,48 +94870,176 @@ wuffs_webp__decoder__do_decode_frame(
 
 // ---------------- VTables
 
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_webp__decoder__decode_frame__vtable_trampoline(
+    void* self,
+    wuffs_base__pixel_buffer* a_dst,
+    wuffs_base__io_buffer* a_src,
+    wuffs_base__pixel_blend a_blend,
+    wuffs_base__slice_u8 a_workbuf,
+    wuffs_base__decode_frame_options* a_opts) {
+  return wuffs_webp__decoder__decode_frame(
+      (wuffs_webp__decoder*)self, a_dst, a_src, a_blend, a_workbuf, a_opts);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_webp__decoder__decode_frame_config__vtable_trampoline(
+    void* self,
+    wuffs_base__frame_config* a_dst,
+    wuffs_base__io_buffer* a_src) {
+  return wuffs_webp__decoder__decode_frame_config(
+      (wuffs_webp__decoder*)self, a_dst, a_src);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_webp__decoder__decode_image_config__vtable_trampoline(
+    void* self,
+    wuffs_base__image_config* a_dst,
+    wuffs_base__io_buffer* a_src) {
+  return wuffs_webp__decoder__decode_image_config(
+      (wuffs_webp__decoder*)self, a_dst, a_src);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__rect_ie_u32
+wuffs_webp__decoder__frame_dirty_rect__vtable_trampoline(
+    const void* self) {
+  return wuffs_webp__decoder__frame_dirty_rect(
+      (const wuffs_webp__decoder*)self);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC uint64_t
+wuffs_webp__decoder__get_quirk__vtable_trampoline(
+    const void* self,
+    uint32_t a_key) {
+  return wuffs_webp__decoder__get_quirk(
+      (const wuffs_webp__decoder*)self, a_key);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC uint64_t
+wuffs_webp__decoder__get_quirk_u64__vtable_trampoline(
+    const void* self,
+    uint32_t a_key) {
+  return wuffs_webp__decoder__get_quirk_u64(
+      (const wuffs_webp__decoder*)self, a_key);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC uint32_t
+wuffs_webp__decoder__num_animation_loops__vtable_trampoline(
+    const void* self) {
+  return wuffs_webp__decoder__num_animation_loops(
+      (const wuffs_webp__decoder*)self);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC uint64_t
+wuffs_webp__decoder__num_decoded_frame_configs__vtable_trampoline(
+    const void* self) {
+  return wuffs_webp__decoder__num_decoded_frame_configs(
+      (const wuffs_webp__decoder*)self);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC uint64_t
+wuffs_webp__decoder__num_decoded_frames__vtable_trampoline(
+    const void* self) {
+  return wuffs_webp__decoder__num_decoded_frames(
+      (const wuffs_webp__decoder*)self);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_webp__decoder__restart_frame__vtable_trampoline(
+    void* self,
+    uint64_t a_index,
+    uint64_t a_io_position) {
+  return wuffs_webp__decoder__restart_frame(
+      (wuffs_webp__decoder*)self, a_index, a_io_position);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_webp__decoder__set_quirk__vtable_trampoline(
+    void* self,
+    uint32_t a_key,
+    uint64_t a_value) {
+  return wuffs_webp__decoder__set_quirk(
+      (wuffs_webp__decoder*)self, a_key, a_value);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_webp__decoder__set_quirk_bytes__vtable_trampoline(
+    void* self,
+    uint32_t a_key,
+    wuffs_base__slice_u8 a_value) {
+  return wuffs_webp__decoder__set_quirk_bytes(
+      (wuffs_webp__decoder*)self, a_key, a_value);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_webp__decoder__set_quirk_u64__vtable_trampoline(
+    void* self,
+    uint32_t a_key,
+    uint64_t a_value) {
+  return wuffs_webp__decoder__set_quirk_u64(
+      (wuffs_webp__decoder*)self, a_key, a_value);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__empty_struct
+wuffs_webp__decoder__set_report_metadata__vtable_trampoline(
+    void* self,
+    uint32_t a_fourcc,
+    bool a_report) {
+  return wuffs_webp__decoder__set_report_metadata(
+      (wuffs_webp__decoder*)self, a_fourcc, a_report);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_webp__decoder__tell_me_more__vtable_trampoline(
+    void* self,
+    wuffs_base__io_buffer* a_dst,
+    wuffs_base__more_information* a_minfo,
+    wuffs_base__io_buffer* a_src) {
+  return wuffs_webp__decoder__tell_me_more(
+      (wuffs_webp__decoder*)self, a_dst, a_minfo, a_src);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__range_ii_u64
+wuffs_webp__decoder__workbuf_len__vtable_trampoline(
+    const void* self) {
+  return wuffs_webp__decoder__workbuf_len(
+      (const wuffs_webp__decoder*)self);
+}
+
 const wuffs_base__image_decoder__func_ptrs
 wuffs_webp__decoder__func_ptrs_for__wuffs_base__image_decoder = {
-  (wuffs_base__status(*)(void*,
-      wuffs_base__pixel_buffer*,
-      wuffs_base__io_buffer*,
-      wuffs_base__pixel_blend,
-      wuffs_base__slice_u8,
-      wuffs_base__decode_frame_options*))(&wuffs_webp__decoder__decode_frame),
-  (wuffs_base__status(*)(void*,
-      wuffs_base__frame_config*,
-      wuffs_base__io_buffer*))(&wuffs_webp__decoder__decode_frame_config),
-  (wuffs_base__status(*)(void*,
-      wuffs_base__image_config*,
-      wuffs_base__io_buffer*))(&wuffs_webp__decoder__decode_image_config),
-  (wuffs_base__rect_ie_u32(*)(const void*))(&wuffs_webp__decoder__frame_dirty_rect),
-  (uint64_t(*)(const void*,
-      uint32_t))(&wuffs_webp__decoder__get_quirk),
-  (uint64_t(*)(const void*,
-      uint32_t))(&wuffs_webp__decoder__get_quirk_u64),
-  (uint32_t(*)(const void*))(&wuffs_webp__decoder__num_animation_loops),
-  (uint64_t(*)(const void*))(&wuffs_webp__decoder__num_decoded_frame_configs),
-  (uint64_t(*)(const void*))(&wuffs_webp__decoder__num_decoded_frames),
-  (wuffs_base__status(*)(void*,
-      uint64_t,
-      uint64_t))(&wuffs_webp__decoder__restart_frame),
-  (wuffs_base__status(*)(void*,
-      uint32_t,
-      uint64_t))(&wuffs_webp__decoder__set_quirk),
-  (wuffs_base__status(*)(void*,
-      uint32_t,
-      wuffs_base__slice_u8))(&wuffs_webp__decoder__set_quirk_bytes),
-  (wuffs_base__status(*)(void*,
-      uint32_t,
-      uint64_t))(&wuffs_webp__decoder__set_quirk_u64),
-  (wuffs_base__empty_struct(*)(void*,
-      uint32_t,
-      bool))(&wuffs_webp__decoder__set_report_metadata),
-  (wuffs_base__status(*)(void*,
-      wuffs_base__io_buffer*,
-      wuffs_base__more_information*,
-      wuffs_base__io_buffer*))(&wuffs_webp__decoder__tell_me_more),
-  (wuffs_base__range_ii_u64(*)(const void*))(&wuffs_webp__decoder__workbuf_len),
+  &wuffs_webp__decoder__decode_frame__vtable_trampoline,
+  &wuffs_webp__decoder__decode_frame_config__vtable_trampoline,
+  &wuffs_webp__decoder__decode_image_config__vtable_trampoline,
+  &wuffs_webp__decoder__frame_dirty_rect__vtable_trampoline,
+  &wuffs_webp__decoder__get_quirk__vtable_trampoline,
+  &wuffs_webp__decoder__get_quirk_u64__vtable_trampoline,
+  &wuffs_webp__decoder__num_animation_loops__vtable_trampoline,
+  &wuffs_webp__decoder__num_decoded_frame_configs__vtable_trampoline,
+  &wuffs_webp__decoder__num_decoded_frames__vtable_trampoline,
+  &wuffs_webp__decoder__restart_frame__vtable_trampoline,
+  &wuffs_webp__decoder__set_quirk__vtable_trampoline,
+  &wuffs_webp__decoder__set_quirk_bytes__vtable_trampoline,
+  &wuffs_webp__decoder__set_quirk_u64__vtable_trampoline,
+  &wuffs_webp__decoder__set_report_metadata__vtable_trampoline,
+  &wuffs_webp__decoder__tell_me_more__vtable_trampoline,
+  &wuffs_webp__decoder__workbuf_len__vtable_trampoline,
 };
 
 // ---------------- Initializer Implementations
@@ -92463,9 +95091,9 @@ wuffs_webp__decoder__initialize(
     }
   }
   self->private_impl.magic = WUFFS_BASE__MAGIC;
-  self->private_impl.vtable_for__wuffs_base__image_decoder.vtable_name =
+  self->private_impl.vtables[0].vtable_name =
       wuffs_base__image_decoder__vtable_name;
-  self->private_impl.vtable_for__wuffs_base__image_decoder.function_pointers =
+  self->private_impl.vtables[0].function_pointers =
       (const void*)(&wuffs_webp__decoder__func_ptrs_for__wuffs_base__image_decoder);
   return wuffs_base__make_status(NULL);
 }
@@ -96295,6 +98923,9 @@ wuffs_webp__decoder__do_decode_image_config_limited_vp8x(
       status = wuffs_base__make_status(wuffs_webp__error__unsupported_webp_file);
       goto exit;
     }
+    if (((uint8_t)(self->private_impl.f_vp8x_header_flags & 16u)) != 0u) {
+      wuffs_vp8__decoder__set_quirk_u64(&self->private_data.f_vp8, 1836840960u, 1u);
+    }
 
     goto ok;
     ok:
@@ -96708,9 +99339,11 @@ wuffs_webp__decoder__do_decode_frame(
         if (status.repr) {
           goto suspend;
         }
-        wuffs_vp8__decoder__set_quirk_u64(&self->private_data.f_vp8, 1836840960u, 1u);
       } else if (self->private_impl.f_sub_chunk_type == 540561494u) {
         wuffs_vp8__decoder__set_quirk_u64(&self->private_data.f_vp8, 5u, ((((uint64_t)(self->private_impl.f_sub_chunk_length)) << 1u) | 1u));
+        if (self->private_impl.f_variant != 64u) {
+          wuffs_vp8__decoder__set_quirk_u64(&self->private_data.f_vp8, 1836840960u, 0u);
+        }
         self->private_impl.f_variant = 129u;
         break;
       } else if (self->private_impl.f_sub_chunk_type == 1278758998u) {
@@ -97082,26 +99715,90 @@ wuffs_xxhash32__hasher__up(
 
 // ---------------- VTables
 
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC uint32_t
+wuffs_xxhash32__hasher__checksum_u32__vtable_trampoline(
+    const void* self) {
+  return wuffs_xxhash32__hasher__checksum_u32(
+      (const wuffs_xxhash32__hasher*)self);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC uint64_t
+wuffs_xxhash32__hasher__get_quirk__vtable_trampoline(
+    const void* self,
+    uint32_t a_key) {
+  return wuffs_xxhash32__hasher__get_quirk(
+      (const wuffs_xxhash32__hasher*)self, a_key);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC uint64_t
+wuffs_xxhash32__hasher__get_quirk_u64__vtable_trampoline(
+    const void* self,
+    uint32_t a_key) {
+  return wuffs_xxhash32__hasher__get_quirk_u64(
+      (const wuffs_xxhash32__hasher*)self, a_key);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_xxhash32__hasher__set_quirk__vtable_trampoline(
+    void* self,
+    uint32_t a_key,
+    uint64_t a_value) {
+  return wuffs_xxhash32__hasher__set_quirk(
+      (wuffs_xxhash32__hasher*)self, a_key, a_value);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_xxhash32__hasher__set_quirk_bytes__vtable_trampoline(
+    void* self,
+    uint32_t a_key,
+    wuffs_base__slice_u8 a_value) {
+  return wuffs_xxhash32__hasher__set_quirk_bytes(
+      (wuffs_xxhash32__hasher*)self, a_key, a_value);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_xxhash32__hasher__set_quirk_u64__vtable_trampoline(
+    void* self,
+    uint32_t a_key,
+    uint64_t a_value) {
+  return wuffs_xxhash32__hasher__set_quirk_u64(
+      (wuffs_xxhash32__hasher*)self, a_key, a_value);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__empty_struct
+wuffs_xxhash32__hasher__update__vtable_trampoline(
+    void* self,
+    wuffs_base__slice_u8 a_x) {
+  return wuffs_xxhash32__hasher__update(
+      (wuffs_xxhash32__hasher*)self, a_x);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC uint32_t
+wuffs_xxhash32__hasher__update_u32__vtable_trampoline(
+    void* self,
+    wuffs_base__slice_u8 a_x) {
+  return wuffs_xxhash32__hasher__update_u32(
+      (wuffs_xxhash32__hasher*)self, a_x);
+}
+
 const wuffs_base__hasher_u32__func_ptrs
 wuffs_xxhash32__hasher__func_ptrs_for__wuffs_base__hasher_u32 = {
-  (uint32_t(*)(const void*))(&wuffs_xxhash32__hasher__checksum_u32),
-  (uint64_t(*)(const void*,
-      uint32_t))(&wuffs_xxhash32__hasher__get_quirk),
-  (uint64_t(*)(const void*,
-      uint32_t))(&wuffs_xxhash32__hasher__get_quirk_u64),
-  (wuffs_base__status(*)(void*,
-      uint32_t,
-      uint64_t))(&wuffs_xxhash32__hasher__set_quirk),
-  (wuffs_base__status(*)(void*,
-      uint32_t,
-      wuffs_base__slice_u8))(&wuffs_xxhash32__hasher__set_quirk_bytes),
-  (wuffs_base__status(*)(void*,
-      uint32_t,
-      uint64_t))(&wuffs_xxhash32__hasher__set_quirk_u64),
-  (wuffs_base__empty_struct(*)(void*,
-      wuffs_base__slice_u8))(&wuffs_xxhash32__hasher__update),
-  (uint32_t(*)(void*,
-      wuffs_base__slice_u8))(&wuffs_xxhash32__hasher__update_u32),
+  &wuffs_xxhash32__hasher__checksum_u32__vtable_trampoline,
+  &wuffs_xxhash32__hasher__get_quirk__vtable_trampoline,
+  &wuffs_xxhash32__hasher__get_quirk_u64__vtable_trampoline,
+  &wuffs_xxhash32__hasher__set_quirk__vtable_trampoline,
+  &wuffs_xxhash32__hasher__set_quirk_bytes__vtable_trampoline,
+  &wuffs_xxhash32__hasher__set_quirk_u64__vtable_trampoline,
+  &wuffs_xxhash32__hasher__update__vtable_trampoline,
+  &wuffs_xxhash32__hasher__update_u32__vtable_trampoline,
 };
 
 // ---------------- Initializer Implementations
@@ -97146,9 +99843,9 @@ wuffs_xxhash32__hasher__initialize(
   }
 
   self->private_impl.magic = WUFFS_BASE__MAGIC;
-  self->private_impl.vtable_for__wuffs_base__hasher_u32.vtable_name =
+  self->private_impl.vtables[0].vtable_name =
       wuffs_base__hasher_u32__vtable_name;
-  self->private_impl.vtable_for__wuffs_base__hasher_u32.function_pointers =
+  self->private_impl.vtables[0].function_pointers =
       (const void*)(&wuffs_xxhash32__hasher__func_ptrs_for__wuffs_base__hasher_u32);
   return wuffs_base__make_status(NULL);
 }
@@ -97566,26 +100263,90 @@ wuffs_xxhash64__hasher__up(
 
 // ---------------- VTables
 
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC uint64_t
+wuffs_xxhash64__hasher__checksum_u64__vtable_trampoline(
+    const void* self) {
+  return wuffs_xxhash64__hasher__checksum_u64(
+      (const wuffs_xxhash64__hasher*)self);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC uint64_t
+wuffs_xxhash64__hasher__get_quirk__vtable_trampoline(
+    const void* self,
+    uint32_t a_key) {
+  return wuffs_xxhash64__hasher__get_quirk(
+      (const wuffs_xxhash64__hasher*)self, a_key);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC uint64_t
+wuffs_xxhash64__hasher__get_quirk_u64__vtable_trampoline(
+    const void* self,
+    uint32_t a_key) {
+  return wuffs_xxhash64__hasher__get_quirk_u64(
+      (const wuffs_xxhash64__hasher*)self, a_key);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_xxhash64__hasher__set_quirk__vtable_trampoline(
+    void* self,
+    uint32_t a_key,
+    uint64_t a_value) {
+  return wuffs_xxhash64__hasher__set_quirk(
+      (wuffs_xxhash64__hasher*)self, a_key, a_value);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_xxhash64__hasher__set_quirk_bytes__vtable_trampoline(
+    void* self,
+    uint32_t a_key,
+    wuffs_base__slice_u8 a_value) {
+  return wuffs_xxhash64__hasher__set_quirk_bytes(
+      (wuffs_xxhash64__hasher*)self, a_key, a_value);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_xxhash64__hasher__set_quirk_u64__vtable_trampoline(
+    void* self,
+    uint32_t a_key,
+    uint64_t a_value) {
+  return wuffs_xxhash64__hasher__set_quirk_u64(
+      (wuffs_xxhash64__hasher*)self, a_key, a_value);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__empty_struct
+wuffs_xxhash64__hasher__update__vtable_trampoline(
+    void* self,
+    wuffs_base__slice_u8 a_x) {
+  return wuffs_xxhash64__hasher__update(
+      (wuffs_xxhash64__hasher*)self, a_x);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC uint64_t
+wuffs_xxhash64__hasher__update_u64__vtable_trampoline(
+    void* self,
+    wuffs_base__slice_u8 a_x) {
+  return wuffs_xxhash64__hasher__update_u64(
+      (wuffs_xxhash64__hasher*)self, a_x);
+}
+
 const wuffs_base__hasher_u64__func_ptrs
 wuffs_xxhash64__hasher__func_ptrs_for__wuffs_base__hasher_u64 = {
-  (uint64_t(*)(const void*))(&wuffs_xxhash64__hasher__checksum_u64),
-  (uint64_t(*)(const void*,
-      uint32_t))(&wuffs_xxhash64__hasher__get_quirk),
-  (uint64_t(*)(const void*,
-      uint32_t))(&wuffs_xxhash64__hasher__get_quirk_u64),
-  (wuffs_base__status(*)(void*,
-      uint32_t,
-      uint64_t))(&wuffs_xxhash64__hasher__set_quirk),
-  (wuffs_base__status(*)(void*,
-      uint32_t,
-      wuffs_base__slice_u8))(&wuffs_xxhash64__hasher__set_quirk_bytes),
-  (wuffs_base__status(*)(void*,
-      uint32_t,
-      uint64_t))(&wuffs_xxhash64__hasher__set_quirk_u64),
-  (wuffs_base__empty_struct(*)(void*,
-      wuffs_base__slice_u8))(&wuffs_xxhash64__hasher__update),
-  (uint64_t(*)(void*,
-      wuffs_base__slice_u8))(&wuffs_xxhash64__hasher__update_u64),
+  &wuffs_xxhash64__hasher__checksum_u64__vtable_trampoline,
+  &wuffs_xxhash64__hasher__get_quirk__vtable_trampoline,
+  &wuffs_xxhash64__hasher__get_quirk_u64__vtable_trampoline,
+  &wuffs_xxhash64__hasher__set_quirk__vtable_trampoline,
+  &wuffs_xxhash64__hasher__set_quirk_bytes__vtable_trampoline,
+  &wuffs_xxhash64__hasher__set_quirk_u64__vtable_trampoline,
+  &wuffs_xxhash64__hasher__update__vtable_trampoline,
+  &wuffs_xxhash64__hasher__update_u64__vtable_trampoline,
 };
 
 // ---------------- Initializer Implementations
@@ -97630,9 +100391,9 @@ wuffs_xxhash64__hasher__initialize(
   }
 
   self->private_impl.magic = WUFFS_BASE__MAGIC;
-  self->private_impl.vtable_for__wuffs_base__hasher_u64.vtable_name =
+  self->private_impl.vtables[0].vtable_name =
       wuffs_base__hasher_u64__vtable_name;
-  self->private_impl.vtable_for__wuffs_base__hasher_u64.function_pointers =
+  self->private_impl.vtables[0].function_pointers =
       (const void*)(&wuffs_xxhash64__hasher__func_ptrs_for__wuffs_base__hasher_u64);
   return wuffs_base__make_status(NULL);
 }
@@ -98247,27 +101008,91 @@ wuffs_xz__decoder__verify_footer(
 
 // ---------------- VTables
 
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__optional_u63
+wuffs_xz__decoder__dst_history_retain_length__vtable_trampoline(
+    const void* self) {
+  return wuffs_xz__decoder__dst_history_retain_length(
+      (const wuffs_xz__decoder*)self);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC uint64_t
+wuffs_xz__decoder__get_quirk__vtable_trampoline(
+    const void* self,
+    uint32_t a_key) {
+  return wuffs_xz__decoder__get_quirk(
+      (const wuffs_xz__decoder*)self, a_key);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC uint64_t
+wuffs_xz__decoder__get_quirk_u64__vtable_trampoline(
+    const void* self,
+    uint32_t a_key) {
+  return wuffs_xz__decoder__get_quirk_u64(
+      (const wuffs_xz__decoder*)self, a_key);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_xz__decoder__set_quirk__vtable_trampoline(
+    void* self,
+    uint32_t a_key,
+    uint64_t a_value) {
+  return wuffs_xz__decoder__set_quirk(
+      (wuffs_xz__decoder*)self, a_key, a_value);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_xz__decoder__set_quirk_bytes__vtable_trampoline(
+    void* self,
+    uint32_t a_key,
+    wuffs_base__slice_u8 a_value) {
+  return wuffs_xz__decoder__set_quirk_bytes(
+      (wuffs_xz__decoder*)self, a_key, a_value);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_xz__decoder__set_quirk_u64__vtable_trampoline(
+    void* self,
+    uint32_t a_key,
+    uint64_t a_value) {
+  return wuffs_xz__decoder__set_quirk_u64(
+      (wuffs_xz__decoder*)self, a_key, a_value);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__status
+wuffs_xz__decoder__transform_io__vtable_trampoline(
+    void* self,
+    wuffs_base__io_buffer* a_dst,
+    wuffs_base__io_buffer* a_src,
+    wuffs_base__slice_u8 a_workbuf) {
+  return wuffs_xz__decoder__transform_io(
+      (wuffs_xz__decoder*)self, a_dst, a_src, a_workbuf);
+}
+
+WUFFS_BASE__GENERATED_C_CODE
+WUFFS_BASE__MAYBE_STATIC wuffs_base__range_ii_u64
+wuffs_xz__decoder__workbuf_len__vtable_trampoline(
+    const void* self) {
+  return wuffs_xz__decoder__workbuf_len(
+      (const wuffs_xz__decoder*)self);
+}
+
 const wuffs_base__io_transformer__func_ptrs
 wuffs_xz__decoder__func_ptrs_for__wuffs_base__io_transformer = {
-  (wuffs_base__optional_u63(*)(const void*))(&wuffs_xz__decoder__dst_history_retain_length),
-  (uint64_t(*)(const void*,
-      uint32_t))(&wuffs_xz__decoder__get_quirk),
-  (uint64_t(*)(const void*,
-      uint32_t))(&wuffs_xz__decoder__get_quirk_u64),
-  (wuffs_base__status(*)(void*,
-      uint32_t,
-      uint64_t))(&wuffs_xz__decoder__set_quirk),
-  (wuffs_base__status(*)(void*,
-      uint32_t,
-      wuffs_base__slice_u8))(&wuffs_xz__decoder__set_quirk_bytes),
-  (wuffs_base__status(*)(void*,
-      uint32_t,
-      uint64_t))(&wuffs_xz__decoder__set_quirk_u64),
-  (wuffs_base__status(*)(void*,
-      wuffs_base__io_buffer*,
-      wuffs_base__io_buffer*,
-      wuffs_base__slice_u8))(&wuffs_xz__decoder__transform_io),
-  (wuffs_base__range_ii_u64(*)(const void*))(&wuffs_xz__decoder__workbuf_len),
+  &wuffs_xz__decoder__dst_history_retain_length__vtable_trampoline,
+  &wuffs_xz__decoder__get_quirk__vtable_trampoline,
+  &wuffs_xz__decoder__get_quirk_u64__vtable_trampoline,
+  &wuffs_xz__decoder__set_quirk__vtable_trampoline,
+  &wuffs_xz__decoder__set_quirk_bytes__vtable_trampoline,
+  &wuffs_xz__decoder__set_quirk_u64__vtable_trampoline,
+  &wuffs_xz__decoder__transform_io__vtable_trampoline,
+  &wuffs_xz__decoder__workbuf_len__vtable_trampoline,
 };
 
 // ---------------- Initializer Implementations
@@ -98342,9 +101167,9 @@ wuffs_xz__decoder__initialize(
     }
   }
   self->private_impl.magic = WUFFS_BASE__MAGIC;
-  self->private_impl.vtable_for__wuffs_base__io_transformer.vtable_name =
+  self->private_impl.vtables[0].vtable_name =
       wuffs_base__io_transformer__vtable_name;
-  self->private_impl.vtable_for__wuffs_base__io_transformer.function_pointers =
+  self->private_impl.vtables[0].function_pointers =
       (const void*)(&wuffs_xz__decoder__func_ptrs_for__wuffs_base__io_transformer);
   return wuffs_base__make_status(NULL);
 }

@@ -76,7 +76,7 @@ golden_test g_sha256_pi_gt = {
 // ---------------- SHA256 Tests
 
 const char*  //
-test_wuffs_sha256_interface() {
+test_wuffs_sha256_interface(void) {
   CHECK_FOCUS(__func__);
   wuffs_sha256__hasher h;
   CHECK_STATUS("initialize",
@@ -91,7 +91,7 @@ test_wuffs_sha256_interface() {
 }
 
 const char*  //
-test_wuffs_sha256_golden() {
+test_wuffs_sha256_golden(void) {
   CHECK_FOCUS(__func__);
 
   struct {
@@ -389,7 +389,7 @@ do_test_xxxxx_sha256_pi(bool mimic) {
 }
 
 const char*  //
-test_wuffs_sha256_pi() {
+test_wuffs_sha256_pi(void) {
   CHECK_FOCUS(__func__);
   return do_test_xxxxx_sha256_pi(false);
 }
@@ -399,7 +399,7 @@ test_wuffs_sha256_pi() {
 #ifdef WUFFS_MIMIC
 
 const char*  //
-test_mimic_sha256_pi() {
+test_mimic_sha256_pi(void) {
   CHECK_FOCUS(__func__);
   return do_test_xxxxx_sha256_pi(true);
 }
@@ -434,7 +434,7 @@ wuffs_bench_sha256(wuffs_base__io_buffer* dst,
 }
 
 const char*  //
-bench_wuffs_sha256_10k() {
+bench_wuffs_sha256_10k(void) {
   CHECK_FOCUS(__func__);
   return do_bench_io_buffers(
       wuffs_bench_sha256,
@@ -443,7 +443,7 @@ bench_wuffs_sha256_10k() {
 }
 
 const char*  //
-bench_wuffs_sha256_100k() {
+bench_wuffs_sha256_100k(void) {
   CHECK_FOCUS(__func__);
   return do_bench_io_buffers(
       wuffs_bench_sha256,
@@ -456,7 +456,7 @@ bench_wuffs_sha256_100k() {
 #ifdef WUFFS_MIMIC
 
 const char*  //
-bench_mimic_sha256_10k() {
+bench_mimic_sha256_10k(void) {
   CHECK_FOCUS(__func__);
   return do_bench_io_buffers(
       mimic_bench_sha256,
@@ -465,7 +465,7 @@ bench_mimic_sha256_10k() {
 }
 
 const char*  //
-bench_mimic_sha256_100k() {
+bench_mimic_sha256_100k(void) {
   CHECK_FOCUS(__func__);
   return do_bench_io_buffers(
       mimic_bench_sha256,

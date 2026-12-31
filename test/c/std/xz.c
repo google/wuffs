@@ -87,7 +87,7 @@ golden_test g_xz_romeo_gt = {
 // ---------------- LZMA Tests
 
 const char*  //
-test_wuffs_xz_decode_interface() {
+test_wuffs_xz_decode_interface(void) {
   CHECK_FOCUS(__func__);
   wuffs_xz__decoder dec;
   CHECK_STATUS("initialize",
@@ -164,28 +164,28 @@ wuffs_xz_decode_with_history(wuffs_base__io_buffer* dst,
 }
 
 const char*  //
-test_wuffs_xz_decode_enwik5() {
+test_wuffs_xz_decode_enwik5(void) {
   CHECK_FOCUS(__func__);
   return do_test_io_buffers(wuffs_xz_decode, &g_xz_enwik5_gt, UINT64_MAX,
                             UINT64_MAX);
 }
 
 const char*  //
-test_wuffs_xz_decode_one_byte_reads_sans_history() {
+test_wuffs_xz_decode_one_byte_reads_sans_history(void) {
   CHECK_FOCUS(__func__);
   return do_test_io_buffers(wuffs_xz_decode, &g_xz_romeo_delta1_gt, UINT64_MAX,
                             1);
 }
 
 const char*  //
-test_wuffs_xz_decode_one_byte_reads_with_history() {
+test_wuffs_xz_decode_one_byte_reads_with_history(void) {
   CHECK_FOCUS(__func__);
   return do_test_io_buffers(wuffs_xz_decode_with_history, &g_xz_romeo_delta1_gt,
                             UINT64_MAX, 1);
 }
 
 const char*  //
-test_wuffs_xz_decode_romeo() {
+test_wuffs_xz_decode_romeo(void) {
   CHECK_FOCUS(__func__);
   return do_test_io_buffers(wuffs_xz_decode, &g_xz_romeo_gt, UINT64_MAX,
                             UINT64_MAX);
@@ -210,7 +210,7 @@ do_test_wuffs_xz_decode_unsupported_filter_combination(const char* label,
 }
 
 const char*  //
-test_wuffs_xz_decode_unsupported_filter_combination() {
+test_wuffs_xz_decode_unsupported_filter_combination(void) {
   CHECK_FOCUS(__func__);
 
   // std/xz supports a BCJ (Branch, Call, Jump) filter only if it's the only
@@ -252,14 +252,14 @@ test_wuffs_xz_decode_unsupported_filter_combination() {
 #ifdef WUFFS_MIMIC
 
 const char*  //
-test_mimic_xz_decode_enwik5() {
+test_mimic_xz_decode_enwik5(void) {
   CHECK_FOCUS(__func__);
   return do_test_io_buffers(mimic_lzma_decode, &g_xz_enwik5_gt, UINT64_MAX,
                             UINT64_MAX);
 }
 
 const char*  //
-test_mimic_xz_decode_romeo() {
+test_mimic_xz_decode_romeo(void) {
   CHECK_FOCUS(__func__);
   return do_test_io_buffers(mimic_lzma_decode, &g_xz_romeo_gt, UINT64_MAX,
                             UINT64_MAX);
@@ -270,7 +270,7 @@ test_mimic_xz_decode_romeo() {
 // ---------------- LZMA Benches
 
 const char*  //
-bench_wuffs_xz_decode_100k() {
+bench_wuffs_xz_decode_100k(void) {
   CHECK_FOCUS(__func__);
   return do_bench_io_buffers(
       wuffs_xz_decode, WUFFS_INITIALIZE__LEAVE_INTERNAL_BUFFERS_UNINITIALIZED,
@@ -282,7 +282,7 @@ bench_wuffs_xz_decode_100k() {
 #ifdef WUFFS_MIMIC
 
 const char*  //
-bench_mimic_xz_decode_100k() {
+bench_mimic_xz_decode_100k(void) {
   CHECK_FOCUS(__func__);
   return do_bench_io_buffers(
       mimic_lzma_decode, WUFFS_INITIALIZE__LEAVE_INTERNAL_BUFFERS_UNINITIALIZED,

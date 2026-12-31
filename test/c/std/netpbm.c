@@ -66,7 +66,7 @@ the first "./a.out" with "./a.out -bench". Combine these changes with the
 // ---------------- Netpbm Tests
 
 const char*  //
-test_wuffs_netpbm_decode_interface() {
+test_wuffs_netpbm_decode_interface(void) {
   CHECK_FOCUS(__func__);
   wuffs_netpbm__decoder dec;
   CHECK_STATUS("initialize",
@@ -79,7 +79,7 @@ test_wuffs_netpbm_decode_interface() {
 }
 
 const char*  //
-test_wuffs_netpbm_decode_truncated_input() {
+test_wuffs_netpbm_decode_truncated_input(void) {
   CHECK_FOCUS(__func__);
 
   wuffs_base__io_buffer src =
@@ -107,7 +107,7 @@ test_wuffs_netpbm_decode_truncated_input() {
 }
 
 const char*  //
-test_wuffs_netpbm_decode_frame_config() {
+test_wuffs_netpbm_decode_frame_config(void) {
   CHECK_FOCUS(__func__);
   wuffs_netpbm__decoder dec;
   CHECK_STATUS("initialize",
@@ -133,7 +133,7 @@ test_wuffs_netpbm_decode_frame_config() {
 }
 
 const char*  //
-test_wuffs_netpbm_decode_image_config() {
+test_wuffs_netpbm_decode_image_config(void) {
   CHECK_FOCUS(__func__);
   wuffs_netpbm__decoder dec;
   CHECK_STATUS("initialize",

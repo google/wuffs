@@ -93,7 +93,7 @@ golden_test g_bzip2_pi_gt = {
 // ---------------- Bzip2 Tests
 
 const char*  //
-test_wuffs_bzip2_decode_interface() {
+test_wuffs_bzip2_decode_interface(void) {
   CHECK_FOCUS(__func__);
   wuffs_bzip2__decoder dec;
   CHECK_STATUS("initialize",
@@ -106,7 +106,7 @@ test_wuffs_bzip2_decode_interface() {
 }
 
 const char*  //
-test_wuffs_bzip2_decode_truncated_input() {
+test_wuffs_bzip2_decode_truncated_input(void) {
   CHECK_FOCUS(__func__);
 
   wuffs_base__io_buffer have = wuffs_base__ptr_u8__writer(g_have_array_u8, 1);
@@ -167,14 +167,14 @@ wuffs_bzip2_decode(wuffs_base__io_buffer* dst,
 }
 
 const char*  //
-test_wuffs_bzip2_decode_256_bytes() {
+test_wuffs_bzip2_decode_256_bytes(void) {
   CHECK_FOCUS(__func__);
   return do_test_io_buffers(wuffs_bzip2_decode, &g_bzip2_256_bytes_gt,
                             UINT64_MAX, UINT64_MAX);
 }
 
 const char*  //
-test_wuffs_bzip2_decode_bad_number_of_sections() {
+test_wuffs_bzip2_decode_bad_number_of_sections(void) {
   CHECK_FOCUS(__func__);
   const char* have =
       do_test_io_buffers(wuffs_bzip2_decode, &g_bzip2_bad_number_of_sections_gt,
@@ -187,21 +187,21 @@ test_wuffs_bzip2_decode_bad_number_of_sections() {
 }
 
 const char*  //
-test_wuffs_bzip2_decode_huffman_258() {
+test_wuffs_bzip2_decode_huffman_258(void) {
   CHECK_FOCUS(__func__);
   return do_test_io_buffers(wuffs_bzip2_decode, &g_bzip2_huffman_258_gt,
                             UINT64_MAX, UINT64_MAX);
 }
 
 const char*  //
-test_wuffs_bzip2_decode_midsummer() {
+test_wuffs_bzip2_decode_midsummer(void) {
   CHECK_FOCUS(__func__);
   return do_test_io_buffers(wuffs_bzip2_decode, &g_bzip2_midsummer_gt,
                             UINT64_MAX, UINT64_MAX);
 }
 
 const char*  //
-test_wuffs_bzip2_decode_pi() {
+test_wuffs_bzip2_decode_pi(void) {
   CHECK_FOCUS(__func__);
   return do_test_io_buffers(wuffs_bzip2_decode, &g_bzip2_pi_gt, UINT64_MAX,
                             UINT64_MAX);
@@ -212,21 +212,21 @@ test_wuffs_bzip2_decode_pi() {
 #ifdef WUFFS_MIMIC
 
 const char*  //
-test_mimic_bzip2_decode_256_bytes() {
+test_mimic_bzip2_decode_256_bytes(void) {
   CHECK_FOCUS(__func__);
   return do_test_io_buffers(mimic_bzip2_decode, &g_bzip2_256_bytes_gt,
                             UINT64_MAX, UINT64_MAX);
 }
 
 const char*  //
-test_mimic_bzip2_decode_midsummer() {
+test_mimic_bzip2_decode_midsummer(void) {
   CHECK_FOCUS(__func__);
   return do_test_io_buffers(mimic_bzip2_decode, &g_bzip2_midsummer_gt,
                             UINT64_MAX, UINT64_MAX);
 }
 
 const char*  //
-test_mimic_bzip2_decode_pi() {
+test_mimic_bzip2_decode_pi(void) {
   CHECK_FOCUS(__func__);
   return do_test_io_buffers(mimic_bzip2_decode, &g_bzip2_pi_gt, UINT64_MAX,
                             UINT64_MAX);
@@ -237,7 +237,7 @@ test_mimic_bzip2_decode_pi() {
 // ---------------- Bzip2 Benches
 
 const char*  //
-bench_wuffs_bzip2_decode_10k() {
+bench_wuffs_bzip2_decode_10k(void) {
   CHECK_FOCUS(__func__);
   return do_bench_io_buffers(
       wuffs_bzip2_decode,
@@ -246,7 +246,7 @@ bench_wuffs_bzip2_decode_10k() {
 }
 
 const char*  //
-bench_wuffs_bzip2_decode_100k() {
+bench_wuffs_bzip2_decode_100k(void) {
   CHECK_FOCUS(__func__);
   return do_bench_io_buffers(
       wuffs_bzip2_decode,
@@ -259,7 +259,7 @@ bench_wuffs_bzip2_decode_100k() {
 #ifdef WUFFS_MIMIC
 
 const char*  //
-bench_mimic_bzip2_decode_10k() {
+bench_mimic_bzip2_decode_10k(void) {
   CHECK_FOCUS(__func__);
   return do_bench_io_buffers(
       mimic_bzip2_decode,
@@ -268,7 +268,7 @@ bench_mimic_bzip2_decode_10k() {
 }
 
 const char*  //
-bench_mimic_bzip2_decode_100k() {
+bench_mimic_bzip2_decode_100k(void) {
   CHECK_FOCUS(__func__);
   return do_bench_io_buffers(
       mimic_bzip2_decode,

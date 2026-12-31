@@ -83,7 +83,7 @@ wuffs_targa_decode(uint64_t* n_bytes_out,
 }
 
 const char*  //
-test_wuffs_targa_decode_interface() {
+test_wuffs_targa_decode_interface(void) {
   CHECK_FOCUS(__func__);
   wuffs_targa__decoder dec;
   CHECK_STATUS("initialize",
@@ -96,7 +96,7 @@ test_wuffs_targa_decode_interface() {
 }
 
 const char*  //
-test_wuffs_targa_decode_truncated_input() {
+test_wuffs_targa_decode_truncated_input(void) {
   CHECK_FOCUS(__func__);
 
   wuffs_base__io_buffer src =
@@ -134,7 +134,7 @@ test_wuffs_targa_decode_truncated_input() {
 // ---------------- TARGA Benches
 
 const char*  //
-bench_wuffs_targa_decode_19k_8bpp() {
+bench_wuffs_targa_decode_19k_8bpp(void) {
   CHECK_FOCUS(__func__);
   return do_bench_image_decode(
       &wuffs_targa_decode,
@@ -145,7 +145,7 @@ bench_wuffs_targa_decode_19k_8bpp() {
 }
 
 const char*  //
-bench_wuffs_targa_decode_77k_24bpp() {
+bench_wuffs_targa_decode_77k_24bpp(void) {
   CHECK_FOCUS(__func__);
   return do_bench_image_decode(
       &wuffs_targa_decode,

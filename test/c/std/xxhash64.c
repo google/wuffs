@@ -76,7 +76,7 @@ golden_test g_xxhash64_pi_gt = {
 // ---------------- XXHash64 Tests
 
 const char*  //
-test_wuffs_xxhash64_interface() {
+test_wuffs_xxhash64_interface(void) {
   CHECK_FOCUS(__func__);
   wuffs_xxhash64__hasher h;
   CHECK_STATUS("initialize",
@@ -89,7 +89,7 @@ test_wuffs_xxhash64_interface() {
 }
 
 const char*  //
-test_wuffs_xxhash64_golden() {
+test_wuffs_xxhash64_golden(void) {
   CHECK_FOCUS(__func__);
 
   struct {
@@ -247,7 +247,7 @@ do_test_xxxxx_xxhash64_pi(bool mimic) {
 }
 
 const char*  //
-test_wuffs_xxhash64_pi() {
+test_wuffs_xxhash64_pi(void) {
   CHECK_FOCUS(__func__);
   return do_test_xxxxx_xxhash64_pi(false);
 }
@@ -257,7 +257,7 @@ test_wuffs_xxhash64_pi() {
 #ifdef WUFFS_MIMIC
 
 const char*  //
-test_mimic_xxhash64_pi() {
+test_mimic_xxhash64_pi(void) {
   CHECK_FOCUS(__func__);
   return do_test_xxxxx_xxhash64_pi(true);
 }
@@ -292,7 +292,7 @@ wuffs_bench_xxhash64(wuffs_base__io_buffer* dst,
 }
 
 const char*  //
-bench_wuffs_xxhash64_10k() {
+bench_wuffs_xxhash64_10k(void) {
   CHECK_FOCUS(__func__);
   return do_bench_io_buffers(
       wuffs_bench_xxhash64,
@@ -301,7 +301,7 @@ bench_wuffs_xxhash64_10k() {
 }
 
 const char*  //
-bench_wuffs_xxhash64_100k() {
+bench_wuffs_xxhash64_100k(void) {
   CHECK_FOCUS(__func__);
   return do_bench_io_buffers(
       wuffs_bench_xxhash64,
@@ -314,7 +314,7 @@ bench_wuffs_xxhash64_100k() {
 #ifdef WUFFS_MIMIC
 
 const char*  //
-bench_mimic_xxhash64_10k() {
+bench_mimic_xxhash64_10k(void) {
   CHECK_FOCUS(__func__);
   return do_bench_io_buffers(mimic_bench_xxhash64, 0, tcounter_src,
                              &g_xxhash64_midsummer_gt, UINT64_MAX, UINT64_MAX,
@@ -322,7 +322,7 @@ bench_mimic_xxhash64_10k() {
 }
 
 const char*  //
-bench_mimic_xxhash64_100k() {
+bench_mimic_xxhash64_100k(void) {
   CHECK_FOCUS(__func__);
   return do_bench_io_buffers(mimic_bench_xxhash64, 0, tcounter_src,
                              &g_xxhash64_pi_gt, UINT64_MAX, UINT64_MAX, 500);

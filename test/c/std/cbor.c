@@ -73,7 +73,7 @@ golden_test g_cbor_cbor_rfc_7049_examples_gt = {
 // ---------------- CBOR Tests
 
 const char*  //
-test_wuffs_cbor_decode_interface() {
+test_wuffs_cbor_decode_interface(void) {
   CHECK_FOCUS(__func__);
 
   wuffs_cbor__decoder dec;
@@ -89,7 +89,7 @@ test_wuffs_cbor_decode_interface() {
 }
 
 const char*  //
-test_wuffs_cbor_decode_empty_containers() {
+test_wuffs_cbor_decode_empty_containers(void) {
   CHECK_FOCUS(__func__);
 
   // A definite-length array or map may encode its zero length in more bytes
@@ -145,7 +145,7 @@ test_wuffs_cbor_decode_empty_containers() {
 }
 
 const char*  //
-test_wuffs_cbor_decode_empty_input() {
+test_wuffs_cbor_decode_empty_input(void) {
   CHECK_FOCUS(__func__);
 
   wuffs_base__token_buffer tok =
@@ -176,7 +176,7 @@ test_wuffs_cbor_decode_empty_input() {
 }
 
 const char*  //
-test_wuffs_cbor_decode_indefinite_strings() {
+test_wuffs_cbor_decode_indefinite_strings(void) {
   CHECK_FOCUS(__func__);
 
   // An indefinite-length byte string or text string may contain zero-length
@@ -227,7 +227,7 @@ test_wuffs_cbor_decode_indefinite_strings() {
 }
 
 const char*  //
-test_wuffs_cbor_decode_invalid() {
+test_wuffs_cbor_decode_invalid(void) {
   CHECK_FOCUS(__func__);
 
   // The official suite of CBOR test vectors (collected in this repo as
@@ -284,7 +284,7 @@ test_wuffs_cbor_decode_invalid() {
 }
 
 const char*  //
-test_wuffs_cbor_decode_valid() {
+test_wuffs_cbor_decode_valid(void) {
   CHECK_FOCUS(__func__);
 
   // This suite contains valid examples, similar to the

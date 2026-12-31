@@ -31,5 +31,7 @@ OK. abe507ef test/data/romeo.txt.gz
 OK. abe507ef test/data/romeo.txt.litonlylzma
 OK. abe507ef test/data/romeo.txt.lz
 OK. abe507ef test/data/romeo.txt.lzma
+OK. abe507ef test/data/romeo.txt.two-concatenated-streams.bz2
+OK. abe507ef test/data/romeo.txt.two-concatenated-streams.gz
 OK. abe507ef test/data/romeo.txt.xz
 OK. abe507ef test/data/romeo.txt.zlib

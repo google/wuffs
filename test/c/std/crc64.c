@@ -76,7 +76,7 @@ golden_test g_crc64_pi_gt = {
 // ---------------- CRC64 Tests
 
 const char*  //
-test_wuffs_crc64_ecma_interface() {
+test_wuffs_crc64_ecma_interface(void) {
   CHECK_FOCUS(__func__);
   wuffs_crc64__ecma_hasher h;
   CHECK_STATUS("initialize",
@@ -89,7 +89,7 @@ test_wuffs_crc64_ecma_interface() {
 }
 
 const char*  //
-test_wuffs_crc64_ecma_golden() {
+test_wuffs_crc64_ecma_golden(void) {
   CHECK_FOCUS(__func__);
 
   struct {
@@ -327,7 +327,7 @@ do_test_xxxxx_crc64_ecma_pi(bool mimic) {
 }
 
 const char*  //
-test_wuffs_crc64_ecma_pi() {
+test_wuffs_crc64_ecma_pi(void) {
   CHECK_FOCUS(__func__);
   return do_test_xxxxx_crc64_ecma_pi(false);
 }
@@ -337,7 +337,7 @@ test_wuffs_crc64_ecma_pi() {
 #ifdef WUFFS_MIMIC
 
 const char*  //
-test_mimic_crc64_ecma_pi() {
+test_mimic_crc64_ecma_pi(void) {
   CHECK_FOCUS(__func__);
   return do_test_xxxxx_crc64_ecma_pi(true);
 }
@@ -372,7 +372,7 @@ wuffs_bench_crc64_ecma(wuffs_base__io_buffer* dst,
 }
 
 const char*  //
-bench_wuffs_crc64_ecma_10k() {
+bench_wuffs_crc64_ecma_10k(void) {
   CHECK_FOCUS(__func__);
   return do_bench_io_buffers(
       wuffs_bench_crc64_ecma,
@@ -381,7 +381,7 @@ bench_wuffs_crc64_ecma_10k() {
 }
 
 const char*  //
-bench_wuffs_crc64_ecma_100k() {
+bench_wuffs_crc64_ecma_100k(void) {
   CHECK_FOCUS(__func__);
   return do_bench_io_buffers(
       wuffs_bench_crc64_ecma,

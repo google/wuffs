@@ -66,7 +66,7 @@ the first "./a.out" with "./a.out -bench". Combine these changes with the
 // ---------------- NIE Tests
 
 const char*  //
-test_wuffs_nie_decode_interface() {
+test_wuffs_nie_decode_interface(void) {
   CHECK_FOCUS(__func__);
   wuffs_nie__decoder dec;
   CHECK_STATUS("initialize",
@@ -79,7 +79,7 @@ test_wuffs_nie_decode_interface() {
 }
 
 const char*  //
-test_wuffs_nie_decode_truncated_input() {
+test_wuffs_nie_decode_truncated_input(void) {
   CHECK_FOCUS(__func__);
 
   wuffs_base__io_buffer src =
@@ -107,7 +107,7 @@ test_wuffs_nie_decode_truncated_input() {
 }
 
 const char*  //
-test_wuffs_nie_decode_frame_config() {
+test_wuffs_nie_decode_frame_config(void) {
   CHECK_FOCUS(__func__);
   wuffs_nie__decoder dec;
   CHECK_STATUS("initialize",
@@ -269,7 +269,7 @@ do_test_wuffs_nie_decode_animation(bool call_decode_frame) {
 // width and an odd height means that each frame's NIE image is followed by 4
 // bytes of padding.
 const char*  //
-test_wuffs_nie_decode_animation_odd_dimensions() {
+test_wuffs_nie_decode_animation_odd_dimensions(void) {
   CHECK_FOCUS(__func__);
 
   for (int c = 0; c < 2; c++) {
@@ -381,13 +381,13 @@ test_wuffs_nie_decode_animation_odd_dimensions() {
 }
 
 const char*  //
-test_wuffs_nie_decode_animation_sans_decode_frame() {
+test_wuffs_nie_decode_animation_sans_decode_frame(void) {
   CHECK_FOCUS(__func__);
   return do_test_wuffs_nie_decode_animation(false);
 }
 
 const char*  //
-test_wuffs_nie_decode_animation_with_decode_frame() {
+test_wuffs_nie_decode_animation_with_decode_frame(void) {
   CHECK_FOCUS(__func__);
   return do_test_wuffs_nie_decode_animation(true);
 }

@@ -63,7 +63,7 @@ the first "./a.out" with "./a.out -bench". Combine these changes with the
 // ---------------- LZW Tests
 
 const char*  //
-test_wuffs_lzw_decode_interface() {
+test_wuffs_lzw_decode_interface(void) {
   CHECK_FOCUS(__func__);
   wuffs_lzw__decoder dec;
   CHECK_STATUS("initialize",
@@ -76,7 +76,7 @@ test_wuffs_lzw_decode_interface() {
 }
 
 const char*  //
-test_wuffs_lzw_decode_truncated_input() {
+test_wuffs_lzw_decode_truncated_input(void) {
   CHECK_FOCUS(__func__);
 
   wuffs_base__io_buffer have = wuffs_base__ptr_u8__writer(g_have_array_u8, 1);
@@ -197,7 +197,7 @@ do_test_wuffs_lzw_decode(const char* src_filename,
 }
 
 const char*  //
-test_wuffs_lzw_decode_bricks_dither() {
+test_wuffs_lzw_decode_bricks_dither(void) {
   CHECK_FOCUS(__func__);
   return do_test_wuffs_lzw_decode("test/data/bricks-dither.indexes.giflzw",
                                   14923, "test/data/bricks-dither.indexes",
@@ -205,7 +205,7 @@ test_wuffs_lzw_decode_bricks_dither() {
 }
 
 const char*  //
-test_wuffs_lzw_decode_bricks_nodither() {
+test_wuffs_lzw_decode_bricks_nodither(void) {
   CHECK_FOCUS(__func__);
   return do_test_wuffs_lzw_decode("test/data/bricks-nodither.indexes.giflzw",
                                   13382, "test/data/bricks-nodither.indexes",
@@ -213,7 +213,7 @@ test_wuffs_lzw_decode_bricks_nodither() {
 }
 
 const char*  //
-test_wuffs_lzw_decode_many_big_reads() {
+test_wuffs_lzw_decode_many_big_reads(void) {
   CHECK_FOCUS(__func__);
   return do_test_wuffs_lzw_decode("test/data/bricks-gray.indexes.giflzw", 14731,
                                   "test/data/bricks-gray.indexes", 19200,
@@ -221,7 +221,7 @@ test_wuffs_lzw_decode_many_big_reads() {
 }
 
 const char*  //
-test_wuffs_lzw_decode_many_small_writes_reads() {
+test_wuffs_lzw_decode_many_small_writes_reads(void) {
   CHECK_FOCUS(__func__);
   return do_test_wuffs_lzw_decode("test/data/bricks-gray.indexes.giflzw", 14731,
                                   "test/data/bricks-gray.indexes", 19200, 41,
@@ -229,7 +229,7 @@ test_wuffs_lzw_decode_many_small_writes_reads() {
 }
 
 const char*  //
-test_wuffs_lzw_decode_pi() {
+test_wuffs_lzw_decode_pi(void) {
   CHECK_FOCUS(__func__);
   return do_test_wuffs_lzw_decode("test/data/pi.txt.giflzw", 50550,
                                   "test/data/pi.txt", 100003, UINT64_MAX,
@@ -237,7 +237,7 @@ test_wuffs_lzw_decode_pi() {
 }
 
 const char*  //
-test_wuffs_lzw_decode_output_bad() {
+test_wuffs_lzw_decode_output_bad(void) {
   CHECK_FOCUS(__func__);
 
   wuffs_base__io_buffer have = ((wuffs_base__io_buffer){
@@ -284,7 +284,7 @@ test_wuffs_lzw_decode_output_bad() {
 }
 
 const char*  //
-test_wuffs_lzw_decode_output_empty() {
+test_wuffs_lzw_decode_output_empty(void) {
   CHECK_FOCUS(__func__);
 
   wuffs_base__io_buffer have = ((wuffs_base__io_buffer){
@@ -350,7 +350,7 @@ do_test_wuffs_lzw_decode_width(uint32_t width,
 // so it must be the literal 0x00. Nonetheless, the giflib C library accepts a
 // zero literal width (it only rejects literal widths above 8), so we do too.
 const char*  //
-test_wuffs_lzw_decode_width_0() {
+test_wuffs_lzw_decode_width_0(void) {
   CHECK_FOCUS(__func__);
 
   // 0b...._...._...._...1  0x001 Clear code.
@@ -382,7 +382,7 @@ test_wuffs_lzw_decode_width_0() {
 }
 
 const char*  //
-test_wuffs_lzw_decode_width_1() {
+test_wuffs_lzw_decode_width_1(void) {
   CHECK_FOCUS(__func__);
 
   // 0b...._...._...._..10  0x010 Clear code.
@@ -450,13 +450,13 @@ do_bench_wuffs_lzw_decode(const char* filename, uint64_t iters_unscaled) {
 }
 
 const char*  //
-bench_wuffs_lzw_decode_20k() {
+bench_wuffs_lzw_decode_20k(void) {
   CHECK_FOCUS(__func__);
   return do_bench_wuffs_lzw_decode("test/data/bricks-gray.indexes.giflzw", 50);
 }
 
 const char*  //
-bench_wuffs_lzw_decode_100k() {
+bench_wuffs_lzw_decode_100k(void) {
   CHECK_FOCUS(__func__);
   return do_bench_wuffs_lzw_decode("test/data/pi.txt.giflzw", 10);
 }
