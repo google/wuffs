@@ -71,7 +71,9 @@ pub struct decoder? implements base.io_transformer(
 
         // transformed_history_count is the number of bytes written to the
         // history ringbuffer due to calling transform_io, biased by the
-        // destination io_writer's initial history position (its pos).
+        // destination io_writer's initial position (its pos plus the
+        // number of bytes already in its window, e.g. a previous
+        // concatenated stream's output).
         //
         // It excludes any pre-history written by explicit calls to
         // add_history. It also excludes any bytes decoded from the final
@@ -79,6 +81,19 @@ pub struct decoder? implements base.io_transformer(
         // further need for tracking history (for resolving back- references)
         // once the decoding completes.
         transformed_history_count : base.u64,
+
+        // initial_dst_position is args.dst.position() when decoding this
+        // DEFLATE stream started, and initial_history_length is the number
+        // of history bytes (e.g. a preset dictionary, via add_history) that
+        // were already available then. A length-distance back-reference's
+        // distance must not exceed initial_history_length plus the number
+        // of bytes decoded so far in this stream. In particular, it must
+        // not reach into a previous concatenated stream's output that is
+        // still in the destination io_writer's window, even though that
+        // output is within dst.history_length().
+        initial_dst_position   : base.u64,
+        initial_history_length : base.u32[..= 0x8000],
+        has_initial_position   : base.bool,
 
         // history_index indexes the history array, defined below.
         history_index : base.u32,
@@ -252,11 +267,24 @@ pri func decoder.do_transform_io?(dst: base.io_writer, src: base.io_reader, work
 
     choose decode_huffman_fast64 = [decode_huffman_bmi2]
 
-    this.transformed_history_count = args.dst.history_position()
+    this.transformed_history_count = args.dst.position()
+    // do_transform_io is re-entered after each suspension, but the
+    // initial position is only recorded once, at the start of the stream.
+    // It is cleared when the stream completes (or errors), below, and by
+    // reset!() between concatenated streams.
+    if not this.has_initial_position {
+        this.has_initial_position = true
+        this.initial_dst_position = args.dst.position()
+        this.initial_history_length = 0x8000
+        if this.history_index < 0x8000 {
+            this.initial_history_length = this.history_index
+        }
+    }
     while true {
         mark = args.dst.mark()
         status =? this.decode_blocks?(dst: args.dst, src: args.src)
         if not status.is_suspension() {
+            this.has_initial_position = false
             return status
         }
         this.transformed_history_count ~sat+= args.dst.count_since(mark: mark)

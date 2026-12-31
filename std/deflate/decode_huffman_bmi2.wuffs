@@ -186,6 +186,14 @@ pri func decoder.decode_huffman_bmi2!(dst: base.io_writer, src: base.io_reader) 
         bits >>= table_entry_n_bits
         n_bits ~mod-= table_entry_n_bits
 
+        // A back-reference must not reach before the start of this DEFLATE
+        // stream (see the initial_dst_position field comment).
+        if ((dist_minus_1 + 1) as base.u64) >
+                ((this.initial_history_length as base.u64) ~mod+
+                (args.dst.position() ~mod- this.initial_dst_position)) {
+            return "#bad distance"
+        }
+
         // The "while true { etc; break }" is a redundant version of "etc", but
         // its presence minimizes the diff between decode_huffman_fastxx and
         // decode_huffman_slow.

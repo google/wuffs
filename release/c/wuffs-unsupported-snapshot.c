@@ -10243,6 +10243,9 @@ struct wuffs_deflate__decoder__struct {
     uint32_t f_bits;
     uint32_t f_n_bits;
     uint64_t f_transformed_history_count;
+    uint64_t f_initial_dst_position;
+    uint32_t f_initial_history_length;
+    bool f_has_initial_position;
     uint32_t f_history_index;
     uint32_t f_n_huffs_bits[2];
     bool f_end_of_block;
@@ -46809,7 +46812,15 @@ wuffs_deflate__decoder__do_transform_io(
         wuffs_base__cpu_arch__have_x86_bmi2() ? &wuffs_deflate__decoder__decode_huffman_bmi2 :
 #endif
         self->private_impl.choosy_decode_huffman_fast64);
-    self->private_impl.f_transformed_history_count = (a_dst ? a_dst->meta.pos : 0u);
+    self->private_impl.f_transformed_history_count = wuffs_base__u64__sat_add((a_dst ? a_dst->meta.pos : 0u), ((uint64_t)(iop_a_dst - io0_a_dst)));
+    if ( ! self->private_impl.f_has_initial_position) {
+      self->private_impl.f_has_initial_position = true;
+      self->private_impl.f_initial_dst_position = wuffs_base__u64__sat_add((a_dst ? a_dst->meta.pos : 0u), ((uint64_t)(iop_a_dst - io0_a_dst)));
+      self->private_impl.f_initial_history_length = 32768u;
+      if (self->private_impl.f_history_index < 32768u) {
+        self->private_impl.f_initial_history_length = self->private_impl.f_history_index;
+      }
+    }
     while (true) {
       v_mark = ((uint64_t)(iop_a_dst - io0_a_dst));
       {
@@ -46823,6 +46834,7 @@ wuffs_deflate__decoder__do_transform_io(
         }
       }
       if ( ! wuffs_base__status__is_suspension(&v_status)) {
+        self->private_impl.f_has_initial_position = false;
         status = v_status;
         if (wuffs_base__status__is_error(&status)) {
           goto exit;
@@ -47846,6 +47858,10 @@ wuffs_deflate__decoder__decode_huffman_bmi2(
     v_dist_minus_1 = ((v_dist_minus_1 + ((uint32_t)(((v_bits) & WUFFS_PRIVATE_IMPL__LOW_BITS_MASK__U64(v_table_entry_n_bits))))) & 32767u);
     v_bits >>= v_table_entry_n_bits;
     v_n_bits -= v_table_entry_n_bits;
+    if (((uint64_t)((v_dist_minus_1 + 1u))) > ((uint64_t)(((uint64_t)(self->private_impl.f_initial_history_length)) + ((uint64_t)(wuffs_base__u64__sat_add((a_dst ? a_dst->meta.pos : 0u), ((uint64_t)(iop_a_dst - io0_a_dst))) - self->private_impl.f_initial_dst_position))))) {
+      status = wuffs_base__make_status(wuffs_deflate__error__bad_distance);
+      goto exit;
+    }
     do {
       if (((uint64_t)((v_dist_minus_1 + 1u))) > ((uint64_t)(iop_a_dst - io0_a_dst))) {
         v_hlen = 0u;
@@ -48109,6 +48125,10 @@ wuffs_deflate__decoder__decode_huffman_fast32(
     v_dist_minus_1 = ((v_dist_minus_1 + ((v_bits) & WUFFS_PRIVATE_IMPL__LOW_BITS_MASK__U32(v_table_entry_n_bits))) & 32767u);
     v_bits >>= v_table_entry_n_bits;
     v_n_bits -= v_table_entry_n_bits;
+    if (((uint64_t)((v_dist_minus_1 + 1u))) > ((uint64_t)(((uint64_t)(self->private_impl.f_initial_history_length)) + ((uint64_t)(wuffs_base__u64__sat_add((a_dst ? a_dst->meta.pos : 0u), ((uint64_t)(iop_a_dst - io0_a_dst))) - self->private_impl.f_initial_dst_position))))) {
+      status = wuffs_base__make_status(wuffs_deflate__error__bad_distance);
+      goto exit;
+    }
     do {
       if (((uint64_t)((v_dist_minus_1 + 1u))) > ((uint64_t)(iop_a_dst - io0_a_dst))) {
         v_hlen = 0u;
@@ -48320,6 +48340,10 @@ wuffs_deflate__decoder__decode_huffman_fast64__choosy_default(
     v_dist_minus_1 = ((v_dist_minus_1 + ((uint32_t)(((v_bits) & WUFFS_PRIVATE_IMPL__LOW_BITS_MASK__U64(v_table_entry_n_bits))))) & 32767u);
     v_bits >>= v_table_entry_n_bits;
     v_n_bits -= v_table_entry_n_bits;
+    if (((uint64_t)((v_dist_minus_1 + 1u))) > ((uint64_t)(((uint64_t)(self->private_impl.f_initial_history_length)) + ((uint64_t)(wuffs_base__u64__sat_add((a_dst ? a_dst->meta.pos : 0u), ((uint64_t)(iop_a_dst - io0_a_dst))) - self->private_impl.f_initial_dst_position))))) {
+      status = wuffs_base__make_status(wuffs_deflate__error__bad_distance);
+      goto exit;
+    }
     do {
       if (((uint64_t)((v_dist_minus_1 + 1u))) > ((uint64_t)(iop_a_dst - io0_a_dst))) {
         v_hlen = 0u;
@@ -48645,6 +48669,10 @@ wuffs_deflate__decoder__decode_huffman_slow(
         v_dist_minus_1 = ((v_dist_minus_1 + ((v_bits) & WUFFS_PRIVATE_IMPL__LOW_BITS_MASK__U32(v_table_entry_n_bits))) & 32767u);
         v_bits >>= v_table_entry_n_bits;
         v_n_bits -= v_table_entry_n_bits;
+      }
+      if (((uint64_t)((v_dist_minus_1 + 1u))) > ((uint64_t)(((uint64_t)(self->private_impl.f_initial_history_length)) + ((uint64_t)(wuffs_base__u64__sat_add((a_dst ? a_dst->meta.pos : 0u), ((uint64_t)(iop_a_dst - io0_a_dst))) - self->private_impl.f_initial_dst_position))))) {
+        status = wuffs_base__make_status(wuffs_deflate__error__bad_distance);
+        goto exit;
       }
       while (true) {
         if (((uint64_t)((v_dist_minus_1 + 1u))) > ((uint64_t)(iop_a_dst - io0_a_dst))) {
