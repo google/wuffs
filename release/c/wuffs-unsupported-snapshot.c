@@ -7242,7 +7242,7 @@ struct wuffs_base__hasher_u32__struct {
   struct {
     uint32_t magic;
     uint32_t active_coroutine;
-    wuffs_base__vtable first_vtable;
+    wuffs_base__vtable vtables[2];
   } private_impl;
 
 #ifdef __cplusplus
@@ -7403,7 +7403,7 @@ struct wuffs_base__hasher_u64__struct {
   struct {
     uint32_t magic;
     uint32_t active_coroutine;
-    wuffs_base__vtable first_vtable;
+    wuffs_base__vtable vtables[2];
   } private_impl;
 
 #ifdef __cplusplus
@@ -7564,7 +7564,7 @@ struct wuffs_base__hasher_bitvec256__struct {
   struct {
     uint32_t magic;
     uint32_t active_coroutine;
-    wuffs_base__vtable first_vtable;
+    wuffs_base__vtable vtables[2];
   } private_impl;
 
 #ifdef __cplusplus
@@ -7809,7 +7809,7 @@ struct wuffs_base__image_decoder__struct {
   struct {
     uint32_t magic;
     uint32_t active_coroutine;
-    wuffs_base__vtable first_vtable;
+    wuffs_base__vtable vtables[2];
   } private_impl;
 
 #ifdef __cplusplus
@@ -8030,7 +8030,7 @@ struct wuffs_base__io_transformer__struct {
   struct {
     uint32_t magic;
     uint32_t active_coroutine;
-    wuffs_base__vtable first_vtable;
+    wuffs_base__vtable vtables[2];
   } private_impl;
 
 #ifdef __cplusplus
@@ -8186,7 +8186,7 @@ struct wuffs_base__token_decoder__struct {
   struct {
     uint32_t magic;
     uint32_t active_coroutine;
-    wuffs_base__vtable first_vtable;
+    wuffs_base__vtable vtables[2];
   } private_impl;
 
 #ifdef __cplusplus
@@ -8389,8 +8389,7 @@ struct wuffs_adler32__hasher__struct {
   struct {
     uint32_t magic;
     uint32_t active_coroutine;
-    wuffs_base__vtable vtable_for__wuffs_base__hasher_u32;
-    wuffs_base__vtable null_vtable;
+    wuffs_base__vtable vtables[2];
 
     uint32_t f_state;
     bool f_started;
@@ -8712,8 +8711,7 @@ struct wuffs_bmp__decoder__struct {
   struct {
     uint32_t magic;
     uint32_t active_coroutine;
-    wuffs_base__vtable vtable_for__wuffs_base__image_decoder;
-    wuffs_base__vtable null_vtable;
+    wuffs_base__vtable vtables[2];
 
     uint32_t f_width;
     uint32_t f_height;
@@ -9089,8 +9087,7 @@ struct wuffs_bzip2__decoder__struct {
   struct {
     uint32_t magic;
     uint32_t active_coroutine;
-    wuffs_base__vtable vtable_for__wuffs_base__io_transformer;
-    wuffs_base__vtable null_vtable;
+    wuffs_base__vtable vtables[2];
 
     uint32_t f_bits;
     uint32_t f_n_bits;
@@ -9429,8 +9426,7 @@ struct wuffs_cbor__decoder__struct {
   struct {
     uint32_t magic;
     uint32_t active_coroutine;
-    wuffs_base__vtable vtable_for__wuffs_base__token_decoder;
-    wuffs_base__vtable null_vtable;
+    wuffs_base__vtable vtables[2];
 
     bool f_end_of_data;
 
@@ -9696,8 +9692,7 @@ struct wuffs_crc32__ieee_hasher__struct {
   struct {
     uint32_t magic;
     uint32_t active_coroutine;
-    wuffs_base__vtable vtable_for__wuffs_base__hasher_u32;
-    wuffs_base__vtable null_vtable;
+    wuffs_base__vtable vtables[2];
 
     uint32_t f_state;
 
@@ -9957,8 +9952,7 @@ struct wuffs_crc64__ecma_hasher__struct {
   struct {
     uint32_t magic;
     uint32_t active_coroutine;
-    wuffs_base__vtable vtable_for__wuffs_base__hasher_u64;
-    wuffs_base__vtable null_vtable;
+    wuffs_base__vtable vtables[2];
 
     uint64_t f_state;
 
@@ -10244,8 +10238,7 @@ struct wuffs_deflate__decoder__struct {
   struct {
     uint32_t magic;
     uint32_t active_coroutine;
-    wuffs_base__vtable vtable_for__wuffs_base__io_transformer;
-    wuffs_base__vtable null_vtable;
+    wuffs_base__vtable vtables[2];
 
     uint32_t f_bits;
     uint32_t f_n_bits;
@@ -10621,8 +10614,7 @@ struct wuffs_etc2__decoder__struct {
   struct {
     uint32_t magic;
     uint32_t active_coroutine;
-    wuffs_base__vtable vtable_for__wuffs_base__image_decoder;
-    wuffs_base__vtable null_vtable;
+    wuffs_base__vtable vtables[2];
 
     uint32_t f_pixfmt;
     uint32_t f_width;
@@ -11047,8 +11039,7 @@ struct wuffs_gif__decoder__struct {
   struct {
     uint32_t magic;
     uint32_t active_coroutine;
-    wuffs_base__vtable vtable_for__wuffs_base__image_decoder;
-    wuffs_base__vtable null_vtable;
+    wuffs_base__vtable vtables[2];
 
     uint32_t f_width;
     uint32_t f_height;
@@ -11491,8 +11482,7 @@ struct wuffs_gzip__decoder__struct {
   struct {
     uint32_t magic;
     uint32_t active_coroutine;
-    wuffs_base__vtable vtable_for__wuffs_base__io_transformer;
-    wuffs_base__vtable null_vtable;
+    wuffs_base__vtable vtables[2];
 
     bool f_decode_concatenated_streams;
     bool f_ignore_checksum;
@@ -11825,8 +11815,7 @@ struct wuffs_handsum__decoder__struct {
   struct {
     uint32_t magic;
     uint32_t active_coroutine;
-    wuffs_base__vtable vtable_for__wuffs_base__image_decoder;
-    wuffs_base__vtable null_vtable;
+    wuffs_base__vtable vtables[2];
 
     uint32_t f_width;
     uint32_t f_height;
@@ -12245,8 +12234,7 @@ struct wuffs_jpeg__decoder__struct {
   struct {
     uint32_t magic;
     uint32_t active_coroutine;
-    wuffs_base__vtable vtable_for__wuffs_base__image_decoder;
-    wuffs_base__vtable null_vtable;
+    wuffs_base__vtable vtables[2];
 
     uint32_t f_width;
     uint32_t f_height;
@@ -12763,8 +12751,7 @@ struct wuffs_json__decoder__struct {
   struct {
     uint32_t magic;
     uint32_t active_coroutine;
-    wuffs_base__vtable vtable_for__wuffs_base__token_decoder;
-    wuffs_base__vtable null_vtable;
+    wuffs_base__vtable vtables[2];
 
     bool f_quirks[21];
     bool f_allow_leading_ars;
@@ -13056,8 +13043,7 @@ struct wuffs_lzma__decoder__struct {
   struct {
     uint32_t magic;
     uint32_t active_coroutine;
-    wuffs_base__vtable vtable_for__wuffs_base__io_transformer;
-    wuffs_base__vtable null_vtable;
+    wuffs_base__vtable vtables[2];
 
     uint32_t f_lc;
     uint32_t f_lp;
@@ -13413,8 +13399,7 @@ struct wuffs_lzip__decoder__struct {
   struct {
     uint32_t magic;
     uint32_t active_coroutine;
-    wuffs_base__vtable vtable_for__wuffs_base__io_transformer;
-    wuffs_base__vtable null_vtable;
+    wuffs_base__vtable vtables[2];
 
     bool f_ignore_checksum;
     uint64_t f_dsize_have;
@@ -13695,8 +13680,7 @@ struct wuffs_lzw__decoder__struct {
   struct {
     uint32_t magic;
     uint32_t active_coroutine;
-    wuffs_base__vtable vtable_for__wuffs_base__io_transformer;
-    wuffs_base__vtable null_vtable;
+    wuffs_base__vtable vtables[2];
 
     uint32_t f_pending_literal_width_plus_one;
     uint32_t f_literal_width;
@@ -14034,8 +14018,7 @@ struct wuffs_netpbm__decoder__struct {
   struct {
     uint32_t magic;
     uint32_t active_coroutine;
-    wuffs_base__vtable vtable_for__wuffs_base__image_decoder;
-    wuffs_base__vtable null_vtable;
+    wuffs_base__vtable vtables[2];
 
     uint32_t f_pixfmt;
     uint32_t f_width;
@@ -14425,8 +14408,7 @@ struct wuffs_nie__decoder__struct {
   struct {
     uint32_t magic;
     uint32_t active_coroutine;
-    wuffs_base__vtable vtable_for__wuffs_base__image_decoder;
-    wuffs_base__vtable null_vtable;
+    wuffs_base__vtable vtables[2];
 
     uint32_t f_pixfmt;
     uint32_t f_width;
@@ -14800,8 +14782,7 @@ struct wuffs_zlib__decoder__struct {
   struct {
     uint32_t magic;
     uint32_t active_coroutine;
-    wuffs_base__vtable vtable_for__wuffs_base__io_transformer;
-    wuffs_base__vtable null_vtable;
+    wuffs_base__vtable vtables[2];
 
     bool f_bad_call_sequence;
     bool f_header_complete;
@@ -15160,8 +15141,7 @@ struct wuffs_png__decoder__struct {
   struct {
     uint32_t magic;
     uint32_t active_coroutine;
-    wuffs_base__vtable vtable_for__wuffs_base__image_decoder;
-    wuffs_base__vtable null_vtable;
+    wuffs_base__vtable vtables[2];
 
     uint32_t f_width;
     uint32_t f_height;
@@ -15709,8 +15689,7 @@ struct wuffs_qoi__decoder__struct {
   struct {
     uint32_t magic;
     uint32_t active_coroutine;
-    wuffs_base__vtable vtable_for__wuffs_base__image_decoder;
-    wuffs_base__vtable null_vtable;
+    wuffs_base__vtable vtables[2];
 
     uint32_t f_pixfmt;
     uint32_t f_width;
@@ -16054,8 +16033,7 @@ struct wuffs_sha256__hasher__struct {
   struct {
     uint32_t magic;
     uint32_t active_coroutine;
-    wuffs_base__vtable vtable_for__wuffs_base__hasher_bitvec256;
-    wuffs_base__vtable null_vtable;
+    wuffs_base__vtable vtables[2];
 
     uint64_t f_length_modulo_u64;
     bool f_length_overflows_u64;
@@ -16386,8 +16364,7 @@ struct wuffs_targa__decoder__struct {
   struct {
     uint32_t magic;
     uint32_t active_coroutine;
-    wuffs_base__vtable vtable_for__wuffs_base__image_decoder;
-    wuffs_base__vtable null_vtable;
+    wuffs_base__vtable vtables[2];
 
     uint32_t f_width;
     uint32_t f_height;
@@ -16803,8 +16780,7 @@ struct wuffs_thumbhash__decoder__struct {
   struct {
     uint32_t magic;
     uint32_t active_coroutine;
-    wuffs_base__vtable vtable_for__wuffs_base__image_decoder;
-    wuffs_base__vtable null_vtable;
+    wuffs_base__vtable vtables[2];
 
     uint32_t f_pixfmt;
     uint8_t f_w_dimension_code;
@@ -17228,8 +17204,7 @@ struct wuffs_vp8__decoder__struct {
   struct {
     uint32_t magic;
     uint32_t active_coroutine;
-    wuffs_base__vtable vtable_for__wuffs_base__image_decoder;
-    wuffs_base__vtable null_vtable;
+    wuffs_base__vtable vtables[2];
 
     uint32_t f_width;
     uint32_t f_height;
@@ -17669,8 +17644,7 @@ struct wuffs_wbmp__decoder__struct {
   struct {
     uint32_t magic;
     uint32_t active_coroutine;
-    wuffs_base__vtable vtable_for__wuffs_base__image_decoder;
-    wuffs_base__vtable null_vtable;
+    wuffs_base__vtable vtables[2];
 
     uint32_t f_width;
     uint32_t f_height;
@@ -18076,8 +18050,7 @@ struct wuffs_webp__decoder__struct {
   struct {
     uint32_t magic;
     uint32_t active_coroutine;
-    wuffs_base__vtable vtable_for__wuffs_base__image_decoder;
-    wuffs_base__vtable null_vtable;
+    wuffs_base__vtable vtables[2];
 
     uint32_t f_width;
     uint32_t f_height;
@@ -18514,8 +18487,7 @@ struct wuffs_xxhash32__hasher__struct {
   struct {
     uint32_t magic;
     uint32_t active_coroutine;
-    wuffs_base__vtable vtable_for__wuffs_base__hasher_u32;
-    wuffs_base__vtable null_vtable;
+    wuffs_base__vtable vtables[2];
 
     uint32_t f_length_modulo_u32;
     bool f_length_overflows_u32;
@@ -18780,8 +18752,7 @@ struct wuffs_xxhash64__hasher__struct {
   struct {
     uint32_t magic;
     uint32_t active_coroutine;
-    wuffs_base__vtable vtable_for__wuffs_base__hasher_u64;
-    wuffs_base__vtable null_vtable;
+    wuffs_base__vtable vtables[2];
 
     uint64_t f_length_modulo_u64;
     bool f_length_overflows_u64;
@@ -19068,8 +19039,7 @@ struct wuffs_xz__decoder__struct {
   struct {
     uint32_t magic;
     uint32_t active_coroutine;
-    wuffs_base__vtable vtable_for__wuffs_base__io_transformer;
-    wuffs_base__vtable null_vtable;
+    wuffs_base__vtable vtables[2];
 
     uint32_t f_filters[3];
     uint32_t f_num_non_final_filters;
@@ -21152,9 +21122,9 @@ wuffs_base__hasher_u32__checksum_u32(
     return 0;
   }
 
-  const wuffs_base__vtable* v = &self->private_impl.first_vtable;
   int i;
-  for (i = 0; i < 63; i++) {
+  for (i = 0; i < 2; i++) {
+    const wuffs_base__vtable* v = &self->private_impl.vtables[i];
     if (v->vtable_name == wuffs_base__hasher_u32__vtable_name) {
       const wuffs_base__hasher_u32__func_ptrs* func_ptrs =
           (const wuffs_base__hasher_u32__func_ptrs*)(v->function_pointers);
@@ -21162,7 +21132,6 @@ wuffs_base__hasher_u32__checksum_u32(
     } else if (v->vtable_name == NULL) {
       break;
     }
-    v++;
   }
 
   return 0;
@@ -21181,9 +21150,9 @@ wuffs_base__hasher_u32__get_quirk(
     return 0;
   }
 
-  const wuffs_base__vtable* v = &self->private_impl.first_vtable;
   int i;
-  for (i = 0; i < 63; i++) {
+  for (i = 0; i < 2; i++) {
+    const wuffs_base__vtable* v = &self->private_impl.vtables[i];
     if (v->vtable_name == wuffs_base__hasher_u32__vtable_name) {
       const wuffs_base__hasher_u32__func_ptrs* func_ptrs =
           (const wuffs_base__hasher_u32__func_ptrs*)(v->function_pointers);
@@ -21191,7 +21160,6 @@ wuffs_base__hasher_u32__get_quirk(
     } else if (v->vtable_name == NULL) {
       break;
     }
-    v++;
   }
 
   return 0;
@@ -21210,9 +21178,9 @@ wuffs_base__hasher_u32__get_quirk_u64(
     return 0;
   }
 
-  const wuffs_base__vtable* v = &self->private_impl.first_vtable;
   int i;
-  for (i = 0; i < 63; i++) {
+  for (i = 0; i < 2; i++) {
+    const wuffs_base__vtable* v = &self->private_impl.vtables[i];
     if (v->vtable_name == wuffs_base__hasher_u32__vtable_name) {
       const wuffs_base__hasher_u32__func_ptrs* func_ptrs =
           (const wuffs_base__hasher_u32__func_ptrs*)(v->function_pointers);
@@ -21220,7 +21188,6 @@ wuffs_base__hasher_u32__get_quirk_u64(
     } else if (v->vtable_name == NULL) {
       break;
     }
-    v++;
   }
 
   return 0;
@@ -21242,9 +21209,9 @@ wuffs_base__hasher_u32__set_quirk(
             : wuffs_base__error__initialize_not_called);
   }
 
-  const wuffs_base__vtable* v = &self->private_impl.first_vtable;
   int i;
-  for (i = 0; i < 63; i++) {
+  for (i = 0; i < 2; i++) {
+    const wuffs_base__vtable* v = &self->private_impl.vtables[i];
     if (v->vtable_name == wuffs_base__hasher_u32__vtable_name) {
       const wuffs_base__hasher_u32__func_ptrs* func_ptrs =
           (const wuffs_base__hasher_u32__func_ptrs*)(v->function_pointers);
@@ -21252,7 +21219,6 @@ wuffs_base__hasher_u32__set_quirk(
     } else if (v->vtable_name == NULL) {
       break;
     }
-    v++;
   }
 
   return wuffs_base__make_status(wuffs_base__error__bad_vtable);
@@ -21274,9 +21240,9 @@ wuffs_base__hasher_u32__set_quirk_bytes(
             : wuffs_base__error__initialize_not_called);
   }
 
-  const wuffs_base__vtable* v = &self->private_impl.first_vtable;
   int i;
-  for (i = 0; i < 63; i++) {
+  for (i = 0; i < 2; i++) {
+    const wuffs_base__vtable* v = &self->private_impl.vtables[i];
     if (v->vtable_name == wuffs_base__hasher_u32__vtable_name) {
       const wuffs_base__hasher_u32__func_ptrs* func_ptrs =
           (const wuffs_base__hasher_u32__func_ptrs*)(v->function_pointers);
@@ -21284,7 +21250,6 @@ wuffs_base__hasher_u32__set_quirk_bytes(
     } else if (v->vtable_name == NULL) {
       break;
     }
-    v++;
   }
 
   return wuffs_base__make_status(wuffs_base__error__bad_vtable);
@@ -21306,9 +21271,9 @@ wuffs_base__hasher_u32__set_quirk_u64(
             : wuffs_base__error__initialize_not_called);
   }
 
-  const wuffs_base__vtable* v = &self->private_impl.first_vtable;
   int i;
-  for (i = 0; i < 63; i++) {
+  for (i = 0; i < 2; i++) {
+    const wuffs_base__vtable* v = &self->private_impl.vtables[i];
     if (v->vtable_name == wuffs_base__hasher_u32__vtable_name) {
       const wuffs_base__hasher_u32__func_ptrs* func_ptrs =
           (const wuffs_base__hasher_u32__func_ptrs*)(v->function_pointers);
@@ -21316,7 +21281,6 @@ wuffs_base__hasher_u32__set_quirk_u64(
     } else if (v->vtable_name == NULL) {
       break;
     }
-    v++;
   }
 
   return wuffs_base__make_status(wuffs_base__error__bad_vtable);
@@ -21334,9 +21298,9 @@ wuffs_base__hasher_u32__update(
     return wuffs_base__make_empty_struct();
   }
 
-  const wuffs_base__vtable* v = &self->private_impl.first_vtable;
   int i;
-  for (i = 0; i < 63; i++) {
+  for (i = 0; i < 2; i++) {
+    const wuffs_base__vtable* v = &self->private_impl.vtables[i];
     if (v->vtable_name == wuffs_base__hasher_u32__vtable_name) {
       const wuffs_base__hasher_u32__func_ptrs* func_ptrs =
           (const wuffs_base__hasher_u32__func_ptrs*)(v->function_pointers);
@@ -21344,7 +21308,6 @@ wuffs_base__hasher_u32__update(
     } else if (v->vtable_name == NULL) {
       break;
     }
-    v++;
   }
 
   return wuffs_base__make_empty_struct();
@@ -21362,9 +21325,9 @@ wuffs_base__hasher_u32__update_u32(
     return 0;
   }
 
-  const wuffs_base__vtable* v = &self->private_impl.first_vtable;
   int i;
-  for (i = 0; i < 63; i++) {
+  for (i = 0; i < 2; i++) {
+    const wuffs_base__vtable* v = &self->private_impl.vtables[i];
     if (v->vtable_name == wuffs_base__hasher_u32__vtable_name) {
       const wuffs_base__hasher_u32__func_ptrs* func_ptrs =
           (const wuffs_base__hasher_u32__func_ptrs*)(v->function_pointers);
@@ -21372,7 +21335,6 @@ wuffs_base__hasher_u32__update_u32(
     } else if (v->vtable_name == NULL) {
       break;
     }
-    v++;
   }
 
   return 0;
@@ -21392,9 +21354,9 @@ wuffs_base__hasher_u64__checksum_u64(
     return 0;
   }
 
-  const wuffs_base__vtable* v = &self->private_impl.first_vtable;
   int i;
-  for (i = 0; i < 63; i++) {
+  for (i = 0; i < 2; i++) {
+    const wuffs_base__vtable* v = &self->private_impl.vtables[i];
     if (v->vtable_name == wuffs_base__hasher_u64__vtable_name) {
       const wuffs_base__hasher_u64__func_ptrs* func_ptrs =
           (const wuffs_base__hasher_u64__func_ptrs*)(v->function_pointers);
@@ -21402,7 +21364,6 @@ wuffs_base__hasher_u64__checksum_u64(
     } else if (v->vtable_name == NULL) {
       break;
     }
-    v++;
   }
 
   return 0;
@@ -21421,9 +21382,9 @@ wuffs_base__hasher_u64__get_quirk(
     return 0;
   }
 
-  const wuffs_base__vtable* v = &self->private_impl.first_vtable;
   int i;
-  for (i = 0; i < 63; i++) {
+  for (i = 0; i < 2; i++) {
+    const wuffs_base__vtable* v = &self->private_impl.vtables[i];
     if (v->vtable_name == wuffs_base__hasher_u64__vtable_name) {
       const wuffs_base__hasher_u64__func_ptrs* func_ptrs =
           (const wuffs_base__hasher_u64__func_ptrs*)(v->function_pointers);
@@ -21431,7 +21392,6 @@ wuffs_base__hasher_u64__get_quirk(
     } else if (v->vtable_name == NULL) {
       break;
     }
-    v++;
   }
 
   return 0;
@@ -21450,9 +21410,9 @@ wuffs_base__hasher_u64__get_quirk_u64(
     return 0;
   }
 
-  const wuffs_base__vtable* v = &self->private_impl.first_vtable;
   int i;
-  for (i = 0; i < 63; i++) {
+  for (i = 0; i < 2; i++) {
+    const wuffs_base__vtable* v = &self->private_impl.vtables[i];
     if (v->vtable_name == wuffs_base__hasher_u64__vtable_name) {
       const wuffs_base__hasher_u64__func_ptrs* func_ptrs =
           (const wuffs_base__hasher_u64__func_ptrs*)(v->function_pointers);
@@ -21460,7 +21420,6 @@ wuffs_base__hasher_u64__get_quirk_u64(
     } else if (v->vtable_name == NULL) {
       break;
     }
-    v++;
   }
 
   return 0;
@@ -21482,9 +21441,9 @@ wuffs_base__hasher_u64__set_quirk(
             : wuffs_base__error__initialize_not_called);
   }
 
-  const wuffs_base__vtable* v = &self->private_impl.first_vtable;
   int i;
-  for (i = 0; i < 63; i++) {
+  for (i = 0; i < 2; i++) {
+    const wuffs_base__vtable* v = &self->private_impl.vtables[i];
     if (v->vtable_name == wuffs_base__hasher_u64__vtable_name) {
       const wuffs_base__hasher_u64__func_ptrs* func_ptrs =
           (const wuffs_base__hasher_u64__func_ptrs*)(v->function_pointers);
@@ -21492,7 +21451,6 @@ wuffs_base__hasher_u64__set_quirk(
     } else if (v->vtable_name == NULL) {
       break;
     }
-    v++;
   }
 
   return wuffs_base__make_status(wuffs_base__error__bad_vtable);
@@ -21514,9 +21472,9 @@ wuffs_base__hasher_u64__set_quirk_bytes(
             : wuffs_base__error__initialize_not_called);
   }
 
-  const wuffs_base__vtable* v = &self->private_impl.first_vtable;
   int i;
-  for (i = 0; i < 63; i++) {
+  for (i = 0; i < 2; i++) {
+    const wuffs_base__vtable* v = &self->private_impl.vtables[i];
     if (v->vtable_name == wuffs_base__hasher_u64__vtable_name) {
       const wuffs_base__hasher_u64__func_ptrs* func_ptrs =
           (const wuffs_base__hasher_u64__func_ptrs*)(v->function_pointers);
@@ -21524,7 +21482,6 @@ wuffs_base__hasher_u64__set_quirk_bytes(
     } else if (v->vtable_name == NULL) {
       break;
     }
-    v++;
   }
 
   return wuffs_base__make_status(wuffs_base__error__bad_vtable);
@@ -21546,9 +21503,9 @@ wuffs_base__hasher_u64__set_quirk_u64(
             : wuffs_base__error__initialize_not_called);
   }
 
-  const wuffs_base__vtable* v = &self->private_impl.first_vtable;
   int i;
-  for (i = 0; i < 63; i++) {
+  for (i = 0; i < 2; i++) {
+    const wuffs_base__vtable* v = &self->private_impl.vtables[i];
     if (v->vtable_name == wuffs_base__hasher_u64__vtable_name) {
       const wuffs_base__hasher_u64__func_ptrs* func_ptrs =
           (const wuffs_base__hasher_u64__func_ptrs*)(v->function_pointers);
@@ -21556,7 +21513,6 @@ wuffs_base__hasher_u64__set_quirk_u64(
     } else if (v->vtable_name == NULL) {
       break;
     }
-    v++;
   }
 
   return wuffs_base__make_status(wuffs_base__error__bad_vtable);
@@ -21574,9 +21530,9 @@ wuffs_base__hasher_u64__update(
     return wuffs_base__make_empty_struct();
   }
 
-  const wuffs_base__vtable* v = &self->private_impl.first_vtable;
   int i;
-  for (i = 0; i < 63; i++) {
+  for (i = 0; i < 2; i++) {
+    const wuffs_base__vtable* v = &self->private_impl.vtables[i];
     if (v->vtable_name == wuffs_base__hasher_u64__vtable_name) {
       const wuffs_base__hasher_u64__func_ptrs* func_ptrs =
           (const wuffs_base__hasher_u64__func_ptrs*)(v->function_pointers);
@@ -21584,7 +21540,6 @@ wuffs_base__hasher_u64__update(
     } else if (v->vtable_name == NULL) {
       break;
     }
-    v++;
   }
 
   return wuffs_base__make_empty_struct();
@@ -21602,9 +21557,9 @@ wuffs_base__hasher_u64__update_u64(
     return 0;
   }
 
-  const wuffs_base__vtable* v = &self->private_impl.first_vtable;
   int i;
-  for (i = 0; i < 63; i++) {
+  for (i = 0; i < 2; i++) {
+    const wuffs_base__vtable* v = &self->private_impl.vtables[i];
     if (v->vtable_name == wuffs_base__hasher_u64__vtable_name) {
       const wuffs_base__hasher_u64__func_ptrs* func_ptrs =
           (const wuffs_base__hasher_u64__func_ptrs*)(v->function_pointers);
@@ -21612,7 +21567,6 @@ wuffs_base__hasher_u64__update_u64(
     } else if (v->vtable_name == NULL) {
       break;
     }
-    v++;
   }
 
   return 0;
@@ -21632,9 +21586,9 @@ wuffs_base__hasher_bitvec256__checksum_bitvec256(
     return wuffs_base__utility__make_bitvec256(0u, 0u, 0u, 0u);
   }
 
-  const wuffs_base__vtable* v = &self->private_impl.first_vtable;
   int i;
-  for (i = 0; i < 63; i++) {
+  for (i = 0; i < 2; i++) {
+    const wuffs_base__vtable* v = &self->private_impl.vtables[i];
     if (v->vtable_name == wuffs_base__hasher_bitvec256__vtable_name) {
       const wuffs_base__hasher_bitvec256__func_ptrs* func_ptrs =
           (const wuffs_base__hasher_bitvec256__func_ptrs*)(v->function_pointers);
@@ -21642,7 +21596,6 @@ wuffs_base__hasher_bitvec256__checksum_bitvec256(
     } else if (v->vtable_name == NULL) {
       break;
     }
-    v++;
   }
 
   return wuffs_base__utility__make_bitvec256(0u, 0u, 0u, 0u);
@@ -21661,9 +21614,9 @@ wuffs_base__hasher_bitvec256__get_quirk(
     return 0;
   }
 
-  const wuffs_base__vtable* v = &self->private_impl.first_vtable;
   int i;
-  for (i = 0; i < 63; i++) {
+  for (i = 0; i < 2; i++) {
+    const wuffs_base__vtable* v = &self->private_impl.vtables[i];
     if (v->vtable_name == wuffs_base__hasher_bitvec256__vtable_name) {
       const wuffs_base__hasher_bitvec256__func_ptrs* func_ptrs =
           (const wuffs_base__hasher_bitvec256__func_ptrs*)(v->function_pointers);
@@ -21671,7 +21624,6 @@ wuffs_base__hasher_bitvec256__get_quirk(
     } else if (v->vtable_name == NULL) {
       break;
     }
-    v++;
   }
 
   return 0;
@@ -21690,9 +21642,9 @@ wuffs_base__hasher_bitvec256__get_quirk_u64(
     return 0;
   }
 
-  const wuffs_base__vtable* v = &self->private_impl.first_vtable;
   int i;
-  for (i = 0; i < 63; i++) {
+  for (i = 0; i < 2; i++) {
+    const wuffs_base__vtable* v = &self->private_impl.vtables[i];
     if (v->vtable_name == wuffs_base__hasher_bitvec256__vtable_name) {
       const wuffs_base__hasher_bitvec256__func_ptrs* func_ptrs =
           (const wuffs_base__hasher_bitvec256__func_ptrs*)(v->function_pointers);
@@ -21700,7 +21652,6 @@ wuffs_base__hasher_bitvec256__get_quirk_u64(
     } else if (v->vtable_name == NULL) {
       break;
     }
-    v++;
   }
 
   return 0;
@@ -21722,9 +21673,9 @@ wuffs_base__hasher_bitvec256__set_quirk(
             : wuffs_base__error__initialize_not_called);
   }
 
-  const wuffs_base__vtable* v = &self->private_impl.first_vtable;
   int i;
-  for (i = 0; i < 63; i++) {
+  for (i = 0; i < 2; i++) {
+    const wuffs_base__vtable* v = &self->private_impl.vtables[i];
     if (v->vtable_name == wuffs_base__hasher_bitvec256__vtable_name) {
       const wuffs_base__hasher_bitvec256__func_ptrs* func_ptrs =
           (const wuffs_base__hasher_bitvec256__func_ptrs*)(v->function_pointers);
@@ -21732,7 +21683,6 @@ wuffs_base__hasher_bitvec256__set_quirk(
     } else if (v->vtable_name == NULL) {
       break;
     }
-    v++;
   }
 
   return wuffs_base__make_status(wuffs_base__error__bad_vtable);
@@ -21754,9 +21704,9 @@ wuffs_base__hasher_bitvec256__set_quirk_bytes(
             : wuffs_base__error__initialize_not_called);
   }
 
-  const wuffs_base__vtable* v = &self->private_impl.first_vtable;
   int i;
-  for (i = 0; i < 63; i++) {
+  for (i = 0; i < 2; i++) {
+    const wuffs_base__vtable* v = &self->private_impl.vtables[i];
     if (v->vtable_name == wuffs_base__hasher_bitvec256__vtable_name) {
       const wuffs_base__hasher_bitvec256__func_ptrs* func_ptrs =
           (const wuffs_base__hasher_bitvec256__func_ptrs*)(v->function_pointers);
@@ -21764,7 +21714,6 @@ wuffs_base__hasher_bitvec256__set_quirk_bytes(
     } else if (v->vtable_name == NULL) {
       break;
     }
-    v++;
   }
 
   return wuffs_base__make_status(wuffs_base__error__bad_vtable);
@@ -21786,9 +21735,9 @@ wuffs_base__hasher_bitvec256__set_quirk_u64(
             : wuffs_base__error__initialize_not_called);
   }
 
-  const wuffs_base__vtable* v = &self->private_impl.first_vtable;
   int i;
-  for (i = 0; i < 63; i++) {
+  for (i = 0; i < 2; i++) {
+    const wuffs_base__vtable* v = &self->private_impl.vtables[i];
     if (v->vtable_name == wuffs_base__hasher_bitvec256__vtable_name) {
       const wuffs_base__hasher_bitvec256__func_ptrs* func_ptrs =
           (const wuffs_base__hasher_bitvec256__func_ptrs*)(v->function_pointers);
@@ -21796,7 +21745,6 @@ wuffs_base__hasher_bitvec256__set_quirk_u64(
     } else if (v->vtable_name == NULL) {
       break;
     }
-    v++;
   }
 
   return wuffs_base__make_status(wuffs_base__error__bad_vtable);
@@ -21814,9 +21762,9 @@ wuffs_base__hasher_bitvec256__update(
     return wuffs_base__make_empty_struct();
   }
 
-  const wuffs_base__vtable* v = &self->private_impl.first_vtable;
   int i;
-  for (i = 0; i < 63; i++) {
+  for (i = 0; i < 2; i++) {
+    const wuffs_base__vtable* v = &self->private_impl.vtables[i];
     if (v->vtable_name == wuffs_base__hasher_bitvec256__vtable_name) {
       const wuffs_base__hasher_bitvec256__func_ptrs* func_ptrs =
           (const wuffs_base__hasher_bitvec256__func_ptrs*)(v->function_pointers);
@@ -21824,7 +21772,6 @@ wuffs_base__hasher_bitvec256__update(
     } else if (v->vtable_name == NULL) {
       break;
     }
-    v++;
   }
 
   return wuffs_base__make_empty_struct();
@@ -21842,9 +21789,9 @@ wuffs_base__hasher_bitvec256__update_bitvec256(
     return wuffs_base__utility__make_bitvec256(0u, 0u, 0u, 0u);
   }
 
-  const wuffs_base__vtable* v = &self->private_impl.first_vtable;
   int i;
-  for (i = 0; i < 63; i++) {
+  for (i = 0; i < 2; i++) {
+    const wuffs_base__vtable* v = &self->private_impl.vtables[i];
     if (v->vtable_name == wuffs_base__hasher_bitvec256__vtable_name) {
       const wuffs_base__hasher_bitvec256__func_ptrs* func_ptrs =
           (const wuffs_base__hasher_bitvec256__func_ptrs*)(v->function_pointers);
@@ -21852,7 +21799,6 @@ wuffs_base__hasher_bitvec256__update_bitvec256(
     } else if (v->vtable_name == NULL) {
       break;
     }
-    v++;
   }
 
   return wuffs_base__utility__make_bitvec256(0u, 0u, 0u, 0u);
@@ -21879,9 +21825,9 @@ wuffs_base__image_decoder__decode_frame(
             : wuffs_base__error__initialize_not_called);
   }
 
-  const wuffs_base__vtable* v = &self->private_impl.first_vtable;
   int i;
-  for (i = 0; i < 63; i++) {
+  for (i = 0; i < 2; i++) {
+    const wuffs_base__vtable* v = &self->private_impl.vtables[i];
     if (v->vtable_name == wuffs_base__image_decoder__vtable_name) {
       const wuffs_base__image_decoder__func_ptrs* func_ptrs =
           (const wuffs_base__image_decoder__func_ptrs*)(v->function_pointers);
@@ -21889,7 +21835,6 @@ wuffs_base__image_decoder__decode_frame(
     } else if (v->vtable_name == NULL) {
       break;
     }
-    v++;
   }
 
   return wuffs_base__make_status(wuffs_base__error__bad_vtable);
@@ -21911,9 +21856,9 @@ wuffs_base__image_decoder__decode_frame_config(
             : wuffs_base__error__initialize_not_called);
   }
 
-  const wuffs_base__vtable* v = &self->private_impl.first_vtable;
   int i;
-  for (i = 0; i < 63; i++) {
+  for (i = 0; i < 2; i++) {
+    const wuffs_base__vtable* v = &self->private_impl.vtables[i];
     if (v->vtable_name == wuffs_base__image_decoder__vtable_name) {
       const wuffs_base__image_decoder__func_ptrs* func_ptrs =
           (const wuffs_base__image_decoder__func_ptrs*)(v->function_pointers);
@@ -21921,7 +21866,6 @@ wuffs_base__image_decoder__decode_frame_config(
     } else if (v->vtable_name == NULL) {
       break;
     }
-    v++;
   }
 
   return wuffs_base__make_status(wuffs_base__error__bad_vtable);
@@ -21943,9 +21887,9 @@ wuffs_base__image_decoder__decode_image_config(
             : wuffs_base__error__initialize_not_called);
   }
 
-  const wuffs_base__vtable* v = &self->private_impl.first_vtable;
   int i;
-  for (i = 0; i < 63; i++) {
+  for (i = 0; i < 2; i++) {
+    const wuffs_base__vtable* v = &self->private_impl.vtables[i];
     if (v->vtable_name == wuffs_base__image_decoder__vtable_name) {
       const wuffs_base__image_decoder__func_ptrs* func_ptrs =
           (const wuffs_base__image_decoder__func_ptrs*)(v->function_pointers);
@@ -21953,7 +21897,6 @@ wuffs_base__image_decoder__decode_image_config(
     } else if (v->vtable_name == NULL) {
       break;
     }
-    v++;
   }
 
   return wuffs_base__make_status(wuffs_base__error__bad_vtable);
@@ -21971,9 +21914,9 @@ wuffs_base__image_decoder__frame_dirty_rect(
     return wuffs_base__utility__empty_rect_ie_u32();
   }
 
-  const wuffs_base__vtable* v = &self->private_impl.first_vtable;
   int i;
-  for (i = 0; i < 63; i++) {
+  for (i = 0; i < 2; i++) {
+    const wuffs_base__vtable* v = &self->private_impl.vtables[i];
     if (v->vtable_name == wuffs_base__image_decoder__vtable_name) {
       const wuffs_base__image_decoder__func_ptrs* func_ptrs =
           (const wuffs_base__image_decoder__func_ptrs*)(v->function_pointers);
@@ -21981,7 +21924,6 @@ wuffs_base__image_decoder__frame_dirty_rect(
     } else if (v->vtable_name == NULL) {
       break;
     }
-    v++;
   }
 
   return wuffs_base__utility__empty_rect_ie_u32();
@@ -22000,9 +21942,9 @@ wuffs_base__image_decoder__get_quirk(
     return 0;
   }
 
-  const wuffs_base__vtable* v = &self->private_impl.first_vtable;
   int i;
-  for (i = 0; i < 63; i++) {
+  for (i = 0; i < 2; i++) {
+    const wuffs_base__vtable* v = &self->private_impl.vtables[i];
     if (v->vtable_name == wuffs_base__image_decoder__vtable_name) {
       const wuffs_base__image_decoder__func_ptrs* func_ptrs =
           (const wuffs_base__image_decoder__func_ptrs*)(v->function_pointers);
@@ -22010,7 +21952,6 @@ wuffs_base__image_decoder__get_quirk(
     } else if (v->vtable_name == NULL) {
       break;
     }
-    v++;
   }
 
   return 0;
@@ -22029,9 +21970,9 @@ wuffs_base__image_decoder__get_quirk_u64(
     return 0;
   }
 
-  const wuffs_base__vtable* v = &self->private_impl.first_vtable;
   int i;
-  for (i = 0; i < 63; i++) {
+  for (i = 0; i < 2; i++) {
+    const wuffs_base__vtable* v = &self->private_impl.vtables[i];
     if (v->vtable_name == wuffs_base__image_decoder__vtable_name) {
       const wuffs_base__image_decoder__func_ptrs* func_ptrs =
           (const wuffs_base__image_decoder__func_ptrs*)(v->function_pointers);
@@ -22039,7 +21980,6 @@ wuffs_base__image_decoder__get_quirk_u64(
     } else if (v->vtable_name == NULL) {
       break;
     }
-    v++;
   }
 
   return 0;
@@ -22057,9 +21997,9 @@ wuffs_base__image_decoder__num_animation_loops(
     return 0;
   }
 
-  const wuffs_base__vtable* v = &self->private_impl.first_vtable;
   int i;
-  for (i = 0; i < 63; i++) {
+  for (i = 0; i < 2; i++) {
+    const wuffs_base__vtable* v = &self->private_impl.vtables[i];
     if (v->vtable_name == wuffs_base__image_decoder__vtable_name) {
       const wuffs_base__image_decoder__func_ptrs* func_ptrs =
           (const wuffs_base__image_decoder__func_ptrs*)(v->function_pointers);
@@ -22067,7 +22007,6 @@ wuffs_base__image_decoder__num_animation_loops(
     } else if (v->vtable_name == NULL) {
       break;
     }
-    v++;
   }
 
   return 0;
@@ -22085,9 +22024,9 @@ wuffs_base__image_decoder__num_decoded_frame_configs(
     return 0;
   }
 
-  const wuffs_base__vtable* v = &self->private_impl.first_vtable;
   int i;
-  for (i = 0; i < 63; i++) {
+  for (i = 0; i < 2; i++) {
+    const wuffs_base__vtable* v = &self->private_impl.vtables[i];
     if (v->vtable_name == wuffs_base__image_decoder__vtable_name) {
       const wuffs_base__image_decoder__func_ptrs* func_ptrs =
           (const wuffs_base__image_decoder__func_ptrs*)(v->function_pointers);
@@ -22095,7 +22034,6 @@ wuffs_base__image_decoder__num_decoded_frame_configs(
     } else if (v->vtable_name == NULL) {
       break;
     }
-    v++;
   }
 
   return 0;
@@ -22113,9 +22051,9 @@ wuffs_base__image_decoder__num_decoded_frames(
     return 0;
   }
 
-  const wuffs_base__vtable* v = &self->private_impl.first_vtable;
   int i;
-  for (i = 0; i < 63; i++) {
+  for (i = 0; i < 2; i++) {
+    const wuffs_base__vtable* v = &self->private_impl.vtables[i];
     if (v->vtable_name == wuffs_base__image_decoder__vtable_name) {
       const wuffs_base__image_decoder__func_ptrs* func_ptrs =
           (const wuffs_base__image_decoder__func_ptrs*)(v->function_pointers);
@@ -22123,7 +22061,6 @@ wuffs_base__image_decoder__num_decoded_frames(
     } else if (v->vtable_name == NULL) {
       break;
     }
-    v++;
   }
 
   return 0;
@@ -22145,9 +22082,9 @@ wuffs_base__image_decoder__restart_frame(
             : wuffs_base__error__initialize_not_called);
   }
 
-  const wuffs_base__vtable* v = &self->private_impl.first_vtable;
   int i;
-  for (i = 0; i < 63; i++) {
+  for (i = 0; i < 2; i++) {
+    const wuffs_base__vtable* v = &self->private_impl.vtables[i];
     if (v->vtable_name == wuffs_base__image_decoder__vtable_name) {
       const wuffs_base__image_decoder__func_ptrs* func_ptrs =
           (const wuffs_base__image_decoder__func_ptrs*)(v->function_pointers);
@@ -22155,7 +22092,6 @@ wuffs_base__image_decoder__restart_frame(
     } else if (v->vtable_name == NULL) {
       break;
     }
-    v++;
   }
 
   return wuffs_base__make_status(wuffs_base__error__bad_vtable);
@@ -22177,9 +22113,9 @@ wuffs_base__image_decoder__set_quirk(
             : wuffs_base__error__initialize_not_called);
   }
 
-  const wuffs_base__vtable* v = &self->private_impl.first_vtable;
   int i;
-  for (i = 0; i < 63; i++) {
+  for (i = 0; i < 2; i++) {
+    const wuffs_base__vtable* v = &self->private_impl.vtables[i];
     if (v->vtable_name == wuffs_base__image_decoder__vtable_name) {
       const wuffs_base__image_decoder__func_ptrs* func_ptrs =
           (const wuffs_base__image_decoder__func_ptrs*)(v->function_pointers);
@@ -22187,7 +22123,6 @@ wuffs_base__image_decoder__set_quirk(
     } else if (v->vtable_name == NULL) {
       break;
     }
-    v++;
   }
 
   return wuffs_base__make_status(wuffs_base__error__bad_vtable);
@@ -22209,9 +22144,9 @@ wuffs_base__image_decoder__set_quirk_bytes(
             : wuffs_base__error__initialize_not_called);
   }
 
-  const wuffs_base__vtable* v = &self->private_impl.first_vtable;
   int i;
-  for (i = 0; i < 63; i++) {
+  for (i = 0; i < 2; i++) {
+    const wuffs_base__vtable* v = &self->private_impl.vtables[i];
     if (v->vtable_name == wuffs_base__image_decoder__vtable_name) {
       const wuffs_base__image_decoder__func_ptrs* func_ptrs =
           (const wuffs_base__image_decoder__func_ptrs*)(v->function_pointers);
@@ -22219,7 +22154,6 @@ wuffs_base__image_decoder__set_quirk_bytes(
     } else if (v->vtable_name == NULL) {
       break;
     }
-    v++;
   }
 
   return wuffs_base__make_status(wuffs_base__error__bad_vtable);
@@ -22241,9 +22175,9 @@ wuffs_base__image_decoder__set_quirk_u64(
             : wuffs_base__error__initialize_not_called);
   }
 
-  const wuffs_base__vtable* v = &self->private_impl.first_vtable;
   int i;
-  for (i = 0; i < 63; i++) {
+  for (i = 0; i < 2; i++) {
+    const wuffs_base__vtable* v = &self->private_impl.vtables[i];
     if (v->vtable_name == wuffs_base__image_decoder__vtable_name) {
       const wuffs_base__image_decoder__func_ptrs* func_ptrs =
           (const wuffs_base__image_decoder__func_ptrs*)(v->function_pointers);
@@ -22251,7 +22185,6 @@ wuffs_base__image_decoder__set_quirk_u64(
     } else if (v->vtable_name == NULL) {
       break;
     }
-    v++;
   }
 
   return wuffs_base__make_status(wuffs_base__error__bad_vtable);
@@ -22270,9 +22203,9 @@ wuffs_base__image_decoder__set_report_metadata(
     return wuffs_base__make_empty_struct();
   }
 
-  const wuffs_base__vtable* v = &self->private_impl.first_vtable;
   int i;
-  for (i = 0; i < 63; i++) {
+  for (i = 0; i < 2; i++) {
+    const wuffs_base__vtable* v = &self->private_impl.vtables[i];
     if (v->vtable_name == wuffs_base__image_decoder__vtable_name) {
       const wuffs_base__image_decoder__func_ptrs* func_ptrs =
           (const wuffs_base__image_decoder__func_ptrs*)(v->function_pointers);
@@ -22280,7 +22213,6 @@ wuffs_base__image_decoder__set_report_metadata(
     } else if (v->vtable_name == NULL) {
       break;
     }
-    v++;
   }
 
   return wuffs_base__make_empty_struct();
@@ -22303,9 +22235,9 @@ wuffs_base__image_decoder__tell_me_more(
             : wuffs_base__error__initialize_not_called);
   }
 
-  const wuffs_base__vtable* v = &self->private_impl.first_vtable;
   int i;
-  for (i = 0; i < 63; i++) {
+  for (i = 0; i < 2; i++) {
+    const wuffs_base__vtable* v = &self->private_impl.vtables[i];
     if (v->vtable_name == wuffs_base__image_decoder__vtable_name) {
       const wuffs_base__image_decoder__func_ptrs* func_ptrs =
           (const wuffs_base__image_decoder__func_ptrs*)(v->function_pointers);
@@ -22313,7 +22245,6 @@ wuffs_base__image_decoder__tell_me_more(
     } else if (v->vtable_name == NULL) {
       break;
     }
-    v++;
   }
 
   return wuffs_base__make_status(wuffs_base__error__bad_vtable);
@@ -22331,9 +22262,9 @@ wuffs_base__image_decoder__workbuf_len(
     return wuffs_base__utility__empty_range_ii_u64();
   }
 
-  const wuffs_base__vtable* v = &self->private_impl.first_vtable;
   int i;
-  for (i = 0; i < 63; i++) {
+  for (i = 0; i < 2; i++) {
+    const wuffs_base__vtable* v = &self->private_impl.vtables[i];
     if (v->vtable_name == wuffs_base__image_decoder__vtable_name) {
       const wuffs_base__image_decoder__func_ptrs* func_ptrs =
           (const wuffs_base__image_decoder__func_ptrs*)(v->function_pointers);
@@ -22341,7 +22272,6 @@ wuffs_base__image_decoder__workbuf_len(
     } else if (v->vtable_name == NULL) {
       break;
     }
-    v++;
   }
 
   return wuffs_base__utility__empty_range_ii_u64();
@@ -22361,9 +22291,9 @@ wuffs_base__io_transformer__dst_history_retain_length(
     return wuffs_base__utility__make_optional_u63(false, 0u);
   }
 
-  const wuffs_base__vtable* v = &self->private_impl.first_vtable;
   int i;
-  for (i = 0; i < 63; i++) {
+  for (i = 0; i < 2; i++) {
+    const wuffs_base__vtable* v = &self->private_impl.vtables[i];
     if (v->vtable_name == wuffs_base__io_transformer__vtable_name) {
       const wuffs_base__io_transformer__func_ptrs* func_ptrs =
           (const wuffs_base__io_transformer__func_ptrs*)(v->function_pointers);
@@ -22371,7 +22301,6 @@ wuffs_base__io_transformer__dst_history_retain_length(
     } else if (v->vtable_name == NULL) {
       break;
     }
-    v++;
   }
 
   return wuffs_base__utility__make_optional_u63(false, 0u);
@@ -22390,9 +22319,9 @@ wuffs_base__io_transformer__get_quirk(
     return 0;
   }
 
-  const wuffs_base__vtable* v = &self->private_impl.first_vtable;
   int i;
-  for (i = 0; i < 63; i++) {
+  for (i = 0; i < 2; i++) {
+    const wuffs_base__vtable* v = &self->private_impl.vtables[i];
     if (v->vtable_name == wuffs_base__io_transformer__vtable_name) {
       const wuffs_base__io_transformer__func_ptrs* func_ptrs =
           (const wuffs_base__io_transformer__func_ptrs*)(v->function_pointers);
@@ -22400,7 +22329,6 @@ wuffs_base__io_transformer__get_quirk(
     } else if (v->vtable_name == NULL) {
       break;
     }
-    v++;
   }
 
   return 0;
@@ -22419,9 +22347,9 @@ wuffs_base__io_transformer__get_quirk_u64(
     return 0;
   }
 
-  const wuffs_base__vtable* v = &self->private_impl.first_vtable;
   int i;
-  for (i = 0; i < 63; i++) {
+  for (i = 0; i < 2; i++) {
+    const wuffs_base__vtable* v = &self->private_impl.vtables[i];
     if (v->vtable_name == wuffs_base__io_transformer__vtable_name) {
       const wuffs_base__io_transformer__func_ptrs* func_ptrs =
           (const wuffs_base__io_transformer__func_ptrs*)(v->function_pointers);
@@ -22429,7 +22357,6 @@ wuffs_base__io_transformer__get_quirk_u64(
     } else if (v->vtable_name == NULL) {
       break;
     }
-    v++;
   }
 
   return 0;
@@ -22451,9 +22378,9 @@ wuffs_base__io_transformer__set_quirk(
             : wuffs_base__error__initialize_not_called);
   }
 
-  const wuffs_base__vtable* v = &self->private_impl.first_vtable;
   int i;
-  for (i = 0; i < 63; i++) {
+  for (i = 0; i < 2; i++) {
+    const wuffs_base__vtable* v = &self->private_impl.vtables[i];
     if (v->vtable_name == wuffs_base__io_transformer__vtable_name) {
       const wuffs_base__io_transformer__func_ptrs* func_ptrs =
           (const wuffs_base__io_transformer__func_ptrs*)(v->function_pointers);
@@ -22461,7 +22388,6 @@ wuffs_base__io_transformer__set_quirk(
     } else if (v->vtable_name == NULL) {
       break;
     }
-    v++;
   }
 
   return wuffs_base__make_status(wuffs_base__error__bad_vtable);
@@ -22483,9 +22409,9 @@ wuffs_base__io_transformer__set_quirk_bytes(
             : wuffs_base__error__initialize_not_called);
   }
 
-  const wuffs_base__vtable* v = &self->private_impl.first_vtable;
   int i;
-  for (i = 0; i < 63; i++) {
+  for (i = 0; i < 2; i++) {
+    const wuffs_base__vtable* v = &self->private_impl.vtables[i];
     if (v->vtable_name == wuffs_base__io_transformer__vtable_name) {
       const wuffs_base__io_transformer__func_ptrs* func_ptrs =
           (const wuffs_base__io_transformer__func_ptrs*)(v->function_pointers);
@@ -22493,7 +22419,6 @@ wuffs_base__io_transformer__set_quirk_bytes(
     } else if (v->vtable_name == NULL) {
       break;
     }
-    v++;
   }
 
   return wuffs_base__make_status(wuffs_base__error__bad_vtable);
@@ -22515,9 +22440,9 @@ wuffs_base__io_transformer__set_quirk_u64(
             : wuffs_base__error__initialize_not_called);
   }
 
-  const wuffs_base__vtable* v = &self->private_impl.first_vtable;
   int i;
-  for (i = 0; i < 63; i++) {
+  for (i = 0; i < 2; i++) {
+    const wuffs_base__vtable* v = &self->private_impl.vtables[i];
     if (v->vtable_name == wuffs_base__io_transformer__vtable_name) {
       const wuffs_base__io_transformer__func_ptrs* func_ptrs =
           (const wuffs_base__io_transformer__func_ptrs*)(v->function_pointers);
@@ -22525,7 +22450,6 @@ wuffs_base__io_transformer__set_quirk_u64(
     } else if (v->vtable_name == NULL) {
       break;
     }
-    v++;
   }
 
   return wuffs_base__make_status(wuffs_base__error__bad_vtable);
@@ -22548,9 +22472,9 @@ wuffs_base__io_transformer__transform_io(
             : wuffs_base__error__initialize_not_called);
   }
 
-  const wuffs_base__vtable* v = &self->private_impl.first_vtable;
   int i;
-  for (i = 0; i < 63; i++) {
+  for (i = 0; i < 2; i++) {
+    const wuffs_base__vtable* v = &self->private_impl.vtables[i];
     if (v->vtable_name == wuffs_base__io_transformer__vtable_name) {
       const wuffs_base__io_transformer__func_ptrs* func_ptrs =
           (const wuffs_base__io_transformer__func_ptrs*)(v->function_pointers);
@@ -22558,7 +22482,6 @@ wuffs_base__io_transformer__transform_io(
     } else if (v->vtable_name == NULL) {
       break;
     }
-    v++;
   }
 
   return wuffs_base__make_status(wuffs_base__error__bad_vtable);
@@ -22576,9 +22499,9 @@ wuffs_base__io_transformer__workbuf_len(
     return wuffs_base__utility__empty_range_ii_u64();
   }
 
-  const wuffs_base__vtable* v = &self->private_impl.first_vtable;
   int i;
-  for (i = 0; i < 63; i++) {
+  for (i = 0; i < 2; i++) {
+    const wuffs_base__vtable* v = &self->private_impl.vtables[i];
     if (v->vtable_name == wuffs_base__io_transformer__vtable_name) {
       const wuffs_base__io_transformer__func_ptrs* func_ptrs =
           (const wuffs_base__io_transformer__func_ptrs*)(v->function_pointers);
@@ -22586,7 +22509,6 @@ wuffs_base__io_transformer__workbuf_len(
     } else if (v->vtable_name == NULL) {
       break;
     }
-    v++;
   }
 
   return wuffs_base__utility__empty_range_ii_u64();
@@ -22611,9 +22533,9 @@ wuffs_base__token_decoder__decode_tokens(
             : wuffs_base__error__initialize_not_called);
   }
 
-  const wuffs_base__vtable* v = &self->private_impl.first_vtable;
   int i;
-  for (i = 0; i < 63; i++) {
+  for (i = 0; i < 2; i++) {
+    const wuffs_base__vtable* v = &self->private_impl.vtables[i];
     if (v->vtable_name == wuffs_base__token_decoder__vtable_name) {
       const wuffs_base__token_decoder__func_ptrs* func_ptrs =
           (const wuffs_base__token_decoder__func_ptrs*)(v->function_pointers);
@@ -22621,7 +22543,6 @@ wuffs_base__token_decoder__decode_tokens(
     } else if (v->vtable_name == NULL) {
       break;
     }
-    v++;
   }
 
   return wuffs_base__make_status(wuffs_base__error__bad_vtable);
@@ -22640,9 +22561,9 @@ wuffs_base__token_decoder__get_quirk(
     return 0;
   }
 
-  const wuffs_base__vtable* v = &self->private_impl.first_vtable;
   int i;
-  for (i = 0; i < 63; i++) {
+  for (i = 0; i < 2; i++) {
+    const wuffs_base__vtable* v = &self->private_impl.vtables[i];
     if (v->vtable_name == wuffs_base__token_decoder__vtable_name) {
       const wuffs_base__token_decoder__func_ptrs* func_ptrs =
           (const wuffs_base__token_decoder__func_ptrs*)(v->function_pointers);
@@ -22650,7 +22571,6 @@ wuffs_base__token_decoder__get_quirk(
     } else if (v->vtable_name == NULL) {
       break;
     }
-    v++;
   }
 
   return 0;
@@ -22669,9 +22589,9 @@ wuffs_base__token_decoder__get_quirk_u64(
     return 0;
   }
 
-  const wuffs_base__vtable* v = &self->private_impl.first_vtable;
   int i;
-  for (i = 0; i < 63; i++) {
+  for (i = 0; i < 2; i++) {
+    const wuffs_base__vtable* v = &self->private_impl.vtables[i];
     if (v->vtable_name == wuffs_base__token_decoder__vtable_name) {
       const wuffs_base__token_decoder__func_ptrs* func_ptrs =
           (const wuffs_base__token_decoder__func_ptrs*)(v->function_pointers);
@@ -22679,7 +22599,6 @@ wuffs_base__token_decoder__get_quirk_u64(
     } else if (v->vtable_name == NULL) {
       break;
     }
-    v++;
   }
 
   return 0;
@@ -22701,9 +22620,9 @@ wuffs_base__token_decoder__set_quirk(
             : wuffs_base__error__initialize_not_called);
   }
 
-  const wuffs_base__vtable* v = &self->private_impl.first_vtable;
   int i;
-  for (i = 0; i < 63; i++) {
+  for (i = 0; i < 2; i++) {
+    const wuffs_base__vtable* v = &self->private_impl.vtables[i];
     if (v->vtable_name == wuffs_base__token_decoder__vtable_name) {
       const wuffs_base__token_decoder__func_ptrs* func_ptrs =
           (const wuffs_base__token_decoder__func_ptrs*)(v->function_pointers);
@@ -22711,7 +22630,6 @@ wuffs_base__token_decoder__set_quirk(
     } else if (v->vtable_name == NULL) {
       break;
     }
-    v++;
   }
 
   return wuffs_base__make_status(wuffs_base__error__bad_vtable);
@@ -22733,9 +22651,9 @@ wuffs_base__token_decoder__set_quirk_bytes(
             : wuffs_base__error__initialize_not_called);
   }
 
-  const wuffs_base__vtable* v = &self->private_impl.first_vtable;
   int i;
-  for (i = 0; i < 63; i++) {
+  for (i = 0; i < 2; i++) {
+    const wuffs_base__vtable* v = &self->private_impl.vtables[i];
     if (v->vtable_name == wuffs_base__token_decoder__vtable_name) {
       const wuffs_base__token_decoder__func_ptrs* func_ptrs =
           (const wuffs_base__token_decoder__func_ptrs*)(v->function_pointers);
@@ -22743,7 +22661,6 @@ wuffs_base__token_decoder__set_quirk_bytes(
     } else if (v->vtable_name == NULL) {
       break;
     }
-    v++;
   }
 
   return wuffs_base__make_status(wuffs_base__error__bad_vtable);
@@ -22765,9 +22682,9 @@ wuffs_base__token_decoder__set_quirk_u64(
             : wuffs_base__error__initialize_not_called);
   }
 
-  const wuffs_base__vtable* v = &self->private_impl.first_vtable;
   int i;
-  for (i = 0; i < 63; i++) {
+  for (i = 0; i < 2; i++) {
+    const wuffs_base__vtable* v = &self->private_impl.vtables[i];
     if (v->vtable_name == wuffs_base__token_decoder__vtable_name) {
       const wuffs_base__token_decoder__func_ptrs* func_ptrs =
           (const wuffs_base__token_decoder__func_ptrs*)(v->function_pointers);
@@ -22775,7 +22692,6 @@ wuffs_base__token_decoder__set_quirk_u64(
     } else if (v->vtable_name == NULL) {
       break;
     }
-    v++;
   }
 
   return wuffs_base__make_status(wuffs_base__error__bad_vtable);
@@ -22793,9 +22709,9 @@ wuffs_base__token_decoder__workbuf_len(
     return wuffs_base__utility__empty_range_ii_u64();
   }
 
-  const wuffs_base__vtable* v = &self->private_impl.first_vtable;
   int i;
-  for (i = 0; i < 63; i++) {
+  for (i = 0; i < 2; i++) {
+    const wuffs_base__vtable* v = &self->private_impl.vtables[i];
     if (v->vtable_name == wuffs_base__token_decoder__vtable_name) {
       const wuffs_base__token_decoder__func_ptrs* func_ptrs =
           (const wuffs_base__token_decoder__func_ptrs*)(v->function_pointers);
@@ -22803,7 +22719,6 @@ wuffs_base__token_decoder__workbuf_len(
     } else if (v->vtable_name == NULL) {
       break;
     }
-    v++;
   }
 
   return wuffs_base__utility__empty_range_ii_u64();
@@ -38035,9 +37950,9 @@ wuffs_adler32__hasher__initialize(
   self->private_impl.choosy_up = &wuffs_adler32__hasher__up__choosy_default;
 
   self->private_impl.magic = WUFFS_BASE__MAGIC;
-  self->private_impl.vtable_for__wuffs_base__hasher_u32.vtable_name =
+  self->private_impl.vtables[0].vtable_name =
       wuffs_base__hasher_u32__vtable_name;
-  self->private_impl.vtable_for__wuffs_base__hasher_u32.function_pointers =
+  self->private_impl.vtables[0].function_pointers =
       (const void*)(&wuffs_adler32__hasher__func_ptrs_for__wuffs_base__hasher_u32);
   return wuffs_base__make_status(NULL);
 }
@@ -38840,9 +38755,9 @@ wuffs_bmp__decoder__initialize(
   }
 
   self->private_impl.magic = WUFFS_BASE__MAGIC;
-  self->private_impl.vtable_for__wuffs_base__image_decoder.vtable_name =
+  self->private_impl.vtables[0].vtable_name =
       wuffs_base__image_decoder__vtable_name;
-  self->private_impl.vtable_for__wuffs_base__image_decoder.function_pointers =
+  self->private_impl.vtables[0].function_pointers =
       (const void*)(&wuffs_bmp__decoder__func_ptrs_for__wuffs_base__image_decoder);
   return wuffs_base__make_status(NULL);
 }
@@ -41750,9 +41665,9 @@ wuffs_bzip2__decoder__initialize(
   }
 
   self->private_impl.magic = WUFFS_BASE__MAGIC;
-  self->private_impl.vtable_for__wuffs_base__io_transformer.vtable_name =
+  self->private_impl.vtables[0].vtable_name =
       wuffs_base__io_transformer__vtable_name;
-  self->private_impl.vtable_for__wuffs_base__io_transformer.function_pointers =
+  self->private_impl.vtables[0].function_pointers =
       (const void*)(&wuffs_bzip2__decoder__func_ptrs_for__wuffs_base__io_transformer);
   return wuffs_base__make_status(NULL);
 }
@@ -43465,9 +43380,9 @@ wuffs_cbor__decoder__initialize(
   }
 
   self->private_impl.magic = WUFFS_BASE__MAGIC;
-  self->private_impl.vtable_for__wuffs_base__token_decoder.vtable_name =
+  self->private_impl.vtables[0].vtable_name =
       wuffs_base__token_decoder__vtable_name;
-  self->private_impl.vtable_for__wuffs_base__token_decoder.function_pointers =
+  self->private_impl.vtables[0].function_pointers =
       (const void*)(&wuffs_cbor__decoder__func_ptrs_for__wuffs_base__token_decoder);
   return wuffs_base__make_status(NULL);
 }
@@ -44928,9 +44843,9 @@ wuffs_crc32__ieee_hasher__initialize(
   self->private_impl.choosy_up = &wuffs_crc32__ieee_hasher__up__choosy_default;
 
   self->private_impl.magic = WUFFS_BASE__MAGIC;
-  self->private_impl.vtable_for__wuffs_base__hasher_u32.vtable_name =
+  self->private_impl.vtables[0].vtable_name =
       wuffs_base__hasher_u32__vtable_name;
-  self->private_impl.vtable_for__wuffs_base__hasher_u32.function_pointers =
+  self->private_impl.vtables[0].function_pointers =
       (const void*)(&wuffs_crc32__ieee_hasher__func_ptrs_for__wuffs_base__hasher_u32);
   return wuffs_base__make_status(NULL);
 }
@@ -45898,9 +45813,9 @@ wuffs_crc64__ecma_hasher__initialize(
   self->private_impl.choosy_up = &wuffs_crc64__ecma_hasher__up__choosy_default;
 
   self->private_impl.magic = WUFFS_BASE__MAGIC;
-  self->private_impl.vtable_for__wuffs_base__hasher_u64.vtable_name =
+  self->private_impl.vtables[0].vtable_name =
       wuffs_base__hasher_u64__vtable_name;
-  self->private_impl.vtable_for__wuffs_base__hasher_u64.function_pointers =
+  self->private_impl.vtables[0].function_pointers =
       (const void*)(&wuffs_crc64__ecma_hasher__func_ptrs_for__wuffs_base__hasher_u64);
   return wuffs_base__make_status(NULL);
 }
@@ -46584,9 +46499,9 @@ wuffs_deflate__decoder__initialize(
   self->private_impl.choosy_decode_huffman_fast64 = &wuffs_deflate__decoder__decode_huffman_fast64__choosy_default;
 
   self->private_impl.magic = WUFFS_BASE__MAGIC;
-  self->private_impl.vtable_for__wuffs_base__io_transformer.vtable_name =
+  self->private_impl.vtables[0].vtable_name =
       wuffs_base__io_transformer__vtable_name;
-  self->private_impl.vtable_for__wuffs_base__io_transformer.function_pointers =
+  self->private_impl.vtables[0].function_pointers =
       (const void*)(&wuffs_deflate__decoder__func_ptrs_for__wuffs_base__io_transformer);
   return wuffs_base__make_status(NULL);
 }
@@ -49379,9 +49294,9 @@ wuffs_etc2__decoder__initialize(
   self->private_impl.choosy_from_colors_to_buffer = &wuffs_etc2__decoder__from_colors_to_buffer__choosy_default;
 
   self->private_impl.magic = WUFFS_BASE__MAGIC;
-  self->private_impl.vtable_for__wuffs_base__image_decoder.vtable_name =
+  self->private_impl.vtables[0].vtable_name =
       wuffs_base__image_decoder__vtable_name;
-  self->private_impl.vtable_for__wuffs_base__image_decoder.function_pointers =
+  self->private_impl.vtables[0].function_pointers =
       (const void*)(&wuffs_etc2__decoder__func_ptrs_for__wuffs_base__image_decoder);
   return wuffs_base__make_status(NULL);
 }
@@ -51584,9 +51499,9 @@ wuffs_gif__decoder__initialize(
   }
 
   self->private_impl.magic = WUFFS_BASE__MAGIC;
-  self->private_impl.vtable_for__wuffs_base__image_decoder.vtable_name =
+  self->private_impl.vtables[0].vtable_name =
       wuffs_base__image_decoder__vtable_name;
-  self->private_impl.vtable_for__wuffs_base__image_decoder.function_pointers =
+  self->private_impl.vtables[0].function_pointers =
       (const void*)(&wuffs_gif__decoder__func_ptrs_for__wuffs_base__image_decoder);
   return wuffs_base__make_status(NULL);
 }
@@ -54632,9 +54547,9 @@ wuffs_gzip__decoder__initialize(
     }
   }
   self->private_impl.magic = WUFFS_BASE__MAGIC;
-  self->private_impl.vtable_for__wuffs_base__io_transformer.vtable_name =
+  self->private_impl.vtables[0].vtable_name =
       wuffs_base__io_transformer__vtable_name;
-  self->private_impl.vtable_for__wuffs_base__io_transformer.function_pointers =
+  self->private_impl.vtables[0].function_pointers =
       (const void*)(&wuffs_gzip__decoder__func_ptrs_for__wuffs_base__io_transformer);
   return wuffs_base__make_status(NULL);
 }
@@ -55806,9 +55721,9 @@ wuffs_handsum__decoder__initialize(
   }
 
   self->private_impl.magic = WUFFS_BASE__MAGIC;
-  self->private_impl.vtable_for__wuffs_base__image_decoder.vtable_name =
+  self->private_impl.vtables[0].vtable_name =
       wuffs_base__image_decoder__vtable_name;
-  self->private_impl.vtable_for__wuffs_base__image_decoder.function_pointers =
+  self->private_impl.vtables[0].function_pointers =
       (const void*)(&wuffs_handsum__decoder__func_ptrs_for__wuffs_base__image_decoder);
   return wuffs_base__make_status(NULL);
 }
@@ -58212,9 +58127,9 @@ wuffs_jpeg__decoder__initialize(
   self->private_impl.choosy_decode_mcu = &wuffs_jpeg__decoder__decode_mcu__choosy_default;
 
   self->private_impl.magic = WUFFS_BASE__MAGIC;
-  self->private_impl.vtable_for__wuffs_base__image_decoder.vtable_name =
+  self->private_impl.vtables[0].vtable_name =
       wuffs_base__image_decoder__vtable_name;
-  self->private_impl.vtable_for__wuffs_base__image_decoder.function_pointers =
+  self->private_impl.vtables[0].function_pointers =
       (const void*)(&wuffs_jpeg__decoder__func_ptrs_for__wuffs_base__image_decoder);
   return wuffs_base__make_status(NULL);
 }
@@ -64833,9 +64748,9 @@ wuffs_json__decoder__initialize(
   }
 
   self->private_impl.magic = WUFFS_BASE__MAGIC;
-  self->private_impl.vtable_for__wuffs_base__token_decoder.vtable_name =
+  self->private_impl.vtables[0].vtable_name =
       wuffs_base__token_decoder__vtable_name;
-  self->private_impl.vtable_for__wuffs_base__token_decoder.function_pointers =
+  self->private_impl.vtables[0].function_pointers =
       (const void*)(&wuffs_json__decoder__func_ptrs_for__wuffs_base__token_decoder);
   return wuffs_base__make_status(NULL);
 }
@@ -67026,9 +66941,9 @@ wuffs_lzma__decoder__initialize(
   }
 
   self->private_impl.magic = WUFFS_BASE__MAGIC;
-  self->private_impl.vtable_for__wuffs_base__io_transformer.vtable_name =
+  self->private_impl.vtables[0].vtable_name =
       wuffs_base__io_transformer__vtable_name;
-  self->private_impl.vtable_for__wuffs_base__io_transformer.function_pointers =
+  self->private_impl.vtables[0].function_pointers =
       (const void*)(&wuffs_lzma__decoder__func_ptrs_for__wuffs_base__io_transformer);
   return wuffs_base__make_status(NULL);
 }
@@ -70352,9 +70267,9 @@ wuffs_lzip__decoder__initialize(
     }
   }
   self->private_impl.magic = WUFFS_BASE__MAGIC;
-  self->private_impl.vtable_for__wuffs_base__io_transformer.vtable_name =
+  self->private_impl.vtables[0].vtable_name =
       wuffs_base__io_transformer__vtable_name;
-  self->private_impl.vtable_for__wuffs_base__io_transformer.function_pointers =
+  self->private_impl.vtables[0].function_pointers =
       (const void*)(&wuffs_lzip__decoder__func_ptrs_for__wuffs_base__io_transformer);
   return wuffs_base__make_status(NULL);
 }
@@ -71036,9 +70951,9 @@ wuffs_lzw__decoder__initialize(
   }
 
   self->private_impl.magic = WUFFS_BASE__MAGIC;
-  self->private_impl.vtable_for__wuffs_base__io_transformer.vtable_name =
+  self->private_impl.vtables[0].vtable_name =
       wuffs_base__io_transformer__vtable_name;
-  self->private_impl.vtable_for__wuffs_base__io_transformer.function_pointers =
+  self->private_impl.vtables[0].function_pointers =
       (const void*)(&wuffs_lzw__decoder__func_ptrs_for__wuffs_base__io_transformer);
   return wuffs_base__make_status(NULL);
 }
@@ -71832,9 +71747,9 @@ wuffs_netpbm__decoder__initialize(
   }
 
   self->private_impl.magic = WUFFS_BASE__MAGIC;
-  self->private_impl.vtable_for__wuffs_base__image_decoder.vtable_name =
+  self->private_impl.vtables[0].vtable_name =
       wuffs_base__image_decoder__vtable_name;
-  self->private_impl.vtable_for__wuffs_base__image_decoder.function_pointers =
+  self->private_impl.vtables[0].function_pointers =
       (const void*)(&wuffs_netpbm__decoder__func_ptrs_for__wuffs_base__image_decoder);
   return wuffs_base__make_status(NULL);
 }
@@ -73295,9 +73210,9 @@ wuffs_nie__decoder__initialize(
   }
 
   self->private_impl.magic = WUFFS_BASE__MAGIC;
-  self->private_impl.vtable_for__wuffs_base__image_decoder.vtable_name =
+  self->private_impl.vtables[0].vtable_name =
       wuffs_base__image_decoder__vtable_name;
-  self->private_impl.vtable_for__wuffs_base__image_decoder.function_pointers =
+  self->private_impl.vtables[0].function_pointers =
       (const void*)(&wuffs_nie__decoder__func_ptrs_for__wuffs_base__image_decoder);
   return wuffs_base__make_status(NULL);
 }
@@ -74857,9 +74772,9 @@ wuffs_zlib__decoder__initialize(
     }
   }
   self->private_impl.magic = WUFFS_BASE__MAGIC;
-  self->private_impl.vtable_for__wuffs_base__io_transformer.vtable_name =
+  self->private_impl.vtables[0].vtable_name =
       wuffs_base__io_transformer__vtable_name;
-  self->private_impl.vtable_for__wuffs_base__io_transformer.function_pointers =
+  self->private_impl.vtables[0].function_pointers =
       (const void*)(&wuffs_zlib__decoder__func_ptrs_for__wuffs_base__io_transformer);
   return wuffs_base__make_status(NULL);
 }
@@ -76037,9 +75952,9 @@ wuffs_png__decoder__initialize(
     }
   }
   self->private_impl.magic = WUFFS_BASE__MAGIC;
-  self->private_impl.vtable_for__wuffs_base__image_decoder.vtable_name =
+  self->private_impl.vtables[0].vtable_name =
       wuffs_base__image_decoder__vtable_name;
-  self->private_impl.vtable_for__wuffs_base__image_decoder.function_pointers =
+  self->private_impl.vtables[0].function_pointers =
       (const void*)(&wuffs_png__decoder__func_ptrs_for__wuffs_base__image_decoder);
   return wuffs_base__make_status(NULL);
 }
@@ -82612,9 +82527,9 @@ wuffs_qoi__decoder__initialize(
   }
 
   self->private_impl.magic = WUFFS_BASE__MAGIC;
-  self->private_impl.vtable_for__wuffs_base__image_decoder.vtable_name =
+  self->private_impl.vtables[0].vtable_name =
       wuffs_base__image_decoder__vtable_name;
-  self->private_impl.vtable_for__wuffs_base__image_decoder.function_pointers =
+  self->private_impl.vtables[0].function_pointers =
       (const void*)(&wuffs_qoi__decoder__func_ptrs_for__wuffs_base__image_decoder);
   return wuffs_base__make_status(NULL);
 }
@@ -83989,9 +83904,9 @@ wuffs_sha256__hasher__initialize(
   }
 
   self->private_impl.magic = WUFFS_BASE__MAGIC;
-  self->private_impl.vtable_for__wuffs_base__hasher_bitvec256.vtable_name =
+  self->private_impl.vtables[0].vtable_name =
       wuffs_base__hasher_bitvec256__vtable_name;
-  self->private_impl.vtable_for__wuffs_base__hasher_bitvec256.function_pointers =
+  self->private_impl.vtables[0].function_pointers =
       (const void*)(&wuffs_sha256__hasher__func_ptrs_for__wuffs_base__hasher_bitvec256);
   return wuffs_base__make_status(NULL);
 }
@@ -84821,9 +84736,9 @@ wuffs_targa__decoder__initialize(
   }
 
   self->private_impl.magic = WUFFS_BASE__MAGIC;
-  self->private_impl.vtable_for__wuffs_base__image_decoder.vtable_name =
+  self->private_impl.vtables[0].vtable_name =
       wuffs_base__image_decoder__vtable_name;
-  self->private_impl.vtable_for__wuffs_base__image_decoder.function_pointers =
+  self->private_impl.vtables[0].function_pointers =
       (const void*)(&wuffs_targa__decoder__func_ptrs_for__wuffs_base__image_decoder);
   return wuffs_base__make_status(NULL);
 }
@@ -86851,9 +86766,9 @@ wuffs_thumbhash__decoder__initialize(
   }
 
   self->private_impl.magic = WUFFS_BASE__MAGIC;
-  self->private_impl.vtable_for__wuffs_base__image_decoder.vtable_name =
+  self->private_impl.vtables[0].vtable_name =
       wuffs_base__image_decoder__vtable_name;
-  self->private_impl.vtable_for__wuffs_base__image_decoder.function_pointers =
+  self->private_impl.vtables[0].function_pointers =
       (const void*)(&wuffs_thumbhash__decoder__func_ptrs_for__wuffs_base__image_decoder);
   return wuffs_base__make_status(NULL);
 }
@@ -89569,9 +89484,9 @@ wuffs_vp8__decoder__initialize(
   }
 
   self->private_impl.magic = WUFFS_BASE__MAGIC;
-  self->private_impl.vtable_for__wuffs_base__image_decoder.vtable_name =
+  self->private_impl.vtables[0].vtable_name =
       wuffs_base__image_decoder__vtable_name;
-  self->private_impl.vtable_for__wuffs_base__image_decoder.function_pointers =
+  self->private_impl.vtables[0].function_pointers =
       (const void*)(&wuffs_vp8__decoder__func_ptrs_for__wuffs_base__image_decoder);
   return wuffs_base__make_status(NULL);
 }
@@ -93753,9 +93668,9 @@ wuffs_wbmp__decoder__initialize(
   }
 
   self->private_impl.magic = WUFFS_BASE__MAGIC;
-  self->private_impl.vtable_for__wuffs_base__image_decoder.vtable_name =
+  self->private_impl.vtables[0].vtable_name =
       wuffs_base__image_decoder__vtable_name;
-  self->private_impl.vtable_for__wuffs_base__image_decoder.function_pointers =
+  self->private_impl.vtables[0].function_pointers =
       (const void*)(&wuffs_wbmp__decoder__func_ptrs_for__wuffs_base__image_decoder);
   return wuffs_base__make_status(NULL);
 }
@@ -95154,9 +95069,9 @@ wuffs_webp__decoder__initialize(
     }
   }
   self->private_impl.magic = WUFFS_BASE__MAGIC;
-  self->private_impl.vtable_for__wuffs_base__image_decoder.vtable_name =
+  self->private_impl.vtables[0].vtable_name =
       wuffs_base__image_decoder__vtable_name;
-  self->private_impl.vtable_for__wuffs_base__image_decoder.function_pointers =
+  self->private_impl.vtables[0].function_pointers =
       (const void*)(&wuffs_webp__decoder__func_ptrs_for__wuffs_base__image_decoder);
   return wuffs_base__make_status(NULL);
 }
@@ -99906,9 +99821,9 @@ wuffs_xxhash32__hasher__initialize(
   }
 
   self->private_impl.magic = WUFFS_BASE__MAGIC;
-  self->private_impl.vtable_for__wuffs_base__hasher_u32.vtable_name =
+  self->private_impl.vtables[0].vtable_name =
       wuffs_base__hasher_u32__vtable_name;
-  self->private_impl.vtable_for__wuffs_base__hasher_u32.function_pointers =
+  self->private_impl.vtables[0].function_pointers =
       (const void*)(&wuffs_xxhash32__hasher__func_ptrs_for__wuffs_base__hasher_u32);
   return wuffs_base__make_status(NULL);
 }
@@ -100454,9 +100369,9 @@ wuffs_xxhash64__hasher__initialize(
   }
 
   self->private_impl.magic = WUFFS_BASE__MAGIC;
-  self->private_impl.vtable_for__wuffs_base__hasher_u64.vtable_name =
+  self->private_impl.vtables[0].vtable_name =
       wuffs_base__hasher_u64__vtable_name;
-  self->private_impl.vtable_for__wuffs_base__hasher_u64.function_pointers =
+  self->private_impl.vtables[0].function_pointers =
       (const void*)(&wuffs_xxhash64__hasher__func_ptrs_for__wuffs_base__hasher_u64);
   return wuffs_base__make_status(NULL);
 }
@@ -101230,9 +101145,9 @@ wuffs_xz__decoder__initialize(
     }
   }
   self->private_impl.magic = WUFFS_BASE__MAGIC;
-  self->private_impl.vtable_for__wuffs_base__io_transformer.vtable_name =
+  self->private_impl.vtables[0].vtable_name =
       wuffs_base__io_transformer__vtable_name;
-  self->private_impl.vtable_for__wuffs_base__io_transformer.function_pointers =
+  self->private_impl.vtables[0].function_pointers =
       (const void*)(&wuffs_xz__decoder__func_ptrs_for__wuffs_base__io_transformer);
   return wuffs_base__make_status(NULL);
 }

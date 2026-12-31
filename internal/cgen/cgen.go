@@ -488,7 +488,7 @@ func insertInterfaceDeclarations(buf *buffer) error {
 		buf.writes("  struct {\n")
 		buf.writes("    uint32_t magic;\n")
 		buf.writes("    uint32_t active_coroutine;\n")
-		buf.writes("    wuffs_base__vtable first_vtable;\n")
+		buf.printf("    wuffs_base__vtable vtables[%d];\n", a.MaxInclImplements)
 		buf.writes("  } private_impl;\n\n")
 
 		buf.writes("#ifdef __cplusplus\n")
@@ -554,9 +554,10 @@ func insertInterfaceDefinitions(buf *buffer) error {
 				return err
 			}
 
-			buf.writes("\n  const wuffs_base__vtable* v = &self->private_impl.first_vtable;\n")
+			buf.writes("\n")
 			buf.writes("  int i;\n")
-			buf.printf("  for (i = 0; i < %d; i++) {\n", a.MaxImplements)
+			buf.printf("  for (i = 0; i < %d; i++) {\n", a.MaxInclImplements)
+			buf.writes("    const wuffs_base__vtable* v = &self->private_impl.vtables[i];\n")
 			buf.printf("    if (v->vtable_name == wuffs_base__%s__vtable_name) {\n", n)
 			buf.printf("      const wuffs_base__%s__func_ptrs* func_ptrs =\n"+
 				"          (const wuffs_base__%s__func_ptrs*)(v->function_pointers);\n", n, n)
@@ -570,7 +571,6 @@ func insertInterfaceDefinitions(buf *buffer) error {
 			buf.writes("    } else if (v->vtable_name == NULL) {\n")
 			buf.writes("      break;\n")
 			buf.writes("    }\n")
-			buf.writes("    v++;\n")
 			buf.writes("  }\n\n")
 
 			buf.writes("  return ")
@@ -1132,12 +1132,7 @@ func (g *gen) writeStructPrivateImpl(b *buffer, n *a.Struct) error {
 	if n.Classy() {
 		b.writes("uint32_t magic;\n")
 		b.writes("uint32_t active_coroutine;\n")
-		for _, impl := range n.Implements() {
-			qid := impl.AsTypeExpr().QID()
-			b.printf("wuffs_base__vtable vtable_for__wuffs_%s__%s;\n",
-				qid[0].Str(g.tm), qid[1].Str(g.tm))
-		}
-		b.writes("wuffs_base__vtable null_vtable;\n")
+		b.printf("wuffs_base__vtable vtables[%d];\n", a.MaxInclImplements)
 		b.writes("\n")
 	}
 
@@ -1583,14 +1578,14 @@ func (g *gen) writeInitializerImpl(b *buffer, n *a.Struct) error {
 	}
 
 	b.writes("self->private_impl.magic = WUFFS_BASE__MAGIC;\n")
-	for _, impl := range n.Implements() {
+	for i, impl := range n.Implements() {
 		qid := impl.AsTypeExpr().QID()
 		iName := fmt.Sprintf("wuffs_%s__%s", qid[0].Str(g.tm), qid[1].Str(g.tm))
-		b.printf("self->private_impl.vtable_for__%s.vtable_name =\n"+
-			"%s__vtable_name;\n", iName, iName)
-		b.printf("self->private_impl.vtable_for__%s.function_pointers =\n"+
+		b.printf("self->private_impl.vtables[%d].vtable_name =\n"+
+			"%s__vtable_name;\n", i, iName)
+		b.printf("self->private_impl.vtables[%d].function_pointers =\n"+
 			"(const void*)(&%s%s__func_ptrs_for__%s);\n",
-			iName, g.pkgPrefix, n.QID().Str(g.tm), iName)
+			i, g.pkgPrefix, n.QID().Str(g.tm), iName)
 	}
 	b.writes("return wuffs_base__make_status(NULL);\n")
 	b.writes("}\n\n")
