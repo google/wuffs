@@ -185,6 +185,19 @@ pri func decoder.decode_huffman_fast64!(dst: base.io_writer, src: base.io_reader
         bits >>= table_entry_n_bits
         n_bits ~mod-= table_entry_n_bits
 
+        // A back-reference cannot reach back before the start of this DEFLATE
+        // stream, but args.dst.history_length() is not that bound: args.dst can
+        // already hold bytes that this decoder did not write, either the
+        // caller's own data or a previous stream's output when a container
+        // decodes concatenated streams (e.g. gzip.QUIRK_DECODE_CONCATENATED_
+        // STREAMS) into the one buffer. This decoder's own output is what is in
+        // this.history plus what is in args.dst past
+        // this.transformed_history_count.
+        if ((dist_minus_1 + 1) as base.u64) > ((this.history_index as base.u64) ~sat+
+                (args.dst.position() ~sat- this.transformed_history_count)) {
+            return "#bad distance"
+        }
+
         // The "while true { etc; break }" is a redundant version of "etc", but
         // its presence minimizes the diff between decode_huffman_fastxx and
         // decode_huffman_slow.
