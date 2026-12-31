@@ -69204,13 +69204,35 @@ wuffs_lzma__decoder__transform_io(
     while (true) {
       v_mark = ((uint64_t)(iop_a_dst - io0_a_dst));
       {
+        uint8_t* o_0_io0_a_dst = io0_a_dst;
+        uint8_t* o_0_io1_a_dst = io1_a_dst;
+        io0_a_dst = iop_a_dst;
+        io1_a_dst = iop_a_dst;
+        wuffs_base__io_buffer o_0_a_dst;
         if (a_dst) {
-          a_dst->meta.wi = ((size_t)(iop_a_dst - a_dst->data.ptr));
+          memcpy(&o_0_a_dst, a_dst, sizeof(*a_dst));
+          size_t wi0 = a_dst->meta.wi;
+          a_dst->data.ptr += wi0;
+          a_dst->data.len -= wi0;
+          a_dst->meta.ri = 0;
+          a_dst->meta.wi = 0;
+          a_dst->meta.pos = wuffs_base__u64__sat_add(a_dst->meta.pos, wi0);
         }
-        wuffs_base__status t_0 = wuffs_lzma__decoder__do_transform_io(self, a_dst, a_src, a_workbuf);
-        v_dti_status = t_0;
+        {
+          if (a_dst) {
+            a_dst->meta.wi = ((size_t)(iop_a_dst - a_dst->data.ptr));
+          }
+          wuffs_base__status t_0 = wuffs_lzma__decoder__do_transform_io(self, a_dst, a_src, a_workbuf);
+          v_dti_status = t_0;
+          if (a_dst) {
+            iop_a_dst = a_dst->data.ptr + a_dst->meta.wi;
+          }
+        }
         if (a_dst) {
-          iop_a_dst = a_dst->data.ptr + a_dst->meta.wi;
+          memcpy(a_dst, &o_0_a_dst, sizeof(*a_dst));
+          a_dst->meta.wi = ((size_t)(iop_a_dst - a_dst->data.ptr));
+          io0_a_dst = o_0_io0_a_dst;
+          io1_a_dst = o_0_io1_a_dst;
         }
       }
       if ( ! wuffs_base__status__is_suspension(&v_dti_status)) {
