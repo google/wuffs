@@ -221,7 +221,7 @@ pri func decoder.calculate_loop_filters!() {
             level = this.filt_level as base.u32
             if not this.seg_enabled {
                 // No-op.
-            } else if not this.filt_deltas_enabled {
+            } else if this.seg_absolute {
                 level = this.util.sign_extend_convert_u8_u32(a: this.seg_strengths[seg])
             } else {
                 // The (level as base.u32) is redundant, equivalent to level, but
@@ -240,7 +240,7 @@ pri func decoder.calculate_loop_filters!() {
                 }
             }
 
-            if level >= 0x8000_0000 {
+            if (level == 0) or (level >= 0x8000_0000) {
                 this.loop_filters[(2 * seg) + inner] = 0
                 inner += 1
                 continue
@@ -256,7 +256,7 @@ pri func decoder.calculate_loop_filters!() {
                 } else {
                     ilevel >>= 2
                 }
-                ilevel = ilevel.max(no_less_than: (9 - this.filt_sharpness) as base.u32)
+                ilevel = ilevel.min(no_more_than: (9 - this.filt_sharpness) as base.u32)
             }
             if (ilevel < 1) or (0x8000_0000 <= ilevel) {
                 ilevel = 1

@@ -127,6 +127,150 @@ initialize_decoder_test_state(wuffs_vp8__decoder* dec) {
 }
 
 const char*  //
+test_wuffs_vp8_decode_calculate_loop_filters() {
+  CHECK_FOCUS(__func__);
+
+  // The want values come from libwebp's PrecomputeFilterStrengths function,
+  // also ported to Go as golang.org/x/image/vp8's computeFilterParams. Each
+  // wants array holds the four segments' outer and inner filter parameters.
+  struct {
+    uint8_t filt_level;
+    uint8_t filt_sharpness;
+    bool seg_enabled;
+    bool seg_absolute;
+    bool filt_deltas_enabled;
+    uint8_t seg_strengths[4];
+    uint8_t filt_deltas[2];
+    uint32_t wants[8];
+  } test_cases[] = {
+      {
+          // Segmentation disabled, sharpness 0.
+          .filt_level = 20,
+          .filt_sharpness = 0,
+          .seg_enabled = false,
+          .seg_absolute = false,
+          .filt_deltas_enabled = false,
+          .seg_strengths = {0x00, 0x00, 0x00, 0x00},
+          .filt_deltas = {0x00, 0x00},
+          .wants = {0x0001143C, 0x8001143C, 0x0001143C, 0x8001143C, 0x0001143C,
+                    0x8001143C, 0x0001143C, 0x8001143C},
+      },
+      {
+          // Segmentation disabled, sharpness 2 ("cwebp -sharpness 2").
+          .filt_level = 20,
+          .filt_sharpness = 2,
+          .seg_enabled = false,
+          .seg_absolute = false,
+          .filt_deltas_enabled = false,
+          .seg_strengths = {0x00, 0x00, 0x00, 0x00},
+          .filt_deltas = {0x00, 0x00},
+          .wants = {0x0001072F, 0x8001072F, 0x0001072F, 0x8001072F, 0x0001072F,
+                    0x8001072F, 0x0001072F, 0x8001072F},
+      },
+      {
+          // Segmentation disabled, sharpness 1, maximum level.
+          .filt_level = 63,
+          .filt_sharpness = 1,
+          .seg_enabled = false,
+          .seg_absolute = false,
+          .filt_deltas_enabled = false,
+          .seg_strengths = {0x00, 0x00, 0x00, 0x00},
+          .filt_deltas = {0x00, 0x00},
+          .wants = {0x00020886, 0x80020886, 0x00020886, 0x80020886, 0x00020886,
+                    0x80020886, 0x00020886, 0x80020886},
+      },
+      {
+          // Ditto, but sharpness 7.
+          .filt_level = 63,
+          .filt_sharpness = 7,
+          .seg_enabled = false,
+          .seg_absolute = false,
+          .filt_deltas_enabled = false,
+          .seg_strengths = {0x00, 0x00, 0x00, 0x00},
+          .filt_deltas = {0x00, 0x00},
+          .wants = {0x00020280, 0x80020280, 0x00020280, 0x80020280, 0x00020280,
+                    0x80020280, 0x00020280, 0x80020280},
+      },
+      {
+          // Absolute per-segment strengths, like libwebp's encoder emits. The
+          // fourth segment's zero strength means no filtering.
+          .filt_level = 11,
+          .filt_sharpness = 0,
+          .seg_enabled = true,
+          .seg_absolute = true,
+          .filt_deltas_enabled = false,
+          .seg_strengths = {0x0B, 0x06, 0x04, 0x00},
+          .filt_deltas = {0x00, 0x00},
+          .wants = {0x00000B21, 0x80000B21, 0x00000612, 0x80000612, 0x0000040C,
+                    0x8000040C, 0x00000000, 0x00000000},
+      },
+      {
+          // Relative per-segment strengths.
+          .filt_level = 20,
+          .filt_sharpness = 0,
+          .seg_enabled = true,
+          .seg_absolute = false,
+          .filt_deltas_enabled = false,
+          .seg_strengths = {0x05, 0x0A, 0xFB, 0x00},
+          .filt_deltas = {0x00, 0x00},
+          .wants = {0x0001194B, 0x8001194B, 0x00011E5A, 0x80011E5A, 0x00010F2D,
+                    0x80010F2D, 0x0001143C, 0x8001143C},
+      },
+      {
+          // Absolute per-segment strengths and loop filter deltas.
+          .filt_level = 20,
+          .filt_sharpness = 0,
+          .seg_enabled = true,
+          .seg_absolute = true,
+          .filt_deltas_enabled = true,
+          .seg_strengths = {0x05, 0x0A, 0x00, 0x3F},
+          .filt_deltas = {0x02, 0x03},
+          .wants = {0x00000715, 0x80000A1E, 0x00000C24, 0x80010F2D, 0x00000206,
+                    0x8000050F, 0x00023FBD, 0x80023FBD},
+      },
+      {
+          // Relative per-segment strengths and negative loop filter deltas.
+          .filt_level = 20,
+          .filt_sharpness = 3,
+          .seg_enabled = true,
+          .seg_absolute = false,
+          .filt_deltas_enabled = true,
+          .seg_strengths = {0x05, 0xF6, 0x00, 0x28},
+          .filt_deltas = {0xF8, 0xFC},
+          .wants = {0x00010628, 0x80000620, 0x00000105, 0x00000000, 0x0000061E,
+                    0x80000414, 0x0002066E, 0x80020666},
+      },
+  };
+
+  for (size_t tc = 0; tc < WUFFS_TESTLIB_ARRAY_SIZE(test_cases); tc++) {
+    wuffs_vp8__decoder dec = {0};
+    dec.private_impl.f_filt_level = test_cases[tc].filt_level;
+    dec.private_impl.f_filt_sharpness = test_cases[tc].filt_sharpness;
+    dec.private_impl.f_seg_enabled = test_cases[tc].seg_enabled;
+    dec.private_impl.f_seg_absolute = test_cases[tc].seg_absolute;
+    dec.private_impl.f_filt_deltas_enabled = test_cases[tc].filt_deltas_enabled;
+    for (int i = 0; i < 4; i++) {
+      dec.private_impl.f_seg_strengths[i] = test_cases[tc].seg_strengths[i];
+    }
+    dec.private_impl.f_filt_deltas[0][0] = test_cases[tc].filt_deltas[0];
+    dec.private_impl.f_filt_deltas[1][0] = test_cases[tc].filt_deltas[1];
+
+    wuffs_vp8__decoder__calculate_loop_filters(&dec);
+
+    for (int i = 0; i < 8; i++) {
+      uint32_t have = dec.private_impl.f_loop_filters[i];
+      uint32_t want = test_cases[tc].wants[i];
+      if (have != want) {
+        RETURN_FAIL("tc=%zu, seg=%d, inner=%d: have 0x%08" PRIX32
+                    ", want 0x%08" PRIX32,
+                    tc, i >> 1, i & 1, have, want);
+      }
+    }
+  }
+  return NULL;
+}
+
+const char*  //
 test_wuffs_vp8_decode_inverse_dct_full() {
   CHECK_FOCUS(__func__);
 
@@ -476,6 +620,7 @@ test_wuffs_vp8_decode_predict_y4() {
 
 proc g_tests[] = {
 
+    test_wuffs_vp8_decode_calculate_loop_filters,
     test_wuffs_vp8_decode_inverse_dct_full,
     test_wuffs_vp8_decode_inverse_wht,
     test_wuffs_vp8_decode_predict_uv8,
