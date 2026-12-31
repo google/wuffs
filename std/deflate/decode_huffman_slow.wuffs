@@ -197,6 +197,14 @@ pri func decoder.decode_huffman_slow?(dst: base.io_writer, src: base.io_reader) 
             n_bits -= table_entry_n_bits
         }
 
+        // A back-reference must not reach before the start of this DEFLATE
+        // stream (see the initial_dst_position field comment).
+        if ((dist_minus_1 + 1) as base.u64) >
+                ((this.initial_history_length as base.u64) ~mod+
+                (args.dst.position() ~mod- this.initial_dst_position)) {
+            return "#bad distance"
+        }
+
         while.inner true {
             // Copy from this.history.
             if ((dist_minus_1 + 1) as base.u64) > args.dst.history_length() {

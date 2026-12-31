@@ -365,6 +365,118 @@ test_wuffs_gzip_decode_concatenated_streams(void) {
 }
 
 const char*  //
+test_wuffs_gzip_decode_concatenated_streams_bad_distance(void) {
+  CHECK_FOCUS(__func__);
+
+  for (int q = 0; q < 2; q++) {
+    wuffs_gzip__decoder dec;
+    CHECK_STATUS("initialize",
+                 wuffs_gzip__decoder__initialize(
+                     &dec, sizeof dec, WUFFS_VERSION,
+                     WUFFS_INITIALIZE__LEAVE_INTERNAL_BUFFERS_UNINITIALIZED));
+    wuffs_gzip__decoder__set_quirk_u64(
+        &dec, WUFFS_GZIP__QUIRK_DECODE_CONCATENATED_STREAMS, 1);
+
+    // Depending on q, dst is large enough to hold both members' output
+    // (so the first member's output is still in dst's window when the
+    // second member is decoded) or small enough to require compaction.
+    uint8_t dst_arr[512];
+    wuffs_base__io_buffer dst =
+        wuffs_base__ptr_u8__writer(&dst_arr[0], q ? 16 : 512);
+
+    // src_bytes is gzip("A" * 200) followed by a malformed gzip member
+    // that emits "X" and then a length-3 back-reference at distance 100,
+    // reaching into the first member's output. Its CRC and ISIZE match
+    // the "XAAA" that a decoder would wrongly produce. zlib rejects this
+    // with "invalid distance too far back".
+    uint8_t src_bytes[47] = {
+        0x1F, 0x8B, 0x08, 0x00, 0x00, 0x00, 0x00, 0x00, 0x02, 0xFF, 0x73,
+        0x74, 0x1C, 0x1E, 0x00, 0x00, 0x98, 0x3D, 0xBB, 0x28, 0xC8, 0x00,
+        0x00, 0x00, 0x1F, 0x8B, 0x08, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+        0x03, 0x8B, 0x00, 0xDA, 0x01, 0x00, 0xE4, 0x10, 0x1C, 0xB6, 0x04,
+        0x00, 0x00, 0x00,
+    };
+    wuffs_base__io_buffer src =
+        wuffs_base__ptr_u8__reader(src_bytes, sizeof src_bytes, true);
+
+    wuffs_base__status status;
+    while (true) {
+      status =
+          wuffs_gzip__decoder__transform_io(&dec, &dst, &src, g_work_slice_u8);
+      if (status.repr != wuffs_base__suspension__short_write) {
+        break;
+      }
+      dst.meta.ri = dst.meta.wi;
+      wuffs_base__io_buffer__compact(&dst);
+    }
+    if (status.repr != wuffs_deflate__error__bad_distance) {
+      RETURN_FAIL("q=%d: have \"%s\", want \"%s\"", q, status.repr,
+                  wuffs_deflate__error__bad_distance);
+    }
+  }
+
+  return NULL;
+}
+
+const char*  //
+test_wuffs_gzip_decode_concatenated_streams_large_second(void) {
+  CHECK_FOCUS(__func__);
+
+  wuffs_gzip__decoder dec;
+  CHECK_STATUS("initialize",
+               wuffs_gzip__decoder__initialize(
+                   &dec, sizeof dec, WUFFS_VERSION,
+                   WUFFS_INITIALIZE__LEAVE_INTERNAL_BUFFERS_UNINITIALIZED));
+  wuffs_gzip__decoder__set_quirk_u64(
+      &dec, WUFFS_GZIP__QUIRK_DECODE_CONCATENATED_STREAMS, 1);
+
+  // dst is much smaller than the second member's output, so decoding it
+  // suspends and resumes (with dst compaction) many times. The first
+  // member's output is still in dst's window when the second member
+  // starts.
+  uint8_t dst_arr[512];
+  wuffs_base__io_buffer dst = wuffs_base__ptr_u8__writer(&dst_arr[0], 512);
+
+  // src_bytes is gzip("A" * 200) followed by gzip("pattern123" * 2000),
+  // made with Python's gzip module.
+  uint8_t src_bytes[111] = {
+        0x1F, 0x8B, 0x08, 0x00, 0x00, 0x00, 0x00, 0x00, 0x02, 0xFF, 0x73,
+        0x74, 0x1C, 0x1E, 0x00, 0x00, 0x98, 0x3D, 0xBB, 0x28, 0xC8, 0x00,
+        0x00, 0x00, 0x1F, 0x8B, 0x08, 0x00, 0x00, 0x00, 0x00, 0x00, 0x02,
+        0xFF, 0xED, 0xC6, 0xB1, 0x0D, 0x00, 0x20, 0x08, 0x00, 0xB0, 0x9B,
+        0xD4, 0x8B, 0x18, 0x5C, 0x0D, 0x21, 0xFC, 0x1F, 0xCE, 0x70, 0x69,
+        0xA7, 0x66, 0x74, 0xDF, 0x7A, 0x6B, 0x9F, 0x34, 0x33, 0x33, 0x33,
+        0x33, 0x33, 0x33, 0x33, 0x33, 0x33, 0x33, 0x33, 0x33, 0x33, 0x33,
+        0x33, 0x33, 0x33, 0x33, 0x33, 0x33, 0x33, 0x33, 0x33, 0x33, 0x33,
+        0x33, 0x33, 0x33, 0x33, 0x33, 0x33, 0x33, 0x33, 0x33, 0x33, 0x33,
+        0x33, 0xB3, 0x8F, 0x1B, 0x4C, 0x85, 0xF6, 0x71, 0x20, 0x4E, 0x00,
+        0x00,
+  };
+  wuffs_base__io_buffer src =
+      wuffs_base__ptr_u8__reader(src_bytes, sizeof src_bytes, true);
+
+  uint64_t n_decoded = 0;
+  while (true) {
+    wuffs_base__status status =
+        wuffs_gzip__decoder__transform_io(&dec, &dst, &src, g_work_slice_u8);
+    n_decoded += dst.meta.wi - dst.meta.ri;
+    dst.meta.ri = dst.meta.wi;
+    wuffs_base__io_buffer__compact(&dst);
+    if (status.repr == NULL) {
+      break;
+    } else if (status.repr != wuffs_base__suspension__short_write) {
+      RETURN_FAIL("have \"%s\", want NULL or \"%s\"", status.repr,
+                  wuffs_base__suspension__short_write);
+    }
+  }
+  if (n_decoded != 20200) {
+    RETURN_FAIL("decoded %" PRIu64 " bytes, want 20200", n_decoded);
+  }
+
+  return NULL;
+}
+
+const char*  //
 test_wuffs_gzip_decode_midsummer(void) {
   CHECK_FOCUS(__func__);
   return do_test_io_buffers(wuffs_gzip_decode, &g_gzip_midsummer_gt, UINT64_MAX,
@@ -448,6 +560,8 @@ proc g_tests[] = {
     test_wuffs_gzip_checksum_verify_bad7,
     test_wuffs_gzip_checksum_verify_good,
     test_wuffs_gzip_decode_concatenated_streams,
+    test_wuffs_gzip_decode_concatenated_streams_bad_distance,
+    test_wuffs_gzip_decode_concatenated_streams_large_second,
     test_wuffs_gzip_decode_infrequent_compaction,
     test_wuffs_gzip_decode_interface,
     test_wuffs_gzip_decode_midsummer,
