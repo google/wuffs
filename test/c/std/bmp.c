@@ -85,7 +85,7 @@ wuffs_bmp_decode(uint64_t* n_bytes_out,
 // --------
 
 const char*  //
-test_wuffs_bmp_decode_interface() {
+test_wuffs_bmp_decode_interface(void) {
   CHECK_FOCUS(__func__);
   wuffs_bmp__decoder dec;
   CHECK_STATUS("initialize",
@@ -98,21 +98,20 @@ test_wuffs_bmp_decode_interface() {
 }
 
 const char*  //
-test_wuffs_bmp_decode_rle_end_of_line_after_last_row() {
+test_wuffs_bmp_decode_rle_end_of_line_after_last_row(void) {
   CHECK_FOCUS(__func__);
 
   // A 2x1 BMP image, 8 bits per pixel, RLE compressed. Its End Of Line code
   // moves past the only row, so that the End Of File code paints an empty row.
   static uint8_t src_array[] = {
-      0x42, 0x4D, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x3A,
-      0x00, 0x00, 0x00, 0x28, 0x00, 0x00, 0x00, 0x02, 0x00, 0x00, 0x00,
-      0x01, 0x00, 0x00, 0x00, 0x01, 0x00, 0x08, 0x00, 0x01, 0x00, 0x00,
-      0x00, 0x06, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
-      0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
-      0x0A, 0x14, 0x1E, 0x00,  // Palette.
-      0x02, 0x00,              // Run of 2 pixels.
-      0x00, 0x00,              // End Of Line.
-      0x00, 0x01,              // End Of File.
+      0x42, 0x4D, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x3A, 0x00,
+      0x00, 0x00, 0x28, 0x00, 0x00, 0x00, 0x02, 0x00, 0x00, 0x00, 0x01, 0x00,
+      0x00, 0x00, 0x01, 0x00, 0x08, 0x00, 0x01, 0x00, 0x00, 0x00, 0x06, 0x00,
+      0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01, 0x00,
+      0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x0A, 0x14, 0x1E, 0x00,  // Palette.
+      0x02, 0x00,  // Run of 2 pixels.
+      0x00, 0x00,  // End Of Line.
+      0x00, 0x01,  // End Of File.
   };
 
   wuffs_base__io_buffer have = wuffs_base__ptr_u8__writer(g_have_array_u8, 8);
@@ -132,7 +131,7 @@ test_wuffs_bmp_decode_rle_end_of_line_after_last_row() {
 }
 
 const char*  //
-test_wuffs_bmp_decode_truncated_input() {
+test_wuffs_bmp_decode_truncated_input(void) {
   CHECK_FOCUS(__func__);
 
   wuffs_base__io_buffer src =
@@ -160,7 +159,7 @@ test_wuffs_bmp_decode_truncated_input() {
 }
 
 const char*  //
-test_wuffs_bmp_decode_frame_config() {
+test_wuffs_bmp_decode_frame_config(void) {
   CHECK_FOCUS(__func__);
   wuffs_bmp__decoder dec;
   CHECK_STATUS("initialize",
@@ -186,7 +185,7 @@ test_wuffs_bmp_decode_frame_config() {
 }
 
 const char*  //
-test_wuffs_bmp_decode_io_redirect() {
+test_wuffs_bmp_decode_io_redirect(void) {
   CHECK_FOCUS(__func__);
   wuffs_bmp__decoder dec;
   CHECK_STATUS("initialize",
@@ -248,7 +247,7 @@ test_wuffs_bmp_decode_io_redirect() {
 // ---------------- BMP Benches
 
 const char*  //
-bench_wuffs_bmp_decode_40k() {
+bench_wuffs_bmp_decode_40k(void) {
   CHECK_FOCUS(__func__);
   return do_bench_image_decode(
       &wuffs_bmp_decode, WUFFS_INITIALIZE__LEAVE_INTERNAL_BUFFERS_UNINITIALIZED,

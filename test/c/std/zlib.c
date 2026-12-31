@@ -96,7 +96,7 @@ const size_t g_zlib_sheep_want_len = 11;
 // ---------------- Zlib Tests
 
 const char*  //
-test_wuffs_zlib_decode_interface() {
+test_wuffs_zlib_decode_interface(void) {
   CHECK_FOCUS(__func__);
   wuffs_zlib__decoder dec;
   CHECK_STATUS("initialize",
@@ -109,7 +109,7 @@ test_wuffs_zlib_decode_interface() {
 }
 
 const char*  //
-test_wuffs_zlib_decode_truncated_input() {
+test_wuffs_zlib_decode_truncated_input(void) {
   CHECK_FOCUS(__func__);
 
   wuffs_base__io_buffer have = wuffs_base__ptr_u8__writer(g_have_array_u8, 1);
@@ -270,52 +270,52 @@ do_test_wuffs_zlib_checksum(bool ignore_checksum, uint32_t bad_checksum) {
 }
 
 const char*  //
-test_wuffs_zlib_checksum_ignore() {
+test_wuffs_zlib_checksum_ignore(void) {
   CHECK_FOCUS(__func__);
   return do_test_wuffs_zlib_checksum(true, 4 | 0);
 }
 
 const char*  //
-test_wuffs_zlib_checksum_verify_bad0() {
+test_wuffs_zlib_checksum_verify_bad0(void) {
   CHECK_FOCUS(__func__);
   return do_test_wuffs_zlib_checksum(false, 4 | 0);
 }
 
 const char*  //
-test_wuffs_zlib_checksum_verify_bad3() {
+test_wuffs_zlib_checksum_verify_bad3(void) {
   CHECK_FOCUS(__func__);
   return do_test_wuffs_zlib_checksum(false, 4 | 3);
 }
 
 const char*  //
-test_wuffs_zlib_checksum_verify_good() {
+test_wuffs_zlib_checksum_verify_good(void) {
   CHECK_FOCUS(__func__);
   return do_test_wuffs_zlib_checksum(false, 0);
 }
 
 const char*  //
-test_wuffs_zlib_decode_midsummer() {
+test_wuffs_zlib_decode_midsummer(void) {
   CHECK_FOCUS(__func__);
   return do_test_io_buffers(wuffs_zlib_decode, &g_zlib_midsummer_gt, UINT64_MAX,
                             UINT64_MAX);
 }
 
 const char*  //
-test_wuffs_zlib_decode_pi() {
+test_wuffs_zlib_decode_pi(void) {
   CHECK_FOCUS(__func__);
   return do_test_io_buffers(wuffs_zlib_decode, &g_zlib_pi_gt, UINT64_MAX,
                             UINT64_MAX);
 }
 
 const char*  //
-test_wuffs_zlib_decode_raw_deflate_romeo() {
+test_wuffs_zlib_decode_raw_deflate_romeo(void) {
   CHECK_FOCUS(__func__);
   return do_test_io_buffers(wuffs_raw_deflate_decode, &g_deflate_romeo_gt,
                             UINT64_MAX, UINT64_MAX);
 }
 
 const char*  //
-test_wuffs_zlib_decode_sheep() {
+test_wuffs_zlib_decode_sheep(void) {
   CHECK_FOCUS(__func__);
   wuffs_base__io_buffer have = ((wuffs_base__io_buffer){
       .data = g_have_slice_u8,
@@ -365,21 +365,21 @@ test_wuffs_zlib_decode_sheep() {
 #ifdef WUFFS_MIMIC
 
 const char*  //
-test_mimic_zlib_decode_midsummer() {
+test_mimic_zlib_decode_midsummer(void) {
   CHECK_FOCUS(__func__);
   return do_test_io_buffers(mimic_zlib_decode, &g_zlib_midsummer_gt, UINT64_MAX,
                             UINT64_MAX);
 }
 
 const char*  //
-test_mimic_zlib_decode_pi() {
+test_mimic_zlib_decode_pi(void) {
   CHECK_FOCUS(__func__);
   return do_test_io_buffers(mimic_zlib_decode, &g_zlib_pi_gt, UINT64_MAX,
                             UINT64_MAX);
 }
 
 const char*  //
-test_mimic_zlib_decode_sheep() {
+test_mimic_zlib_decode_sheep(void) {
   CHECK_FOCUS(__func__);
   wuffs_base__io_buffer have = ((wuffs_base__io_buffer){
       .data = g_have_slice_u8,
@@ -404,7 +404,7 @@ test_mimic_zlib_decode_sheep() {
 // ---------------- Zlib Benches
 
 const char*  //
-bench_wuffs_zlib_decode_10k() {
+bench_wuffs_zlib_decode_10k(void) {
   CHECK_FOCUS(__func__);
   return do_bench_io_buffers(
       wuffs_zlib_decode, WUFFS_INITIALIZE__LEAVE_INTERNAL_BUFFERS_UNINITIALIZED,
@@ -412,7 +412,7 @@ bench_wuffs_zlib_decode_10k() {
 }
 
 const char*  //
-bench_wuffs_zlib_decode_100k() {
+bench_wuffs_zlib_decode_100k(void) {
   CHECK_FOCUS(__func__);
   return do_bench_io_buffers(
       wuffs_zlib_decode, WUFFS_INITIALIZE__LEAVE_INTERNAL_BUFFERS_UNINITIALIZED,
@@ -424,14 +424,14 @@ bench_wuffs_zlib_decode_100k() {
 #ifdef WUFFS_MIMIC
 
 const char*  //
-bench_mimic_zlib_decode_10k() {
+bench_mimic_zlib_decode_10k(void) {
   CHECK_FOCUS(__func__);
   return do_bench_io_buffers(mimic_zlib_decode, 0, tcounter_dst,
                              &g_zlib_midsummer_gt, UINT64_MAX, UINT64_MAX, 300);
 }
 
 const char*  //
-bench_mimic_zlib_decode_100k() {
+bench_mimic_zlib_decode_100k(void) {
   CHECK_FOCUS(__func__);
   return do_bench_io_buffers(mimic_zlib_decode, 0, tcounter_dst, &g_zlib_pi_gt,
                              UINT64_MAX, UINT64_MAX, 30);

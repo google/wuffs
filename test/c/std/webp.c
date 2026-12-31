@@ -88,7 +88,7 @@ wuffs_webp_decode(uint64_t* n_bytes_out,
 // --------
 
 const char*  //
-test_wuffs_webp_decode_interface_lossless() {
+test_wuffs_webp_decode_interface_lossless(void) {
   CHECK_FOCUS(__func__);
   wuffs_webp__decoder* dec = &g_webp_decoder;
   CHECK_STATUS("initialize",
@@ -101,7 +101,7 @@ test_wuffs_webp_decode_interface_lossless() {
 }
 
 const char*  //
-test_wuffs_webp_decode_interface_lossy() {
+test_wuffs_webp_decode_interface_lossy(void) {
   CHECK_FOCUS(__func__);
   wuffs_webp__decoder* dec = &g_webp_decoder;
   CHECK_STATUS("initialize",
@@ -114,7 +114,7 @@ test_wuffs_webp_decode_interface_lossy() {
 }
 
 const char*  //
-test_wuffs_webp_decode_interface_vp8x_alpha_lossy() {
+test_wuffs_webp_decode_interface_vp8x_alpha_lossy(void) {
   CHECK_FOCUS(__func__);
   wuffs_webp__decoder* dec = &g_webp_decoder;
   CHECK_STATUS("initialize",
@@ -128,7 +128,7 @@ test_wuffs_webp_decode_interface_vp8x_alpha_lossy() {
 }
 
 const char*  //
-test_wuffs_webp_decode_many_small_reads() {
+test_wuffs_webp_decode_many_small_reads(void) {
   CHECK_FOCUS(__func__);
   wuffs_webp__decoder* dec = &g_webp_decoder;
   CHECK_STATUS("initialize",
@@ -273,7 +273,7 @@ do_test_wuffs_webp_decode_exact_workbuf_len(const uint8_t* src_ptr,
 }
 
 const char*  //
-test_wuffs_webp_decode_exact_workbuf_len() {
+test_wuffs_webp_decode_exact_workbuf_len(void) {
   CHECK_FOCUS(__func__);
 
   // An 8x8 lossy image whose alpha is 0x80 everywhere. Its chunks are VP8X (at
@@ -305,7 +305,7 @@ test_wuffs_webp_decode_exact_workbuf_len() {
 }
 
 const char*  //
-test_wuffs_webp_decode_filter_alph() {
+test_wuffs_webp_decode_filter_alph(void) {
   CHECK_FOCUS(__func__);
 
   const int width = 41;
@@ -519,62 +519,62 @@ do_test_mimic_webp_decode(const char* filename) {
 }
 
 const char*  //
-test_mimic_webp_lossless_decode_image_19k_8bpp() {
+test_mimic_webp_lossless_decode_image_19k_8bpp(void) {
   CHECK_FOCUS(__func__);
   return do_test_mimic_webp_decode("test/data/bricks-gray.lossless.webp");
 }
 
 const char*  //
-test_mimic_webp_lossless_decode_image_40k_24bpp() {
+test_mimic_webp_lossless_decode_image_40k_24bpp(void) {
   CHECK_FOCUS(__func__);
   return do_test_mimic_webp_decode("test/data/hat.lossless.webp");
 }
 
 const char*  //
-test_mimic_webp_lossless_decode_image_77k_8bpp() {
+test_mimic_webp_lossless_decode_image_77k_8bpp(void) {
   CHECK_FOCUS(__func__);
   return do_test_mimic_webp_decode("test/data/bricks-dither.lossless.webp");
 }
 
 const char*  //
-test_mimic_webp_lossless_decode_image_552k_32bpp() {
+test_mimic_webp_lossless_decode_image_552k_32bpp(void) {
   CHECK_FOCUS(__func__);
   return do_test_mimic_webp_decode(
       "test/data/hibiscus.primitive.lossless.webp");
 }
 
 const char*  //
-test_mimic_webp_lossless_decode_image_4002k_24bpp() {
+test_mimic_webp_lossless_decode_image_4002k_24bpp(void) {
   CHECK_FOCUS(__func__);
   return do_test_mimic_webp_decode("test/data/harvesters.lossless.webp");
 }
 
 const char*  //
-test_mimic_webp_lossy_decode_image_19k_8bpp() {
+test_mimic_webp_lossy_decode_image_19k_8bpp(void) {
   CHECK_FOCUS(__func__);
   return do_test_mimic_webp_decode("test/data/bricks-gray.lossy.webp");
 }
 
 const char*  //
-test_mimic_webp_lossy_decode_image_40k_24bpp() {
+test_mimic_webp_lossy_decode_image_40k_24bpp(void) {
   CHECK_FOCUS(__func__);
   return do_test_mimic_webp_decode("test/data/hat.lossy.webp");
 }
 
 const char*  //
-test_mimic_webp_lossy_decode_image_77k_24bpp() {
+test_mimic_webp_lossy_decode_image_77k_24bpp(void) {
   CHECK_FOCUS(__func__);
   return do_test_mimic_webp_decode("test/data/bricks-color.lossy.webp");
 }
 
 const char*  //
-test_mimic_webp_lossy_decode_image_552k_32bpp() {
+test_mimic_webp_lossy_decode_image_552k_32bpp(void) {
   CHECK_FOCUS(__func__);
   return do_test_mimic_webp_decode("test/data/hibiscus.primitive.lossy.webp");
 }
 
 const char*  //
-test_mimic_webp_lossy_decode_image_4002k_24bpp() {
+test_mimic_webp_lossy_decode_image_4002k_24bpp(void) {
   CHECK_FOCUS(__func__);
   return do_test_mimic_webp_decode("test/data/harvesters.lossy.webp");
 }
@@ -584,7 +584,7 @@ test_mimic_webp_lossy_decode_image_4002k_24bpp() {
 // ---------------- WebP Benches
 
 const char*  //
-bench_wuffs_webp_lossless_decode_image_19k_8bpp() {
+bench_wuffs_webp_lossless_decode_image_19k_8bpp(void) {
   CHECK_FOCUS(__func__);
   return do_bench_image_decode(
       &wuffs_webp_decode,
@@ -594,7 +594,7 @@ bench_wuffs_webp_lossless_decode_image_19k_8bpp() {
 }
 
 const char*  //
-bench_wuffs_webp_lossless_decode_image_40k_24bpp() {
+bench_wuffs_webp_lossless_decode_image_40k_24bpp(void) {
   CHECK_FOCUS(__func__);
   return do_bench_image_decode(
       &wuffs_webp_decode,
@@ -604,7 +604,7 @@ bench_wuffs_webp_lossless_decode_image_40k_24bpp() {
 }
 
 const char*  //
-bench_wuffs_webp_lossless_decode_image_77k_8bpp() {
+bench_wuffs_webp_lossless_decode_image_77k_8bpp(void) {
   CHECK_FOCUS(__func__);
   return do_bench_image_decode(
       &wuffs_webp_decode,
@@ -614,7 +614,7 @@ bench_wuffs_webp_lossless_decode_image_77k_8bpp() {
 }
 
 const char*  //
-bench_wuffs_webp_lossless_decode_image_552k_32bpp() {
+bench_wuffs_webp_lossless_decode_image_552k_32bpp(void) {
   uint32_t q = WUFFS_BASE__QUIRK_IGNORE_CHECKSUM;
   CHECK_FOCUS(__func__);
   return do_bench_image_decode(
@@ -625,7 +625,7 @@ bench_wuffs_webp_lossless_decode_image_552k_32bpp() {
 }
 
 const char*  //
-bench_wuffs_webp_lossless_decode_image_4002k_24bpp() {
+bench_wuffs_webp_lossless_decode_image_4002k_24bpp(void) {
   CHECK_FOCUS(__func__);
   return do_bench_image_decode(
       &wuffs_webp_decode,
@@ -635,7 +635,7 @@ bench_wuffs_webp_lossless_decode_image_4002k_24bpp() {
 }
 
 const char*  //
-bench_wuffs_webp_lossy_decode_image_19k_8bpp() {
+bench_wuffs_webp_lossy_decode_image_19k_8bpp(void) {
   CHECK_FOCUS(__func__);
   return do_bench_image_decode(
       &wuffs_webp_decode,
@@ -645,7 +645,7 @@ bench_wuffs_webp_lossy_decode_image_19k_8bpp() {
 }
 
 const char*  //
-bench_wuffs_webp_lossy_decode_image_40k_24bpp() {
+bench_wuffs_webp_lossy_decode_image_40k_24bpp(void) {
   CHECK_FOCUS(__func__);
   return do_bench_image_decode(
       &wuffs_webp_decode,
@@ -655,7 +655,7 @@ bench_wuffs_webp_lossy_decode_image_40k_24bpp() {
 }
 
 const char*  //
-bench_wuffs_webp_lossy_decode_image_77k_24bpp() {
+bench_wuffs_webp_lossy_decode_image_77k_24bpp(void) {
   CHECK_FOCUS(__func__);
   return do_bench_image_decode(
       &wuffs_webp_decode,
@@ -665,7 +665,7 @@ bench_wuffs_webp_lossy_decode_image_77k_24bpp() {
 }
 
 const char*  //
-bench_wuffs_webp_lossy_decode_image_552k_32bpp() {
+bench_wuffs_webp_lossy_decode_image_552k_32bpp(void) {
   uint32_t q = WUFFS_BASE__QUIRK_IGNORE_CHECKSUM;
   CHECK_FOCUS(__func__);
   return do_bench_image_decode(
@@ -676,7 +676,7 @@ bench_wuffs_webp_lossy_decode_image_552k_32bpp() {
 }
 
 const char*  //
-bench_wuffs_webp_lossy_decode_image_4002k_24bpp() {
+bench_wuffs_webp_lossy_decode_image_4002k_24bpp(void) {
   CHECK_FOCUS(__func__);
   return do_bench_image_decode(
       &wuffs_webp_decode,
@@ -690,7 +690,7 @@ bench_wuffs_webp_lossy_decode_image_4002k_24bpp() {
 #ifdef WUFFS_MIMIC
 
 const char*  //
-bench_mimic_webp_lossless_decode_image_19k_8bpp() {
+bench_mimic_webp_lossless_decode_image_19k_8bpp(void) {
   CHECK_FOCUS(__func__);
   return do_bench_image_decode(
       &mimic_webp_decode,
@@ -700,7 +700,7 @@ bench_mimic_webp_lossless_decode_image_19k_8bpp() {
 }
 
 const char*  //
-bench_mimic_webp_lossless_decode_image_40k_24bpp() {
+bench_mimic_webp_lossless_decode_image_40k_24bpp(void) {
   CHECK_FOCUS(__func__);
   return do_bench_image_decode(
       &mimic_webp_decode,
@@ -710,7 +710,7 @@ bench_mimic_webp_lossless_decode_image_40k_24bpp() {
 }
 
 const char*  //
-bench_mimic_webp_lossless_decode_image_77k_8bpp() {
+bench_mimic_webp_lossless_decode_image_77k_8bpp(void) {
   CHECK_FOCUS(__func__);
   return do_bench_image_decode(
       &mimic_webp_decode,
@@ -720,7 +720,7 @@ bench_mimic_webp_lossless_decode_image_77k_8bpp() {
 }
 
 const char*  //
-bench_mimic_webp_lossless_decode_image_552k_32bpp() {
+bench_mimic_webp_lossless_decode_image_552k_32bpp(void) {
   uint32_t q = WUFFS_BASE__QUIRK_IGNORE_CHECKSUM;
   CHECK_FOCUS(__func__);
   return do_bench_image_decode(
@@ -731,7 +731,7 @@ bench_mimic_webp_lossless_decode_image_552k_32bpp() {
 }
 
 const char*  //
-bench_mimic_webp_lossless_decode_image_4002k_24bpp() {
+bench_mimic_webp_lossless_decode_image_4002k_24bpp(void) {
   CHECK_FOCUS(__func__);
   return do_bench_image_decode(
       &mimic_webp_decode,
@@ -741,7 +741,7 @@ bench_mimic_webp_lossless_decode_image_4002k_24bpp() {
 }
 
 const char*  //
-bench_mimic_webp_lossy_decode_image_19k_8bpp() {
+bench_mimic_webp_lossy_decode_image_19k_8bpp(void) {
   CHECK_FOCUS(__func__);
   return do_bench_image_decode(
       &mimic_webp_decode,
@@ -751,7 +751,7 @@ bench_mimic_webp_lossy_decode_image_19k_8bpp() {
 }
 
 const char*  //
-bench_mimic_webp_lossy_decode_image_40k_24bpp() {
+bench_mimic_webp_lossy_decode_image_40k_24bpp(void) {
   CHECK_FOCUS(__func__);
   return do_bench_image_decode(
       &mimic_webp_decode,
@@ -761,7 +761,7 @@ bench_mimic_webp_lossy_decode_image_40k_24bpp() {
 }
 
 const char*  //
-bench_mimic_webp_lossy_decode_image_77k_24bpp() {
+bench_mimic_webp_lossy_decode_image_77k_24bpp(void) {
   CHECK_FOCUS(__func__);
   return do_bench_image_decode(
       &mimic_webp_decode,
@@ -771,7 +771,7 @@ bench_mimic_webp_lossy_decode_image_77k_24bpp() {
 }
 
 const char*  //
-bench_mimic_webp_lossy_decode_image_552k_32bpp() {
+bench_mimic_webp_lossy_decode_image_552k_32bpp(void) {
   uint32_t q = WUFFS_BASE__QUIRK_IGNORE_CHECKSUM;
   CHECK_FOCUS(__func__);
   return do_bench_image_decode(
@@ -782,7 +782,7 @@ bench_mimic_webp_lossy_decode_image_552k_32bpp() {
 }
 
 const char*  //
-bench_mimic_webp_lossy_decode_image_4002k_24bpp() {
+bench_mimic_webp_lossy_decode_image_4002k_24bpp(void) {
   CHECK_FOCUS(__func__);
   return do_bench_image_decode(
       &mimic_webp_decode,

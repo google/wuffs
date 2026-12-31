@@ -66,7 +66,7 @@ the first "./a.out" with "./a.out -bench". Combine these changes with the
 // ---------------- Basic Tests
 
 const char*  //
-test_basic_bad_receiver() {
+test_basic_bad_receiver(void) {
   CHECK_FOCUS(__func__);
   wuffs_base__image_config ic = ((wuffs_base__image_config){});
   wuffs_base__status status =
@@ -79,7 +79,7 @@ test_basic_bad_receiver() {
 }
 
 const char*  //
-test_basic_bad_sizeof_receiver() {
+test_basic_bad_sizeof_receiver(void) {
   CHECK_FOCUS(__func__);
   wuffs_gif__decoder dec;
   wuffs_base__status status = wuffs_gif__decoder__initialize(
@@ -93,7 +93,7 @@ test_basic_bad_sizeof_receiver() {
 }
 
 const char*  //
-test_basic_bad_wuffs_version() {
+test_basic_bad_wuffs_version(void) {
   CHECK_FOCUS(__func__);
   wuffs_gif__decoder dec;
   wuffs_base__status status = wuffs_gif__decoder__initialize(
@@ -107,7 +107,7 @@ test_basic_bad_wuffs_version() {
 }
 
 const char*  //
-test_basic_initialize_not_called() {
+test_basic_initialize_not_called(void) {
   CHECK_FOCUS(__func__);
   wuffs_gif__decoder dec = ((wuffs_gif__decoder){});
   wuffs_base__image_config ic = ((wuffs_base__image_config){});
@@ -121,7 +121,7 @@ test_basic_initialize_not_called() {
 }
 
 const char*  //
-test_basic_status_is_error() {
+test_basic_status_is_error(void) {
   CHECK_FOCUS(__func__);
   wuffs_base__status status;
   status.repr = NULL;
@@ -146,7 +146,7 @@ test_basic_status_is_error() {
 // ---------------- GIF Tests
 
 const char*  //
-test_wuffs_gif_decode_interface_image_decoder() {
+test_wuffs_gif_decode_interface_image_decoder(void) {
   CHECK_FOCUS(__func__);
   wuffs_gif__decoder dec;
   CHECK_STATUS("initialize",
@@ -159,7 +159,7 @@ test_wuffs_gif_decode_interface_image_decoder() {
 }
 
 const char*  //
-test_wuffs_gif_decode_truncated_input() {
+test_wuffs_gif_decode_truncated_input(void) {
   CHECK_FOCUS(__func__);
 
   wuffs_base__io_buffer src =
@@ -486,7 +486,7 @@ do_test_wuffs_gif_decode_expecting(wuffs_base__io_buffer src,
 }
 
 const char*  //
-test_wuffs_gif_call_interleaved() {
+test_wuffs_gif_call_interleaved(void) {
   CHECK_FOCUS(__func__);
   wuffs_base__io_buffer src = ((wuffs_base__io_buffer){
       .data = g_src_slice_u8,
@@ -527,7 +527,7 @@ test_wuffs_gif_call_interleaved() {
 }
 
 const char*  //
-test_wuffs_gif_call_sequence() {
+test_wuffs_gif_call_sequence(void) {
   CHECK_FOCUS(__func__);
   wuffs_base__io_buffer src = ((wuffs_base__io_buffer){
       .data = g_src_slice_u8,
@@ -640,21 +640,21 @@ do_test_wuffs_gif_decode_animated(
 }
 
 const char*  //
-test_wuffs_gif_decode_animated_big() {
+test_wuffs_gif_decode_animated_big(void) {
   CHECK_FOCUS(__func__);
   return do_test_wuffs_gif_decode_animated("test/data/gifplayer-muybridge.gif",
                                            0, 380, NULL);
 }
 
 const char*  //
-test_wuffs_gif_decode_animated_medium() {
+test_wuffs_gif_decode_animated_medium(void) {
   CHECK_FOCUS(__func__);
   return do_test_wuffs_gif_decode_animated("test/data/muybridge.gif", 0, 15,
                                            NULL);
 }
 
 const char*  //
-test_wuffs_gif_decode_animated_small() {
+test_wuffs_gif_decode_animated_small(void) {
   CHECK_FOCUS(__func__);
   // animated-red-blue.gif's num_loops should be 3. The value explicitly in the
   // wire format is 0x0002, but that value means "repeat 2 times after the
@@ -673,7 +673,7 @@ test_wuffs_gif_decode_animated_small() {
 }
 
 const char*  //
-test_wuffs_gif_decode_delay_num_frames_decoded() {
+test_wuffs_gif_decode_delay_num_frames_decoded(void) {
   CHECK_FOCUS(__func__);
   wuffs_base__io_buffer src = ((wuffs_base__io_buffer){
       .data = g_src_slice_u8,
@@ -718,7 +718,7 @@ test_wuffs_gif_decode_delay_num_frames_decoded() {
 }
 
 const char*  //
-test_wuffs_gif_decode_empty_palette() {
+test_wuffs_gif_decode_empty_palette(void) {
   CHECK_FOCUS(__func__);
   wuffs_base__io_buffer src = ((wuffs_base__io_buffer){
       .data = g_src_slice_u8,
@@ -783,7 +783,7 @@ test_wuffs_gif_decode_empty_palette() {
 }
 
 const char*  //
-test_wuffs_gif_decode_background_color() {
+test_wuffs_gif_decode_background_color(void) {
   CHECK_FOCUS(__func__);
   wuffs_base__io_buffer src = ((wuffs_base__io_buffer){
       .data = g_src_slice_u8,
@@ -821,7 +821,7 @@ test_wuffs_gif_decode_background_color() {
 }
 
 const char*  //
-test_wuffs_gif_decode_first_frame_is_opaque() {
+test_wuffs_gif_decode_first_frame_is_opaque(void) {
   CHECK_FOCUS(__func__);
   wuffs_base__io_buffer src = ((wuffs_base__io_buffer){
       .data = g_src_slice_u8,
@@ -858,7 +858,7 @@ test_wuffs_gif_decode_first_frame_is_opaque() {
 }
 
 const char*  //
-test_wuffs_gif_decode_frame_out_of_bounds() {
+test_wuffs_gif_decode_frame_out_of_bounds(void) {
   CHECK_FOCUS(__func__);
   wuffs_base__io_buffer src = ((wuffs_base__io_buffer){
       .data = g_src_slice_u8,
@@ -1025,7 +1025,7 @@ test_wuffs_gif_decode_frame_out_of_bounds() {
 }
 
 const char*  //
-test_wuffs_gif_decode_zero_width_frame() {
+test_wuffs_gif_decode_zero_width_frame(void) {
   CHECK_FOCUS(__func__);
   wuffs_base__io_buffer src = ((wuffs_base__io_buffer){
       .data = g_src_slice_u8,
@@ -1083,7 +1083,7 @@ test_wuffs_gif_decode_zero_width_frame() {
 }
 
 const char*  //
-test_wuffs_gif_decode_pixfmt_bgr() {
+test_wuffs_gif_decode_pixfmt_bgr(void) {
   CHECK_FOCUS(__func__);
   return do_test_wuffs_gif_decode(
       "test/data/bricks-dither.gif", "test/data/bricks-dither.palette",
@@ -1092,7 +1092,7 @@ test_wuffs_gif_decode_pixfmt_bgr() {
 }
 
 const char*  //
-test_wuffs_gif_decode_pixfmt_bgr_565() {
+test_wuffs_gif_decode_pixfmt_bgr_565(void) {
   CHECK_FOCUS(__func__);
   return do_test_wuffs_gif_decode(
       "test/data/bricks-dither.gif", "test/data/bricks-dither.palette",
@@ -1101,7 +1101,7 @@ test_wuffs_gif_decode_pixfmt_bgr_565() {
 }
 
 const char*  //
-test_wuffs_gif_decode_pixfmt_bgra_nonpremul() {
+test_wuffs_gif_decode_pixfmt_bgra_nonpremul(void) {
   CHECK_FOCUS(__func__);
   return do_test_wuffs_gif_decode(
       "test/data/bricks-dither.gif", "test/data/bricks-dither.palette",
@@ -1110,7 +1110,7 @@ test_wuffs_gif_decode_pixfmt_bgra_nonpremul() {
 }
 
 const char*  //
-test_wuffs_gif_decode_pixfmt_rgb() {
+test_wuffs_gif_decode_pixfmt_rgb(void) {
   CHECK_FOCUS(__func__);
   return do_test_wuffs_gif_decode(
       "test/data/bricks-dither.gif", "test/data/bricks-dither.palette",
@@ -1119,7 +1119,7 @@ test_wuffs_gif_decode_pixfmt_rgb() {
 }
 
 const char*  //
-test_wuffs_gif_decode_pixfmt_rgba_nonpremul() {
+test_wuffs_gif_decode_pixfmt_rgba_nonpremul(void) {
   CHECK_FOCUS(__func__);
   return do_test_wuffs_gif_decode(
       "test/data/bricks-dither.gif", "test/data/bricks-dither.palette",
@@ -1128,7 +1128,7 @@ test_wuffs_gif_decode_pixfmt_rgba_nonpremul() {
 }
 
 const char*  //
-test_wuffs_gif_decode_input_is_a_gif_just_one_read() {
+test_wuffs_gif_decode_input_is_a_gif_just_one_read(void) {
   CHECK_FOCUS(__func__);
   return do_test_wuffs_gif_decode(
       "test/data/bricks-dither.gif", "test/data/bricks-dither.palette",
@@ -1138,7 +1138,7 @@ test_wuffs_gif_decode_input_is_a_gif_just_one_read() {
 }
 
 const char*  //
-test_wuffs_gif_decode_input_is_a_gif_many_big_reads() {
+test_wuffs_gif_decode_input_is_a_gif_many_big_reads(void) {
   CHECK_FOCUS(__func__);
   return do_test_wuffs_gif_decode(
       "test/data/bricks-dither.gif", "test/data/bricks-dither.palette",
@@ -1148,7 +1148,7 @@ test_wuffs_gif_decode_input_is_a_gif_many_big_reads() {
 }
 
 const char*  //
-test_wuffs_gif_decode_input_is_a_gif_many_medium_reads() {
+test_wuffs_gif_decode_input_is_a_gif_many_medium_reads(void) {
   CHECK_FOCUS(__func__);
   return do_test_wuffs_gif_decode(
       "test/data/bricks-dither.gif", "test/data/bricks-dither.palette",
@@ -1162,7 +1162,7 @@ test_wuffs_gif_decode_input_is_a_gif_many_medium_reads() {
 }
 
 const char*  //
-test_wuffs_gif_decode_input_is_a_gif_many_small_reads() {
+test_wuffs_gif_decode_input_is_a_gif_many_small_reads(void) {
   CHECK_FOCUS(__func__);
   return do_test_wuffs_gif_decode(
       "test/data/bricks-dither.gif", "test/data/bricks-dither.palette",
@@ -1172,7 +1172,7 @@ test_wuffs_gif_decode_input_is_a_gif_many_small_reads() {
 }
 
 const char*  //
-test_wuffs_gif_decode_input_is_a_png() {
+test_wuffs_gif_decode_input_is_a_png(void) {
   CHECK_FOCUS(__func__);
   wuffs_base__io_buffer src = ((wuffs_base__io_buffer){
       .data = g_src_slice_u8,
@@ -1196,7 +1196,7 @@ test_wuffs_gif_decode_input_is_a_png() {
 }
 
 const char*  //
-test_wuffs_gif_decode_interlaced_truncated() {
+test_wuffs_gif_decode_interlaced_truncated(void) {
   CHECK_FOCUS(__func__);
   wuffs_base__io_buffer src = ((wuffs_base__io_buffer){
       .data = g_src_slice_u8,
@@ -1441,19 +1441,19 @@ do_test_wuffs_gif_decode_metadata(bool full) {
 }
 
 const char*  //
-test_wuffs_gif_decode_metadata_empty() {
+test_wuffs_gif_decode_metadata_empty(void) {
   CHECK_FOCUS(__func__);
   return do_test_wuffs_gif_decode_metadata(false);
 }
 
 const char*  //
-test_wuffs_gif_decode_metadata_full() {
+test_wuffs_gif_decode_metadata_full(void) {
   CHECK_FOCUS(__func__);
   return do_test_wuffs_gif_decode_metadata(true);
 }
 
 const char*  //
-test_wuffs_gif_decode_missing_two_src_bytes() {
+test_wuffs_gif_decode_missing_two_src_bytes(void) {
   CHECK_FOCUS(__func__);
   wuffs_base__io_buffer src = ((wuffs_base__io_buffer){
       .data = g_src_slice_u8,
@@ -1471,7 +1471,7 @@ test_wuffs_gif_decode_missing_two_src_bytes() {
 }
 
 const char*  //
-test_wuffs_gif_decode_multiple_graphic_controls() {
+test_wuffs_gif_decode_multiple_graphic_controls(void) {
   CHECK_FOCUS(__func__);
   wuffs_base__io_buffer src = ((wuffs_base__io_buffer){
       .data = g_src_slice_u8,
@@ -1498,7 +1498,7 @@ test_wuffs_gif_decode_multiple_graphic_controls() {
 }
 
 const char*  //
-test_wuffs_gif_decode_multiple_loop_counts() {
+test_wuffs_gif_decode_multiple_loop_counts(void) {
   CHECK_FOCUS(__func__);
   wuffs_base__io_buffer src = ((wuffs_base__io_buffer){
       .data = g_src_slice_u8,
@@ -1559,7 +1559,7 @@ test_wuffs_gif_decode_multiple_loop_counts() {
 }
 
 const char*  //
-test_wuffs_gif_decode_nul_byte_trailer() {
+test_wuffs_gif_decode_nul_byte_trailer(void) {
   CHECK_FOCUS(__func__);
   wuffs_base__io_buffer src = ((wuffs_base__io_buffer){
       .data = g_src_slice_u8,
@@ -1578,7 +1578,7 @@ test_wuffs_gif_decode_nul_byte_trailer() {
 }
 
 const char*  //
-test_wuffs_gif_decode_pixel_data_none() {
+test_wuffs_gif_decode_pixel_data_none(void) {
   CHECK_FOCUS(__func__);
   wuffs_base__io_buffer src = ((wuffs_base__io_buffer){
       .data = g_src_slice_u8,
@@ -1590,7 +1590,7 @@ test_wuffs_gif_decode_pixel_data_none() {
 }
 
 const char*  //
-test_wuffs_gif_decode_pixel_data_not_enough() {
+test_wuffs_gif_decode_pixel_data_not_enough(void) {
   CHECK_FOCUS(__func__);
   wuffs_base__io_buffer src = ((wuffs_base__io_buffer){
       .data = g_src_slice_u8,
@@ -1603,7 +1603,7 @@ test_wuffs_gif_decode_pixel_data_not_enough() {
 }
 
 const char*  //
-test_wuffs_gif_decode_pixel_data_too_much_sans_quirk() {
+test_wuffs_gif_decode_pixel_data_too_much_sans_quirk(void) {
   CHECK_FOCUS(__func__);
   wuffs_base__io_buffer src = ((wuffs_base__io_buffer){
       .data = g_src_slice_u8,
@@ -1625,7 +1625,7 @@ test_wuffs_gif_decode_pixel_data_too_much_sans_quirk() {
 }
 
 const char*  //
-test_wuffs_gif_decode_pixel_data_too_much_with_quirk() {
+test_wuffs_gif_decode_pixel_data_too_much_with_quirk(void) {
   CHECK_FOCUS(__func__);
   wuffs_base__io_buffer src = ((wuffs_base__io_buffer){
       .data = g_src_slice_u8,
@@ -1647,7 +1647,7 @@ test_wuffs_gif_decode_pixel_data_too_much_with_quirk() {
 }
 
 const char*  //
-test_wuffs_gif_frame_dirty_rect() {
+test_wuffs_gif_frame_dirty_rect(void) {
   CHECK_FOCUS(__func__);
   wuffs_base__io_buffer src = ((wuffs_base__io_buffer){
       .data = g_src_slice_u8,
@@ -1770,13 +1770,13 @@ do_test_wuffs_gif_num_decoded(bool frame_config) {
 }
 
 const char*  //
-test_wuffs_gif_num_decoded_frame_configs() {
+test_wuffs_gif_num_decoded_frame_configs(void) {
   CHECK_FOCUS(__func__);
   return do_test_wuffs_gif_num_decoded(true);
 }
 
 const char*  //
-test_wuffs_gif_num_decoded_frames() {
+test_wuffs_gif_num_decoded_frames(void) {
   CHECK_FOCUS(__func__);
   return do_test_wuffs_gif_num_decoded(false);
 }
@@ -1933,19 +1933,19 @@ do_test_wuffs_gif_io_position(bool chunked) {
 }
 
 const char*  //
-test_wuffs_gif_io_position_one_chunk() {
+test_wuffs_gif_io_position_one_chunk(void) {
   CHECK_FOCUS(__func__);
   return do_test_wuffs_gif_io_position(false);
 }
 
 const char*  //
-test_wuffs_gif_io_position_two_chunks() {
+test_wuffs_gif_io_position_two_chunks(void) {
   CHECK_FOCUS(__func__);
   return do_test_wuffs_gif_io_position(true);
 }
 
 const char*  //
-test_wuffs_gif_small_frame_interlaced() {
+test_wuffs_gif_small_frame_interlaced(void) {
   CHECK_FOCUS(__func__);
   wuffs_base__io_buffer src = ((wuffs_base__io_buffer){
       .data = g_src_slice_u8,
@@ -2039,79 +2039,79 @@ do_test_mimic_gif_decode(const char* filename) {
 }
 
 const char*  //
-test_mimic_gif_decode_animated_small() {
+test_mimic_gif_decode_animated_small(void) {
   CHECK_FOCUS(__func__);
   return do_test_mimic_gif_decode("test/data/animated-red-blue.gif");
 }
 
 const char*  //
-test_mimic_gif_decode_bricks_dither() {
+test_mimic_gif_decode_bricks_dither(void) {
   CHECK_FOCUS(__func__);
   return do_test_mimic_gif_decode("test/data/bricks-dither.gif");
 }
 
 const char*  //
-test_mimic_gif_decode_bricks_gray() {
+test_mimic_gif_decode_bricks_gray(void) {
   CHECK_FOCUS(__func__);
   return do_test_mimic_gif_decode("test/data/bricks-gray.gif");
 }
 
 const char*  //
-test_mimic_gif_decode_bricks_nodither() {
+test_mimic_gif_decode_bricks_nodither(void) {
   CHECK_FOCUS(__func__);
   return do_test_mimic_gif_decode("test/data/bricks-nodither.gif");
 }
 
 const char*  //
-test_mimic_gif_decode_gifplayer_muybridge() {
+test_mimic_gif_decode_gifplayer_muybridge(void) {
   CHECK_FOCUS(__func__);
   return do_test_mimic_gif_decode("test/data/gifplayer-muybridge.gif");
 }
 
 const char*  //
-test_mimic_gif_decode_harvesters() {
+test_mimic_gif_decode_harvesters(void) {
   CHECK_FOCUS(__func__);
   return do_test_mimic_gif_decode("test/data/harvesters.gif");
 }
 
 const char*  //
-test_mimic_gif_decode_hat() {
+test_mimic_gif_decode_hat(void) {
   CHECK_FOCUS(__func__);
   return do_test_mimic_gif_decode("test/data/hat.gif");
 }
 
 const char*  //
-test_mimic_gif_decode_hibiscus_primitive() {
+test_mimic_gif_decode_hibiscus_primitive(void) {
   CHECK_FOCUS(__func__);
   return do_test_mimic_gif_decode("test/data/hibiscus.primitive.gif");
 }
 
 const char*  //
-test_mimic_gif_decode_hibiscus_regular() {
+test_mimic_gif_decode_hibiscus_regular(void) {
   CHECK_FOCUS(__func__);
   return do_test_mimic_gif_decode("test/data/hibiscus.regular.gif");
 }
 
 const char*  //
-test_mimic_gif_decode_hippopotamus_interlaced() {
+test_mimic_gif_decode_hippopotamus_interlaced(void) {
   CHECK_FOCUS(__func__);
   return do_test_mimic_gif_decode("test/data/hippopotamus.interlaced.gif");
 }
 
 const char*  //
-test_mimic_gif_decode_hippopotamus_regular() {
+test_mimic_gif_decode_hippopotamus_regular(void) {
   CHECK_FOCUS(__func__);
   return do_test_mimic_gif_decode("test/data/hippopotamus.regular.gif");
 }
 
 const char*  //
-test_mimic_gif_decode_muybridge() {
+test_mimic_gif_decode_muybridge(void) {
   CHECK_FOCUS(__func__);
   return do_test_mimic_gif_decode("test/data/muybridge.gif");
 }
 
 const char*  //
-test_mimic_gif_decode_pjw_thumbnail() {
+test_mimic_gif_decode_pjw_thumbnail(void) {
   CHECK_FOCUS(__func__);
   return do_test_mimic_gif_decode("test/data/pjw-thumbnail.gif");
 }
@@ -2121,7 +2121,7 @@ test_mimic_gif_decode_pjw_thumbnail() {
 // ---------------- GIF Benches
 
 const char*  //
-bench_wuffs_gif_decode_1k_bw() {
+bench_wuffs_gif_decode_1k_bw(void) {
   CHECK_FOCUS(__func__);
   return do_bench_image_decode(
       wuffs_gif_decode, WUFFS_INITIALIZE__LEAVE_INTERNAL_BUFFERS_UNINITIALIZED,
@@ -2131,7 +2131,7 @@ bench_wuffs_gif_decode_1k_bw() {
 }
 
 const char*  //
-bench_wuffs_gif_decode_1k_color_full_init() {
+bench_wuffs_gif_decode_1k_color_full_init(void) {
   CHECK_FOCUS(__func__);
   return do_bench_image_decode(
       wuffs_gif_decode, WUFFS_INITIALIZE__DEFAULT_OPTIONS,
@@ -2141,7 +2141,7 @@ bench_wuffs_gif_decode_1k_color_full_init() {
 }
 
 const char*  //
-bench_wuffs_gif_decode_1k_color_part_init() {
+bench_wuffs_gif_decode_1k_color_part_init(void) {
   CHECK_FOCUS(__func__);
   return do_bench_image_decode(
       wuffs_gif_decode, WUFFS_INITIALIZE__LEAVE_INTERNAL_BUFFERS_UNINITIALIZED,
@@ -2151,7 +2151,7 @@ bench_wuffs_gif_decode_1k_color_part_init() {
 }
 
 const char*  //
-bench_wuffs_gif_decode_10k_bgra() {
+bench_wuffs_gif_decode_10k_bgra(void) {
   CHECK_FOCUS(__func__);
   return do_bench_image_decode(
       wuffs_gif_decode, WUFFS_INITIALIZE__LEAVE_INTERNAL_BUFFERS_UNINITIALIZED,
@@ -2160,7 +2160,7 @@ bench_wuffs_gif_decode_10k_bgra() {
 }
 
 const char*  //
-bench_wuffs_gif_decode_10k_indexed() {
+bench_wuffs_gif_decode_10k_indexed(void) {
   CHECK_FOCUS(__func__);
   return do_bench_image_decode(
       wuffs_gif_decode, WUFFS_INITIALIZE__LEAVE_INTERNAL_BUFFERS_UNINITIALIZED,
@@ -2170,7 +2170,7 @@ bench_wuffs_gif_decode_10k_indexed() {
 }
 
 const char*  //
-bench_wuffs_gif_decode_20k() {
+bench_wuffs_gif_decode_20k(void) {
   CHECK_FOCUS(__func__);
   return do_bench_image_decode(
       wuffs_gif_decode, WUFFS_INITIALIZE__LEAVE_INTERNAL_BUFFERS_UNINITIALIZED,
@@ -2180,7 +2180,7 @@ bench_wuffs_gif_decode_20k() {
 }
 
 const char*  //
-bench_wuffs_gif_decode_100k_artificial() {
+bench_wuffs_gif_decode_100k_artificial(void) {
   CHECK_FOCUS(__func__);
   return do_bench_image_decode(
       wuffs_gif_decode, WUFFS_INITIALIZE__LEAVE_INTERNAL_BUFFERS_UNINITIALIZED,
@@ -2190,7 +2190,7 @@ bench_wuffs_gif_decode_100k_artificial() {
 }
 
 const char*  //
-bench_wuffs_gif_decode_100k_realistic() {
+bench_wuffs_gif_decode_100k_realistic(void) {
   CHECK_FOCUS(__func__);
   return do_bench_image_decode(
       wuffs_gif_decode, WUFFS_INITIALIZE__LEAVE_INTERNAL_BUFFERS_UNINITIALIZED,
@@ -2200,7 +2200,7 @@ bench_wuffs_gif_decode_100k_realistic() {
 }
 
 const char*  //
-bench_wuffs_gif_decode_1000k_full_init() {
+bench_wuffs_gif_decode_1000k_full_init(void) {
   CHECK_FOCUS(__func__);
   return do_bench_image_decode(
       wuffs_gif_decode, WUFFS_INITIALIZE__DEFAULT_OPTIONS,
@@ -2210,7 +2210,7 @@ bench_wuffs_gif_decode_1000k_full_init() {
 }
 
 const char*  //
-bench_wuffs_gif_decode_1000k_part_init() {
+bench_wuffs_gif_decode_1000k_part_init(void) {
   CHECK_FOCUS(__func__);
   return do_bench_image_decode(
       wuffs_gif_decode, WUFFS_INITIALIZE__LEAVE_INTERNAL_BUFFERS_UNINITIALIZED,
@@ -2220,7 +2220,7 @@ bench_wuffs_gif_decode_1000k_part_init() {
 }
 
 const char*  //
-bench_wuffs_gif_decode_anim_screencap() {
+bench_wuffs_gif_decode_anim_screencap(void) {
   CHECK_FOCUS(__func__);
   return do_bench_image_decode(
       wuffs_gif_decode, WUFFS_INITIALIZE__LEAVE_INTERNAL_BUFFERS_UNINITIALIZED,
@@ -2234,7 +2234,7 @@ bench_wuffs_gif_decode_anim_screencap() {
 #ifdef WUFFS_MIMIC
 
 const char*  //
-bench_mimic_gif_decode_1k_bw() {
+bench_mimic_gif_decode_1k_bw(void) {
   CHECK_FOCUS(__func__);
   return do_bench_image_decode(
       mimic_gif_decode, 0,
@@ -2244,7 +2244,7 @@ bench_mimic_gif_decode_1k_bw() {
 }
 
 const char*  //
-bench_mimic_gif_decode_1k_color_full_init() {
+bench_mimic_gif_decode_1k_color_full_init(void) {
   CHECK_FOCUS(__func__);
   return do_bench_image_decode(
       mimic_gif_decode, 0,
@@ -2254,7 +2254,7 @@ bench_mimic_gif_decode_1k_color_full_init() {
 }
 
 const char*  //
-bench_mimic_gif_decode_10k_indexed() {
+bench_mimic_gif_decode_10k_indexed(void) {
   CHECK_FOCUS(__func__);
   return do_bench_image_decode(
       mimic_gif_decode, 0,
@@ -2264,7 +2264,7 @@ bench_mimic_gif_decode_10k_indexed() {
 }
 
 const char*  //
-bench_mimic_gif_decode_20k() {
+bench_mimic_gif_decode_20k(void) {
   CHECK_FOCUS(__func__);
   return do_bench_image_decode(
       mimic_gif_decode, 0,
@@ -2274,7 +2274,7 @@ bench_mimic_gif_decode_20k() {
 }
 
 const char*  //
-bench_mimic_gif_decode_100k_artificial() {
+bench_mimic_gif_decode_100k_artificial(void) {
   CHECK_FOCUS(__func__);
   return do_bench_image_decode(
       mimic_gif_decode, 0,
@@ -2284,7 +2284,7 @@ bench_mimic_gif_decode_100k_artificial() {
 }
 
 const char*  //
-bench_mimic_gif_decode_100k_realistic() {
+bench_mimic_gif_decode_100k_realistic(void) {
   CHECK_FOCUS(__func__);
   return do_bench_image_decode(
       mimic_gif_decode, 0,
@@ -2294,7 +2294,7 @@ bench_mimic_gif_decode_100k_realistic() {
 }
 
 const char*  //
-bench_mimic_gif_decode_1000k_full_init() {
+bench_mimic_gif_decode_1000k_full_init(void) {
   CHECK_FOCUS(__func__);
   return do_bench_image_decode(
       mimic_gif_decode, 0,
@@ -2304,7 +2304,7 @@ bench_mimic_gif_decode_1000k_full_init() {
 }
 
 const char*  //
-bench_mimic_gif_decode_anim_screencap() {
+bench_mimic_gif_decode_anim_screencap(void) {
   CHECK_FOCUS(__func__);
   return do_bench_image_decode(
       mimic_gif_decode, 0,

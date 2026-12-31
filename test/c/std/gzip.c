@@ -80,7 +80,7 @@ golden_test g_gzip_pi_gt = {
 // ---------------- Gzip Tests
 
 const char*  //
-test_wuffs_gzip_decode_interface() {
+test_wuffs_gzip_decode_interface(void) {
   CHECK_FOCUS(__func__);
   wuffs_gzip__decoder dec;
   CHECK_STATUS("initialize",
@@ -93,7 +93,7 @@ test_wuffs_gzip_decode_interface() {
 }
 
 const char*  //
-test_wuffs_gzip_decode_truncated_input() {
+test_wuffs_gzip_decode_truncated_input(void) {
   CHECK_FOCUS(__func__);
 
   wuffs_base__io_buffer have = wuffs_base__ptr_u8__writer(g_have_array_u8, 1);
@@ -218,31 +218,31 @@ do_test_wuffs_gzip_checksum(bool ignore_checksum, uint32_t bad_checksum) {
 }
 
 const char*  //
-test_wuffs_gzip_checksum_ignore() {
+test_wuffs_gzip_checksum_ignore(void) {
   CHECK_FOCUS(__func__);
   return do_test_wuffs_gzip_checksum(true, 8 | 0);
 }
 
 const char*  //
-test_wuffs_gzip_checksum_verify_bad0() {
+test_wuffs_gzip_checksum_verify_bad0(void) {
   CHECK_FOCUS(__func__);
   return do_test_wuffs_gzip_checksum(false, 8 | 0);
 }
 
 const char*  //
-test_wuffs_gzip_checksum_verify_bad7() {
+test_wuffs_gzip_checksum_verify_bad7(void) {
   CHECK_FOCUS(__func__);
   return do_test_wuffs_gzip_checksum(false, 8 | 7);
 }
 
 const char*  //
-test_wuffs_gzip_checksum_verify_good() {
+test_wuffs_gzip_checksum_verify_good(void) {
   CHECK_FOCUS(__func__);
   return do_test_wuffs_gzip_checksum(false, 0);
 }
 
 const char*  //
-test_wuffs_gzip_decode_infrequent_compaction() {
+test_wuffs_gzip_decode_infrequent_compaction(void) {
   CHECK_FOCUS(__func__);
 
   wuffs_gzip__decoder dec;
@@ -302,7 +302,7 @@ test_wuffs_gzip_decode_infrequent_compaction() {
 }
 
 const char*  //
-test_wuffs_gzip_decode_concatenated_streams() {
+test_wuffs_gzip_decode_concatenated_streams(void) {
   CHECK_FOCUS(__func__);
 
   for (int q = 0; q < 2; q++) {
@@ -365,14 +365,14 @@ test_wuffs_gzip_decode_concatenated_streams() {
 }
 
 const char*  //
-test_wuffs_gzip_decode_midsummer() {
+test_wuffs_gzip_decode_midsummer(void) {
   CHECK_FOCUS(__func__);
   return do_test_io_buffers(wuffs_gzip_decode, &g_gzip_midsummer_gt, UINT64_MAX,
                             UINT64_MAX);
 }
 
 const char*  //
-test_wuffs_gzip_decode_pi() {
+test_wuffs_gzip_decode_pi(void) {
   CHECK_FOCUS(__func__);
   return do_test_io_buffers(wuffs_gzip_decode, &g_gzip_pi_gt, UINT64_MAX,
                             UINT64_MAX);
@@ -383,14 +383,14 @@ test_wuffs_gzip_decode_pi() {
 #ifdef WUFFS_MIMIC
 
 const char*  //
-test_mimic_gzip_decode_midsummer() {
+test_mimic_gzip_decode_midsummer(void) {
   CHECK_FOCUS(__func__);
   return do_test_io_buffers(mimic_gzip_decode, &g_gzip_midsummer_gt, UINT64_MAX,
                             UINT64_MAX);
 }
 
 const char*  //
-test_mimic_gzip_decode_pi() {
+test_mimic_gzip_decode_pi(void) {
   CHECK_FOCUS(__func__);
   return do_test_io_buffers(mimic_gzip_decode, &g_gzip_pi_gt, UINT64_MAX,
                             UINT64_MAX);
@@ -401,7 +401,7 @@ test_mimic_gzip_decode_pi() {
 // ---------------- Gzip Benches
 
 const char*  //
-bench_wuffs_gzip_decode_10k() {
+bench_wuffs_gzip_decode_10k(void) {
   CHECK_FOCUS(__func__);
   return do_bench_io_buffers(
       wuffs_gzip_decode, WUFFS_INITIALIZE__LEAVE_INTERNAL_BUFFERS_UNINITIALIZED,
@@ -409,7 +409,7 @@ bench_wuffs_gzip_decode_10k() {
 }
 
 const char*  //
-bench_wuffs_gzip_decode_100k() {
+bench_wuffs_gzip_decode_100k(void) {
   CHECK_FOCUS(__func__);
   return do_bench_io_buffers(
       wuffs_gzip_decode, WUFFS_INITIALIZE__LEAVE_INTERNAL_BUFFERS_UNINITIALIZED,
@@ -421,14 +421,14 @@ bench_wuffs_gzip_decode_100k() {
 #ifdef WUFFS_MIMIC
 
 const char*  //
-bench_mimic_gzip_decode_10k() {
+bench_mimic_gzip_decode_10k(void) {
   CHECK_FOCUS(__func__);
   return do_bench_io_buffers(mimic_gzip_decode, 0, tcounter_dst,
                              &g_gzip_midsummer_gt, UINT64_MAX, UINT64_MAX, 300);
 }
 
 const char*  //
-bench_mimic_gzip_decode_100k() {
+bench_mimic_gzip_decode_100k(void) {
   CHECK_FOCUS(__func__);
   return do_bench_io_buffers(mimic_gzip_decode, 0, tcounter_dst, &g_gzip_pi_gt,
                              UINT64_MAX, UINT64_MAX, 30);

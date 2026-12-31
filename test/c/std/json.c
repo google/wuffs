@@ -66,7 +66,7 @@ the first "./a.out" with "./a.out -bench". Combine these changes with the
 // ---------------- Numeric Types Tests
 
 const char*  //
-test_wuffs_core_count_leading_zeroes_u64() {
+test_wuffs_core_count_leading_zeroes_u64(void) {
   CHECK_FOCUS(__func__);
 
   struct {
@@ -94,7 +94,7 @@ test_wuffs_core_count_leading_zeroes_u64() {
 }
 
 const char*  //
-test_wuffs_core_multiply_u64() {
+test_wuffs_core_multiply_u64(void) {
   CHECK_FOCUS(__func__);
 
   struct {
@@ -274,7 +274,7 @@ too_short:
 }
 
 const char*  //
-test_wuffs_strconv_hpd_rounded_integer() {
+test_wuffs_strconv_hpd_rounded_integer(void) {
   CHECK_FOCUS(__func__);
 
   struct {
@@ -355,7 +355,7 @@ test_wuffs_strconv_hpd_rounded_integer() {
 }
 
 const char*  //
-test_wuffs_strconv_hpd_shift() {
+test_wuffs_strconv_hpd_shift(void) {
   CHECK_FOCUS(__func__);
 
   struct {
@@ -411,7 +411,7 @@ test_wuffs_strconv_hpd_shift() {
 // ----------------
 
 const char*  //
-test_wuffs_strconv_ieee_754_bit_representation_from_u16() {
+test_wuffs_strconv_ieee_754_bit_representation_from_u16(void) {
   CHECK_FOCUS(__func__);
 
   double inf = 1.0 / 0.0;
@@ -532,7 +532,7 @@ test_wuffs_strconv_ieee_754_bit_representation_from_u16() {
 }
 
 const char*  //
-test_wuffs_strconv_ieee_754_bit_representation_from_u32() {
+test_wuffs_strconv_ieee_754_bit_representation_from_u32(void) {
   CHECK_FOCUS(__func__);
 
   double inf = 1.0 / 0.0;
@@ -655,7 +655,7 @@ test_wuffs_strconv_ieee_754_bit_representation_from_u32() {
 // ----------------
 
 const char*  //
-test_wuffs_strconv_base_16() {
+test_wuffs_strconv_base_16(void) {
   CHECK_FOCUS(__func__);
   const bool src_closed = true;
 
@@ -743,7 +743,7 @@ test_wuffs_strconv_base_16() {
 }
 
 const char*  //
-test_wuffs_strconv_base_64() {
+test_wuffs_strconv_base_64(void) {
   CHECK_FOCUS(__func__);
 
   const char* foobar = "foobar";
@@ -831,7 +831,7 @@ test_wuffs_strconv_base_64() {
 // ----------------
 
 const char*  //
-test_wuffs_strconv_parse_number_f64_options() {
+test_wuffs_strconv_parse_number_f64_options(void) {
   CHECK_FOCUS(__func__);
 
   // Test WUFFS_BASE__PARSE_NUMBER_XXX__ALLOW_MULTIPLE_LEADING_ZEROES.
@@ -951,7 +951,7 @@ test_wuffs_strconv_parse_number_f64_options() {
 }
 
 const char*  //
-test_wuffs_strconv_parse_number_f64_regular() {
+test_wuffs_strconv_parse_number_f64_regular(void) {
   CHECK_FOCUS(__func__);
 
   const uint64_t fail = 0xDEADBEEF;
@@ -1208,7 +1208,7 @@ test_wuffs_strconv_parse_number_f64_regular() {
 }
 
 const char*  //
-test_wuffs_strconv_parse_number_i64() {
+test_wuffs_strconv_parse_number_i64(void) {
   CHECK_FOCUS(__func__);
 
   const int64_t fail = 0xDEADBEEF;
@@ -1258,7 +1258,7 @@ test_wuffs_strconv_parse_number_i64() {
 }
 
 const char*  //
-test_wuffs_strconv_parse_number_u64() {
+test_wuffs_strconv_parse_number_u64(void) {
   CHECK_FOCUS(__func__);
 
   const uint64_t fail = 0xDEADBEEF;
@@ -1423,7 +1423,7 @@ test_wuffs_strconv_parse_number_u64() {
 // ----------------
 
 const char*  //
-test_wuffs_strconv_render_number_f64() {
+test_wuffs_strconv_render_number_f64(void) {
   CHECK_FOCUS(__func__);
 
   struct {
@@ -2348,7 +2348,7 @@ test_wuffs_strconv_render_number_f64() {
 }
 
 const char*  //
-test_wuffs_strconv_render_number_i64() {
+test_wuffs_strconv_render_number_i64(void) {
   CHECK_FOCUS(__func__);
 
   struct {
@@ -2414,7 +2414,7 @@ test_wuffs_strconv_render_number_i64() {
 }
 
 const char*  //
-test_wuffs_strconv_render_number_u64() {
+test_wuffs_strconv_render_number_u64(void) {
   CHECK_FOCUS(__func__);
 
   struct {
@@ -2501,7 +2501,7 @@ test_wuffs_strconv_render_number_u64() {
 // ----------------
 
 const char*  //
-test_wuffs_strconv_utf_8_next() {
+test_wuffs_strconv_utf_8_next(void) {
   CHECK_FOCUS(__func__);
 
   // Special case the "\x00" string, which is valid UTF-8 but its strlen is
@@ -2667,7 +2667,7 @@ golden_test g_json_nobel_prizes_gt = {
 // ---------------- JSON Tests
 
 const char*  //
-test_wuffs_json_decode_interface() {
+test_wuffs_json_decode_interface(void) {
   CHECK_FOCUS(__func__);
 
   {
@@ -2730,7 +2730,7 @@ test_wuffs_json_decode_interface() {
 }
 
 const char*  //
-test_wuffs_json_decode_empty_input() {
+test_wuffs_json_decode_empty_input(void) {
   CHECK_FOCUS(__func__);
 
   wuffs_base__token_buffer tok =
@@ -2793,7 +2793,7 @@ wuffs_json_decode(wuffs_base__token_buffer* tok,
 }
 
 const char*  //
-test_wuffs_json_decode_end_of_data() {
+test_wuffs_json_decode_end_of_data(void) {
   CHECK_FOCUS(__func__);
 
   for (int i = 0; i < 2; i++) {
@@ -2831,7 +2831,7 @@ test_wuffs_json_decode_end_of_data() {
 }
 
 const char*  //
-test_wuffs_json_decode_long_numbers() {
+test_wuffs_json_decode_long_numbers(void) {
   CHECK_FOCUS(__func__);
 
   // Spelling "false" with four letters helps clang-format align the test
@@ -2965,7 +2965,7 @@ test_wuffs_json_decode_long_numbers() {
 // (e.g. 3+2+3) tokens. On the other hand, while "abc\xFF" ends with one byte
 // of invalid UTF-8, the 3 good bytes before that should still be output.
 const char*  //
-test_wuffs_json_decode_prior_valid_utf_8() {
+test_wuffs_json_decode_prior_valid_utf_8(void) {
   CHECK_FOCUS(__func__);
 
   // The test cases contain combinations of valid, partial and invalid UTF-8:
@@ -3099,7 +3099,7 @@ test_wuffs_json_decode_prior_valid_utf_8() {
 }
 
 const char*  //
-test_wuffs_json_decode_quirk_allow_backslash_etc() {
+test_wuffs_json_decode_quirk_allow_backslash_etc(void) {
   CHECK_FOCUS(__func__);
 
   struct {
@@ -3207,7 +3207,7 @@ test_wuffs_json_decode_quirk_allow_backslash_etc() {
 }
 
 const char*  //
-test_wuffs_json_decode_quirk_allow_backslash_x() {
+test_wuffs_json_decode_quirk_allow_backslash_x(void) {
   CHECK_FOCUS(__func__);
 
   struct {
@@ -3298,7 +3298,7 @@ test_wuffs_json_decode_quirk_allow_backslash_x() {
 }
 
 const char*  //
-test_wuffs_json_decode_quirk_allow_extra_comma() {
+test_wuffs_json_decode_quirk_allow_extra_comma(void) {
   CHECK_FOCUS(__func__);
 
   struct {
@@ -3364,7 +3364,7 @@ test_wuffs_json_decode_quirk_allow_extra_comma() {
 }
 
 const char*  //
-test_wuffs_json_decode_quirk_allow_inf_nan_numbers() {
+test_wuffs_json_decode_quirk_allow_inf_nan_numbers(void) {
   CHECK_FOCUS(__func__);
 
   struct {
@@ -3438,7 +3438,7 @@ test_wuffs_json_decode_quirk_allow_inf_nan_numbers() {
 }
 
 const char*  //
-test_wuffs_json_decode_quirk_allow_comment_etc() {
+test_wuffs_json_decode_quirk_allow_comment_etc(void) {
   CHECK_FOCUS(__func__);
 
   struct {
@@ -3508,7 +3508,7 @@ test_wuffs_json_decode_quirk_allow_comment_etc() {
 }
 
 const char*  //
-test_wuffs_json_decode_quirk_allow_leading_etc() {
+test_wuffs_json_decode_quirk_allow_leading_etc(void) {
   CHECK_FOCUS(__func__);
 
   struct {
@@ -3584,7 +3584,7 @@ test_wuffs_json_decode_quirk_allow_leading_etc() {
 }
 
 const char*  //
-test_wuffs_json_decode_quirk_allow_trailing_comments() {
+test_wuffs_json_decode_quirk_allow_trailing_comments(void) {
   CHECK_FOCUS(__func__);
 
   // The first byte is a code.
@@ -3719,7 +3719,7 @@ test_wuffs_json_decode_quirk_allow_trailing_comments() {
 }
 
 const char*  //
-test_wuffs_json_decode_quirk_allow_trailing_filler() {
+test_wuffs_json_decode_quirk_allow_trailing_filler(void) {
   CHECK_FOCUS(__func__);
 
   struct {
@@ -3798,7 +3798,7 @@ test_wuffs_json_decode_quirk_allow_trailing_filler() {
 }
 
 const char*  //
-test_wuffs_json_decode_quirk_replace_invalid_unicode() {
+test_wuffs_json_decode_quirk_replace_invalid_unicode(void) {
   CHECK_FOCUS(__func__);
 
   // Decoding str should produce want, with invalid UTF-8 replaced by "?". A
@@ -3928,7 +3928,7 @@ test_wuffs_json_decode_quirk_replace_invalid_unicode() {
 }
 
 const char*  //
-test_wuffs_json_decode_unicode4_escapes() {
+test_wuffs_json_decode_unicode4_escapes(void) {
   CHECK_FOCUS(__func__);
 
   const uint32_t fail = 0xDEADBEEF;
@@ -4039,7 +4039,7 @@ test_wuffs_json_decode_unicode4_escapes() {
 // implementations are permitted to impose one. Wuffs' implementation imposes
 // WUFFS_JSON__DECODER_NUMBER_LENGTH_MAX_INCL.
 const char*  //
-test_wuffs_json_decode_src_io_buffer_length() {
+test_wuffs_json_decode_src_io_buffer_length(void) {
   CHECK_FOCUS(__func__);
 
   if (WUFFS_JSON__DECODER_NUMBER_LENGTH_MAX_INCL >=
@@ -4102,7 +4102,7 @@ test_wuffs_json_decode_src_io_buffer_length() {
 }
 
 const char*  //
-test_wuffs_json_decode_string() {
+test_wuffs_json_decode_string(void) {
   CHECK_FOCUS(__func__);
 
   const char* bad_bac = wuffs_json__error__bad_backslash_escape;
@@ -4230,28 +4230,28 @@ do_bench_wuffs_strconv_parse_number_f64(const char* str,
 }
 
 const char*  //
-bench_wuffs_strconv_parse_number_f64_1_lsh53_add0() {
+bench_wuffs_strconv_parse_number_f64_1_lsh53_add0(void) {
   CHECK_FOCUS(__func__);
   // 9007_199254_740992 is 0x20_0000_0000_0000, aka ((1<<53) + 0).
   return do_bench_wuffs_strconv_parse_number_f64("9007199254740992", 1000);
 }
 
 const char*  //
-bench_wuffs_strconv_parse_number_f64_1_lsh53_add1() {
+bench_wuffs_strconv_parse_number_f64_1_lsh53_add1(void) {
   CHECK_FOCUS(__func__);
   // 9007_199254_740993 is 0x20_0000_0000_0001, aka ((1<<53) + 1).
   return do_bench_wuffs_strconv_parse_number_f64("9007199254740993", 1000);
 }
 
 const char*  //
-bench_wuffs_strconv_parse_number_f64_pi_long() {
+bench_wuffs_strconv_parse_number_f64_pi_long(void) {
   CHECK_FOCUS(__func__);
   return do_bench_wuffs_strconv_parse_number_f64(
       "3.141592653589793238462643383279", 1000);
 }
 
 const char*  //
-bench_wuffs_strconv_parse_number_f64_pi_short() {
+bench_wuffs_strconv_parse_number_f64_pi_short(void) {
   CHECK_FOCUS(__func__);
   return do_bench_wuffs_strconv_parse_number_f64("3.14159", 1000);
 }
@@ -4279,7 +4279,7 @@ do_bench_wuffs_strconv_render_number_f64(wuffs_base__slice_u64 test_cases,
 }
 
 const char*  //
-bench_wuffs_strconv_render_number_f64_just_enough_fractions() {
+bench_wuffs_strconv_render_number_f64_just_enough_fractions(void) {
   CHECK_FOCUS(__func__);
   uint64_t test_cases[] = {
       0x400B000000000000,  // 3.375
@@ -4300,7 +4300,7 @@ bench_wuffs_strconv_render_number_f64_just_enough_fractions() {
 }
 
 const char*  //
-bench_wuffs_strconv_render_number_f64_just_enough_small_integers() {
+bench_wuffs_strconv_render_number_f64_just_enough_small_integers(void) {
   CHECK_FOCUS(__func__);
   uint64_t test_cases[] = {
       0x4008000000000000,  // 3
@@ -4323,7 +4323,7 @@ bench_wuffs_strconv_render_number_f64_just_enough_small_integers() {
 // ---------------- JSON Benches
 
 const char*  //
-bench_wuffs_json_decode_1k() {
+bench_wuffs_json_decode_1k(void) {
   CHECK_FOCUS(__func__);
   return do_bench_token_decoder(
       wuffs_json_decode, WUFFS_INITIALIZE__LEAVE_INTERNAL_BUFFERS_UNINITIALIZED,
@@ -4331,7 +4331,7 @@ bench_wuffs_json_decode_1k() {
 }
 
 const char*  //
-bench_wuffs_json_decode_21k_formatted() {
+bench_wuffs_json_decode_21k_formatted(void) {
   CHECK_FOCUS(__func__);
   return do_bench_token_decoder(
       wuffs_json_decode, WUFFS_INITIALIZE__LEAVE_INTERNAL_BUFFERS_UNINITIALIZED,
@@ -4339,7 +4339,7 @@ bench_wuffs_json_decode_21k_formatted() {
 }
 
 const char*  //
-bench_wuffs_json_decode_26k_compact() {
+bench_wuffs_json_decode_26k_compact(void) {
   CHECK_FOCUS(__func__);
   return do_bench_token_decoder(
       wuffs_json_decode, WUFFS_INITIALIZE__LEAVE_INTERNAL_BUFFERS_UNINITIALIZED,
@@ -4347,7 +4347,7 @@ bench_wuffs_json_decode_26k_compact() {
 }
 
 const char*  //
-bench_wuffs_json_decode_217k_stringy() {
+bench_wuffs_json_decode_217k_stringy(void) {
   CHECK_FOCUS(__func__);
   return do_bench_token_decoder(
       wuffs_json_decode, WUFFS_INITIALIZE__LEAVE_INTERNAL_BUFFERS_UNINITIALIZED,

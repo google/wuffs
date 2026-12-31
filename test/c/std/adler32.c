@@ -76,7 +76,7 @@ golden_test g_adler32_pi_gt = {
 // ---------------- Adler32 Tests
 
 const char*  //
-test_wuffs_adler32_interface() {
+test_wuffs_adler32_interface(void) {
   CHECK_FOCUS(__func__);
   wuffs_adler32__hasher h;
   CHECK_STATUS("initialize",
@@ -89,7 +89,7 @@ test_wuffs_adler32_interface() {
 }
 
 const char*  //
-test_wuffs_adler32_golden() {
+test_wuffs_adler32_golden(void) {
   CHECK_FOCUS(__func__);
 
   struct {
@@ -168,7 +168,7 @@ test_wuffs_adler32_golden() {
 }
 
 const char*  //
-test_wuffs_adler32_pi() {
+test_wuffs_adler32_pi(void) {
   CHECK_FOCUS(__func__);
 
   const char* digits =
@@ -249,7 +249,7 @@ wuffs_bench_adler32(wuffs_base__io_buffer* dst,
 }
 
 const char*  //
-bench_wuffs_adler32_10k() {
+bench_wuffs_adler32_10k(void) {
   CHECK_FOCUS(__func__);
   return do_bench_io_buffers(
       wuffs_bench_adler32,
@@ -258,7 +258,7 @@ bench_wuffs_adler32_10k() {
 }
 
 const char*  //
-bench_wuffs_adler32_100k() {
+bench_wuffs_adler32_100k(void) {
   CHECK_FOCUS(__func__);
   return do_bench_io_buffers(
       wuffs_bench_adler32,
@@ -271,7 +271,7 @@ bench_wuffs_adler32_100k() {
 #ifdef WUFFS_MIMIC
 
 const char*  //
-bench_mimic_adler32_10k() {
+bench_mimic_adler32_10k(void) {
   CHECK_FOCUS(__func__);
   return do_bench_io_buffers(mimic_bench_adler32, 0, tcounter_src,
                              &g_adler32_midsummer_gt, UINT64_MAX, UINT64_MAX,
@@ -279,7 +279,7 @@ bench_mimic_adler32_10k() {
 }
 
 const char*  //
-bench_mimic_adler32_100k() {
+bench_mimic_adler32_100k(void) {
   CHECK_FOCUS(__func__);
   return do_bench_io_buffers(mimic_bench_adler32, 0, tcounter_src,
                              &g_adler32_pi_gt, UINT64_MAX, UINT64_MAX, 150);

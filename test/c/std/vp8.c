@@ -127,7 +127,7 @@ initialize_decoder_test_state(wuffs_vp8__decoder* dec) {
 }
 
 const char*  //
-test_wuffs_vp8_decode_inverse_dct_full() {
+test_wuffs_vp8_decode_inverse_dct_full(void) {
   CHECK_FOCUS(__func__);
 
   wuffs_vp8__decoder dec = {0};
@@ -180,7 +180,7 @@ test_wuffs_vp8_decode_inverse_dct_full() {
 }
 
 const char*  //
-test_wuffs_vp8_decode_inverse_wht() {
+test_wuffs_vp8_decode_inverse_wht(void) {
   CHECK_FOCUS(__func__);
 
   wuffs_vp8__decoder dec = {0};
@@ -223,7 +223,7 @@ test_wuffs_vp8_decode_inverse_wht() {
 }
 
 const char*  //
-test_wuffs_vp8_decode_predict_uv8() {
+test_wuffs_vp8_decode_predict_uv8(void) {
   CHECK_FOCUS(__func__);
 
   const uint64_t test_cases[13][8] = {
@@ -310,7 +310,7 @@ test_wuffs_vp8_decode_predict_uv8() {
 }
 
 const char*  //
-test_wuffs_vp8_decode_predict_y16() {
+test_wuffs_vp8_decode_predict_y16(void) {
   CHECK_FOCUS(__func__);
 
   const uint64_t test_cases[13][9] = {
@@ -404,7 +404,7 @@ test_wuffs_vp8_decode_predict_y16() {
 }
 
 const char*  //
-test_wuffs_vp8_decode_predict_y4() {
+test_wuffs_vp8_decode_predict_y4(void) {
   CHECK_FOCUS(__func__);
 
   const uint32_t test_cases[10][4] = {

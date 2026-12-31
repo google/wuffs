@@ -159,7 +159,7 @@ golden_test g_deflate_romeo_fixed_gt = {
 // ---------------- Deflate Tests
 
 const char*  //
-test_wuffs_deflate_decode_interface() {
+test_wuffs_deflate_decode_interface(void) {
   CHECK_FOCUS(__func__);
   wuffs_deflate__decoder dec;
   CHECK_STATUS("initialize",
@@ -172,7 +172,7 @@ test_wuffs_deflate_decode_interface() {
 }
 
 const char*  //
-test_wuffs_deflate_decode_truncated_input() {
+test_wuffs_deflate_decode_truncated_input(void) {
   CHECK_FOCUS(__func__);
 
   wuffs_base__io_buffer have = wuffs_base__ptr_u8__writer(g_have_array_u8, 1);
@@ -233,14 +233,14 @@ wuffs_deflate_decode(wuffs_base__io_buffer* dst,
 }
 
 const char*  //
-test_wuffs_deflate_decode_256_bytes() {
+test_wuffs_deflate_decode_256_bytes(void) {
   CHECK_FOCUS(__func__);
   return do_test_io_buffers(wuffs_deflate_decode, &g_deflate_256_bytes_gt,
                             UINT64_MAX, UINT64_MAX);
 }
 
 const char*  //
-test_wuffs_deflate_decode_deflate_backref_crosses_blocks() {
+test_wuffs_deflate_decode_deflate_backref_crosses_blocks(void) {
   CHECK_FOCUS(__func__);
   return do_test_io_buffers(wuffs_deflate_decode,
                             &g_deflate_deflate_backref_crosses_blocks_gt,
@@ -248,7 +248,7 @@ test_wuffs_deflate_decode_deflate_backref_crosses_blocks() {
 }
 
 const char*  //
-test_wuffs_deflate_decode_deflate_degenerate_huffman_0_bit() {
+test_wuffs_deflate_decode_deflate_degenerate_huffman_0_bit(void) {
   CHECK_FOCUS(__func__);
   return do_test_io_buffers(wuffs_deflate_decode,
                             &g_deflate_deflate_degenerate_huffman_0_bit_gt,
@@ -256,7 +256,7 @@ test_wuffs_deflate_decode_deflate_degenerate_huffman_0_bit() {
 }
 
 const char*  //
-test_wuffs_deflate_decode_deflate_degenerate_huffman_1_bit() {
+test_wuffs_deflate_decode_deflate_degenerate_huffman_1_bit(void) {
   CHECK_FOCUS(__func__);
   return do_test_io_buffers(wuffs_deflate_decode,
                             &g_deflate_deflate_degenerate_huffman_1_bit_gt,
@@ -264,7 +264,7 @@ test_wuffs_deflate_decode_deflate_degenerate_huffman_1_bit() {
 }
 
 const char*  //
-test_wuffs_deflate_decode_deflate_distance_32768() {
+test_wuffs_deflate_decode_deflate_distance_32768(void) {
   CHECK_FOCUS(__func__);
   return do_test_io_buffers(wuffs_deflate_decode,
                             &g_deflate_deflate_distance_32768_gt, UINT64_MAX,
@@ -272,7 +272,7 @@ test_wuffs_deflate_decode_deflate_distance_32768() {
 }
 
 const char*  //
-test_wuffs_deflate_decode_deflate_distance_code_31() {
+test_wuffs_deflate_decode_deflate_distance_code_31(void) {
   CHECK_FOCUS(__func__);
   const char* have = do_test_io_buffers(wuffs_deflate_decode,
                                         &g_deflate_deflate_distance_code_31_gt,
@@ -285,7 +285,7 @@ test_wuffs_deflate_decode_deflate_distance_code_31() {
 }
 
 const char*  //
-test_wuffs_deflate_decode_deflate_huffman_primlen_9() {
+test_wuffs_deflate_decode_deflate_huffman_primlen_9(void) {
   CHECK_FOCUS(__func__);
 
   // First, treat this like any other compare-to-golden test.
@@ -331,55 +331,55 @@ test_wuffs_deflate_decode_deflate_huffman_primlen_9() {
 }
 
 const char*  //
-test_wuffs_deflate_decode_midsummer() {
+test_wuffs_deflate_decode_midsummer(void) {
   CHECK_FOCUS(__func__);
   return do_test_io_buffers(wuffs_deflate_decode, &g_deflate_midsummer_gt,
                             UINT64_MAX, UINT64_MAX);
 }
 
 const char*  //
-test_wuffs_deflate_decode_pi_just_one_read() {
+test_wuffs_deflate_decode_pi_just_one_read(void) {
   CHECK_FOCUS(__func__);
   return do_test_io_buffers(wuffs_deflate_decode, &g_deflate_pi_gt, UINT64_MAX,
                             UINT64_MAX);
 }
 
 const char*  //
-test_wuffs_deflate_decode_pi_many_big_reads() {
+test_wuffs_deflate_decode_pi_many_big_reads(void) {
   CHECK_FOCUS(__func__);
   return do_test_io_buffers(wuffs_deflate_decode, &g_deflate_pi_gt, UINT64_MAX,
                             4096);
 }
 
 const char*  //
-test_wuffs_deflate_decode_pi_many_medium_reads() {
+test_wuffs_deflate_decode_pi_many_medium_reads(void) {
   CHECK_FOCUS(__func__);
   return do_test_io_buffers(wuffs_deflate_decode, &g_deflate_pi_gt, UINT64_MAX,
                             599);
 }
 
 const char*  //
-test_wuffs_deflate_decode_pi_many_small_writes_reads() {
+test_wuffs_deflate_decode_pi_many_small_writes_reads(void) {
   CHECK_FOCUS(__func__);
   return do_test_io_buffers(wuffs_deflate_decode, &g_deflate_pi_gt, 59, 61);
 }
 
 const char*  //
-test_wuffs_deflate_decode_romeo() {
+test_wuffs_deflate_decode_romeo(void) {
   CHECK_FOCUS(__func__);
   return do_test_io_buffers(wuffs_deflate_decode, &g_deflate_romeo_gt,
                             UINT64_MAX, UINT64_MAX);
 }
 
 const char*  //
-test_wuffs_deflate_decode_romeo_fixed() {
+test_wuffs_deflate_decode_romeo_fixed(void) {
   CHECK_FOCUS(__func__);
   return do_test_io_buffers(wuffs_deflate_decode, &g_deflate_romeo_fixed_gt,
                             UINT64_MAX, UINT64_MAX);
 }
 
 const char*  //
-test_wuffs_deflate_decode_split_src() {
+test_wuffs_deflate_decode_split_src(void) {
   CHECK_FOCUS(__func__);
 
   wuffs_base__io_buffer src = ((wuffs_base__io_buffer){
@@ -491,7 +491,7 @@ do_test_wuffs_deflate_history(int i,
 }
 
 const char*  //
-test_wuffs_deflate_history_full() {
+test_wuffs_deflate_history_full(void) {
   CHECK_FOCUS(__func__);
 
   wuffs_base__io_buffer src = ((wuffs_base__io_buffer){
@@ -553,7 +553,7 @@ test_wuffs_deflate_history_full() {
 }
 
 const char*  //
-test_wuffs_deflate_history_partial() {
+test_wuffs_deflate_history_partial(void) {
   CHECK_FOCUS(__func__);
 
   wuffs_base__io_buffer src = ((wuffs_base__io_buffer){
@@ -618,7 +618,7 @@ test_wuffs_deflate_history_partial() {
 }
 
 const char*  //
-test_wuffs_deflate_table_redirect() {
+test_wuffs_deflate_table_redirect(void) {
   CHECK_FOCUS(__func__);
 
   // Call init_huff with a Huffman code that looks like:
@@ -750,14 +750,14 @@ test_wuffs_deflate_table_redirect() {
 #ifdef WUFFS_MIMIC
 
 const char*  //
-test_mimic_deflate_decode_256_bytes() {
+test_mimic_deflate_decode_256_bytes(void) {
   CHECK_FOCUS(__func__);
   return do_test_io_buffers(mimic_deflate_decode, &g_deflate_256_bytes_gt,
                             UINT64_MAX, UINT64_MAX);
 }
 
 const char*  //
-test_mimic_deflate_decode_deflate_backref_crosses_blocks() {
+test_mimic_deflate_decode_deflate_backref_crosses_blocks(void) {
   CHECK_FOCUS(__func__);
   return do_test_io_buffers(mimic_deflate_decode,
                             &g_deflate_deflate_backref_crosses_blocks_gt,
@@ -765,7 +765,7 @@ test_mimic_deflate_decode_deflate_backref_crosses_blocks() {
 }
 
 const char*  //
-test_mimic_deflate_decode_deflate_degenerate_huffman_0_bit() {
+test_mimic_deflate_decode_deflate_degenerate_huffman_0_bit(void) {
   CHECK_FOCUS(__func__);
   return do_test_io_buffers(mimic_deflate_decode,
                             &g_deflate_deflate_degenerate_huffman_0_bit_gt,
@@ -773,7 +773,7 @@ test_mimic_deflate_decode_deflate_degenerate_huffman_0_bit() {
 }
 
 const char*  //
-test_mimic_deflate_decode_deflate_degenerate_huffman_1_bit() {
+test_mimic_deflate_decode_deflate_degenerate_huffman_1_bit(void) {
   CHECK_FOCUS(__func__);
   return do_test_io_buffers(mimic_deflate_decode,
                             &g_deflate_deflate_degenerate_huffman_1_bit_gt,
@@ -781,7 +781,7 @@ test_mimic_deflate_decode_deflate_degenerate_huffman_1_bit() {
 }
 
 const char*  //
-test_mimic_deflate_decode_deflate_distance_32768() {
+test_mimic_deflate_decode_deflate_distance_32768(void) {
   CHECK_FOCUS(__func__);
   return do_test_io_buffers(mimic_deflate_decode,
                             &g_deflate_deflate_distance_32768_gt, UINT64_MAX,
@@ -789,7 +789,7 @@ test_mimic_deflate_decode_deflate_distance_32768() {
 }
 
 const char*  //
-test_mimic_deflate_decode_deflate_distance_code_31() {
+test_mimic_deflate_decode_deflate_distance_code_31(void) {
   CHECK_FOCUS(__func__);
   const char* have = do_test_io_buffers(mimic_deflate_decode,
                                         &g_deflate_deflate_distance_code_31_gt,
@@ -802,7 +802,7 @@ test_mimic_deflate_decode_deflate_distance_code_31() {
 }
 
 const char*  //
-test_mimic_deflate_decode_deflate_huffman_primlen_9() {
+test_mimic_deflate_decode_deflate_huffman_primlen_9(void) {
   CHECK_FOCUS(__func__);
   return do_test_io_buffers(mimic_deflate_decode,
                             &g_deflate_deflate_huffman_primlen_9_gt, UINT64_MAX,
@@ -810,35 +810,35 @@ test_mimic_deflate_decode_deflate_huffman_primlen_9() {
 }
 
 const char*  //
-test_mimic_deflate_decode_midsummer() {
+test_mimic_deflate_decode_midsummer(void) {
   CHECK_FOCUS(__func__);
   return do_test_io_buffers(mimic_deflate_decode, &g_deflate_midsummer_gt,
                             UINT64_MAX, UINT64_MAX);
 }
 
 const char*  //
-test_mimic_deflate_decode_pi_just_one_read() {
+test_mimic_deflate_decode_pi_just_one_read(void) {
   CHECK_FOCUS(__func__);
   return do_test_io_buffers(mimic_deflate_decode, &g_deflate_pi_gt, UINT64_MAX,
                             UINT64_MAX);
 }
 
 const char*  //
-test_mimic_deflate_decode_pi_many_big_reads() {
+test_mimic_deflate_decode_pi_many_big_reads(void) {
   CHECK_FOCUS(__func__);
   return do_test_io_buffers(mimic_deflate_decode, &g_deflate_pi_gt, UINT64_MAX,
                             4096);
 }
 
 const char*  //
-test_mimic_deflate_decode_romeo() {
+test_mimic_deflate_decode_romeo(void) {
   CHECK_FOCUS(__func__);
   return do_test_io_buffers(mimic_deflate_decode, &g_deflate_romeo_gt,
                             UINT64_MAX, UINT64_MAX);
 }
 
 const char*  //
-test_mimic_deflate_decode_romeo_fixed() {
+test_mimic_deflate_decode_romeo_fixed(void) {
   CHECK_FOCUS(__func__);
   return do_test_io_buffers(mimic_deflate_decode, &g_deflate_romeo_fixed_gt,
                             UINT64_MAX, UINT64_MAX);
@@ -849,7 +849,7 @@ test_mimic_deflate_decode_romeo_fixed() {
 // ---------------- Deflate Benches
 
 const char*  //
-bench_wuffs_deflate_decode_1k_full_init() {
+bench_wuffs_deflate_decode_1k_full_init(void) {
   CHECK_FOCUS(__func__);
   return do_bench_io_buffers(wuffs_deflate_decode,
                              WUFFS_INITIALIZE__DEFAULT_OPTIONS, tcounter_dst,
@@ -857,7 +857,7 @@ bench_wuffs_deflate_decode_1k_full_init() {
 }
 
 const char*  //
-bench_wuffs_deflate_decode_1k_part_init() {
+bench_wuffs_deflate_decode_1k_part_init(void) {
   CHECK_FOCUS(__func__);
   return do_bench_io_buffers(
       wuffs_deflate_decode,
@@ -866,7 +866,7 @@ bench_wuffs_deflate_decode_1k_part_init() {
 }
 
 const char*  //
-bench_wuffs_deflate_decode_10k_full_init() {
+bench_wuffs_deflate_decode_10k_full_init(void) {
   CHECK_FOCUS(__func__);
   return do_bench_io_buffers(
       wuffs_deflate_decode, WUFFS_INITIALIZE__DEFAULT_OPTIONS, tcounter_dst,
@@ -874,7 +874,7 @@ bench_wuffs_deflate_decode_10k_full_init() {
 }
 
 const char*  //
-bench_wuffs_deflate_decode_10k_part_init() {
+bench_wuffs_deflate_decode_10k_part_init(void) {
   CHECK_FOCUS(__func__);
   return do_bench_io_buffers(
       wuffs_deflate_decode,
@@ -883,7 +883,7 @@ bench_wuffs_deflate_decode_10k_part_init() {
 }
 
 const char*  //
-bench_wuffs_deflate_decode_100k_just_one_read() {
+bench_wuffs_deflate_decode_100k_just_one_read(void) {
   CHECK_FOCUS(__func__);
   return do_bench_io_buffers(
       wuffs_deflate_decode,
@@ -892,7 +892,7 @@ bench_wuffs_deflate_decode_100k_just_one_read() {
 }
 
 const char*  //
-bench_wuffs_deflate_decode_100k_many_big_reads() {
+bench_wuffs_deflate_decode_100k_many_big_reads(void) {
   CHECK_FOCUS(__func__);
   return do_bench_io_buffers(
       wuffs_deflate_decode,
@@ -905,14 +905,14 @@ bench_wuffs_deflate_decode_100k_many_big_reads() {
 #ifdef WUFFS_MIMIC
 
 const char*  //
-bench_mimic_deflate_decode_1k_full_init() {
+bench_mimic_deflate_decode_1k_full_init(void) {
   CHECK_FOCUS(__func__);
   return do_bench_io_buffers(mimic_deflate_decode, 0, tcounter_dst,
                              &g_deflate_romeo_gt, UINT64_MAX, UINT64_MAX, 2000);
 }
 
 const char*  //
-bench_mimic_deflate_decode_10k_full_init() {
+bench_mimic_deflate_decode_10k_full_init(void) {
   CHECK_FOCUS(__func__);
   return do_bench_io_buffers(mimic_deflate_decode, 0, tcounter_dst,
                              &g_deflate_midsummer_gt, UINT64_MAX, UINT64_MAX,
@@ -920,14 +920,14 @@ bench_mimic_deflate_decode_10k_full_init() {
 }
 
 const char*  //
-bench_mimic_deflate_decode_100k_just_one_read() {
+bench_mimic_deflate_decode_100k_just_one_read(void) {
   CHECK_FOCUS(__func__);
   return do_bench_io_buffers(mimic_deflate_decode, 0, tcounter_dst,
                              &g_deflate_pi_gt, UINT64_MAX, UINT64_MAX, 30);
 }
 
 const char*  //
-bench_mimic_deflate_decode_100k_many_big_reads() {
+bench_mimic_deflate_decode_100k_many_big_reads(void) {
   CHECK_FOCUS(__func__);
   return do_bench_io_buffers(mimic_deflate_decode, 0, tcounter_dst,
                              &g_deflate_pi_gt, UINT64_MAX, 4096, 30);

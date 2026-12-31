@@ -76,7 +76,7 @@ golden_test g_crc32_pi_gt = {
 // ---------------- CRC32 Tests
 
 const char*  //
-test_wuffs_crc32_ieee_interface() {
+test_wuffs_crc32_ieee_interface(void) {
   CHECK_FOCUS(__func__);
   wuffs_crc32__ieee_hasher h;
   CHECK_STATUS("initialize",
@@ -89,7 +89,7 @@ test_wuffs_crc32_ieee_interface() {
 }
 
 const char*  //
-test_wuffs_crc32_ieee_golden() {
+test_wuffs_crc32_ieee_golden(void) {
   CHECK_FOCUS(__func__);
 
   struct {
@@ -277,7 +277,7 @@ do_test_xxxxx_crc32_ieee_pi(bool mimic) {
 }
 
 const char*  //
-test_wuffs_crc32_ieee_pi() {
+test_wuffs_crc32_ieee_pi(void) {
   CHECK_FOCUS(__func__);
   return do_test_xxxxx_crc32_ieee_pi(false);
 }
@@ -287,7 +287,7 @@ test_wuffs_crc32_ieee_pi() {
 #ifdef WUFFS_MIMIC
 
 const char*  //
-test_mimic_crc32_ieee_pi() {
+test_mimic_crc32_ieee_pi(void) {
   CHECK_FOCUS(__func__);
   return do_test_xxxxx_crc32_ieee_pi(true);
 }
@@ -322,7 +322,7 @@ wuffs_bench_crc32_ieee(wuffs_base__io_buffer* dst,
 }
 
 const char*  //
-bench_wuffs_crc32_ieee_10k() {
+bench_wuffs_crc32_ieee_10k(void) {
   CHECK_FOCUS(__func__);
   return do_bench_io_buffers(
       wuffs_bench_crc32_ieee,
@@ -331,7 +331,7 @@ bench_wuffs_crc32_ieee_10k() {
 }
 
 const char*  //
-bench_wuffs_crc32_ieee_100k() {
+bench_wuffs_crc32_ieee_100k(void) {
   CHECK_FOCUS(__func__);
   return do_bench_io_buffers(
       wuffs_bench_crc32_ieee,
@@ -344,7 +344,7 @@ bench_wuffs_crc32_ieee_100k() {
 #ifdef WUFFS_MIMIC
 
 const char*  //
-bench_mimic_crc32_ieee_10k() {
+bench_mimic_crc32_ieee_10k(void) {
   CHECK_FOCUS(__func__);
   return do_bench_io_buffers(mimic_bench_crc32_ieee, 0, tcounter_src,
                              &g_crc32_midsummer_gt, UINT64_MAX, UINT64_MAX,
@@ -352,7 +352,7 @@ bench_mimic_crc32_ieee_10k() {
 }
 
 const char*  //
-bench_mimic_crc32_ieee_100k() {
+bench_mimic_crc32_ieee_100k(void) {
   CHECK_FOCUS(__func__);
   return do_bench_io_buffers(mimic_bench_crc32_ieee, 0, tcounter_src,
                              &g_crc32_pi_gt, UINT64_MAX, UINT64_MAX, 150);

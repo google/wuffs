@@ -83,7 +83,7 @@ wuffs_jpeg_decode(uint64_t* n_bytes_out,
 }
 
 const char*  //
-test_wuffs_jpeg_decode_interface() {
+test_wuffs_jpeg_decode_interface(void) {
   CHECK_FOCUS(__func__);
   wuffs_jpeg__decoder dec;
   CHECK_STATUS("initialize",
@@ -96,7 +96,7 @@ test_wuffs_jpeg_decode_interface() {
 }
 
 const char*  //
-test_wuffs_jpeg_decode_large_3x_sampling() {
+test_wuffs_jpeg_decode_large_3x_sampling(void) {
   CHECK_FOCUS(__func__);
 
   // A sampling factor of 3 means that MCUs (Minimum Coded Units) are 24 pixels
@@ -211,7 +211,7 @@ test_wuffs_jpeg_decode_large_3x_sampling() {
 }
 
 const char*  //
-test_wuffs_jpeg_decode_lower_quality() {
+test_wuffs_jpeg_decode_lower_quality(void) {
   CHECK_FOCUS(__func__);
 
   wuffs_jpeg__decoder dec;
@@ -301,7 +301,7 @@ test_wuffs_jpeg_decode_lower_quality() {
 }
 
 const char*  //
-test_wuffs_jpeg_decode_truncated_input() {
+test_wuffs_jpeg_decode_truncated_input(void) {
   CHECK_FOCUS(__func__);
 
   wuffs_base__io_buffer src =
@@ -423,7 +423,7 @@ do_test_wuffs_jpeg_decode_dht(wuffs_base__io_buffer* src,
 }
 
 const char*  //
-test_wuffs_jpeg_decode_dht_easy() {
+test_wuffs_jpeg_decode_dht_easy(void) {
   CHECK_FOCUS(__func__);
 
   const uint8_t want_symbols[256] = {
@@ -554,7 +554,7 @@ test_wuffs_jpeg_decode_dht_easy() {
 }
 
 const char*  //
-test_wuffs_jpeg_decode_dht_hard() {
+test_wuffs_jpeg_decode_dht_hard(void) {
   CHECK_FOCUS(__func__);
 
   const uint8_t want_symbols[256] = {
@@ -733,7 +733,7 @@ test_wuffs_jpeg_decode_dht_hard() {
 }
 
 const char*  //
-test_wuffs_jpeg_decode_idct() {
+test_wuffs_jpeg_decode_idct(void) {
   CHECK_FOCUS(__func__);
 
   // This is "test/data/bricks-color.jpeg"'s first MCU's first block, in
@@ -822,7 +822,7 @@ test_wuffs_jpeg_decode_idct() {
 }
 
 const char*  //
-test_wuffs_jpeg_decode_mcu() {
+test_wuffs_jpeg_decode_mcu(void) {
   CHECK_FOCUS(__func__);
 
   wuffs_base__io_buffer src = ((wuffs_base__io_buffer){
@@ -1006,31 +1006,31 @@ do_test_mimic_jpeg_decode(const char* filename) {
 }
 
 const char*  //
-test_mimic_jpeg_decode_19k_8bpp() {
+test_mimic_jpeg_decode_19k_8bpp(void) {
   CHECK_FOCUS(__func__);
   return do_test_mimic_jpeg_decode("test/data/bricks-gray.jpeg");
 }
 
 const char*  //
-test_mimic_jpeg_decode_30k_24bpp_progressive() {
+test_mimic_jpeg_decode_30k_24bpp_progressive(void) {
   CHECK_FOCUS(__func__);
   return do_test_mimic_jpeg_decode("test/data/peacock.progressive.jpeg");
 }
 
 const char*  //
-test_mimic_jpeg_decode_30k_24bpp_sequential() {
+test_mimic_jpeg_decode_30k_24bpp_sequential(void) {
   CHECK_FOCUS(__func__);
   return do_test_mimic_jpeg_decode("test/data/peacock.default.jpeg");
 }
 
 const char*  //
-test_mimic_jpeg_decode_552k_24bpp_420() {
+test_mimic_jpeg_decode_552k_24bpp_420(void) {
   CHECK_FOCUS(__func__);
   return do_test_mimic_jpeg_decode("test/data/hibiscus.regular.jpeg");
 }
 
 const char*  //
-test_mimic_jpeg_decode_552k_24bpp_444() {
+test_mimic_jpeg_decode_552k_24bpp_444(void) {
   CHECK_FOCUS(__func__);
   return do_test_mimic_jpeg_decode("test/data/hibiscus.primitive.jpeg");
 }
@@ -1040,7 +1040,7 @@ test_mimic_jpeg_decode_552k_24bpp_444() {
 // ---------------- JPEG Benches
 
 const char*  //
-bench_wuffs_jpeg_decode_19k_8bpp() {
+bench_wuffs_jpeg_decode_19k_8bpp(void) {
   CHECK_FOCUS(__func__);
   return do_bench_image_decode(
       &wuffs_jpeg_decode,
@@ -1050,7 +1050,7 @@ bench_wuffs_jpeg_decode_19k_8bpp() {
 }
 
 const char*  //
-bench_wuffs_jpeg_decode_30k_24bpp_progressive() {
+bench_wuffs_jpeg_decode_30k_24bpp_progressive(void) {
   CHECK_FOCUS(__func__);
   return do_bench_image_decode(
       &wuffs_jpeg_decode,
@@ -1060,7 +1060,7 @@ bench_wuffs_jpeg_decode_30k_24bpp_progressive() {
 }
 
 const char*  //
-bench_wuffs_jpeg_decode_30k_24bpp_sequential() {
+bench_wuffs_jpeg_decode_30k_24bpp_sequential(void) {
   CHECK_FOCUS(__func__);
   return do_bench_image_decode(
       &wuffs_jpeg_decode,
@@ -1070,7 +1070,7 @@ bench_wuffs_jpeg_decode_30k_24bpp_sequential() {
 }
 
 const char*  //
-bench_wuffs_jpeg_decode_77k_24bpp() {
+bench_wuffs_jpeg_decode_77k_24bpp(void) {
   CHECK_FOCUS(__func__);
   return do_bench_image_decode(
       &wuffs_jpeg_decode,
@@ -1080,7 +1080,7 @@ bench_wuffs_jpeg_decode_77k_24bpp() {
 }
 
 const char*  //
-bench_wuffs_jpeg_decode_552k_24bpp_420() {
+bench_wuffs_jpeg_decode_552k_24bpp_420(void) {
   CHECK_FOCUS(__func__);
   return do_bench_image_decode(
       &wuffs_jpeg_decode,
@@ -1090,7 +1090,7 @@ bench_wuffs_jpeg_decode_552k_24bpp_420() {
 }
 
 const char*  //
-bench_wuffs_jpeg_decode_552k_24bpp_444() {
+bench_wuffs_jpeg_decode_552k_24bpp_444(void) {
   CHECK_FOCUS(__func__);
   return do_bench_image_decode(
       &wuffs_jpeg_decode,
@@ -1100,7 +1100,7 @@ bench_wuffs_jpeg_decode_552k_24bpp_444() {
 }
 
 const char*  //
-bench_wuffs_jpeg_decode_4002k_24bpp() {
+bench_wuffs_jpeg_decode_4002k_24bpp(void) {
   CHECK_FOCUS(__func__);
   return do_bench_image_decode(
       &wuffs_jpeg_decode,
@@ -1114,7 +1114,7 @@ bench_wuffs_jpeg_decode_4002k_24bpp() {
 #ifdef WUFFS_MIMIC
 
 const char*  //
-bench_mimic_jpeg_decode_19k_8bpp() {
+bench_mimic_jpeg_decode_19k_8bpp(void) {
   CHECK_FOCUS(__func__);
   return do_bench_image_decode(
       &mimic_jpeg_decode,
@@ -1124,7 +1124,7 @@ bench_mimic_jpeg_decode_19k_8bpp() {
 }
 
 const char*  //
-bench_mimic_jpeg_decode_30k_24bpp_progressive() {
+bench_mimic_jpeg_decode_30k_24bpp_progressive(void) {
   CHECK_FOCUS(__func__);
   return do_bench_image_decode(
       &mimic_jpeg_decode,
@@ -1134,7 +1134,7 @@ bench_mimic_jpeg_decode_30k_24bpp_progressive() {
 }
 
 const char*  //
-bench_mimic_jpeg_decode_30k_24bpp_sequential() {
+bench_mimic_jpeg_decode_30k_24bpp_sequential(void) {
   CHECK_FOCUS(__func__);
   return do_bench_image_decode(
       &mimic_jpeg_decode,
@@ -1144,7 +1144,7 @@ bench_mimic_jpeg_decode_30k_24bpp_sequential() {
 }
 
 const char*  //
-bench_mimic_jpeg_decode_77k_24bpp() {
+bench_mimic_jpeg_decode_77k_24bpp(void) {
   CHECK_FOCUS(__func__);
   return do_bench_image_decode(
       &mimic_jpeg_decode,
@@ -1154,7 +1154,7 @@ bench_mimic_jpeg_decode_77k_24bpp() {
 }
 
 const char*  //
-bench_mimic_jpeg_decode_552k_24bpp_420() {
+bench_mimic_jpeg_decode_552k_24bpp_420(void) {
   CHECK_FOCUS(__func__);
   return do_bench_image_decode(
       &mimic_jpeg_decode,
@@ -1164,7 +1164,7 @@ bench_mimic_jpeg_decode_552k_24bpp_420() {
 }
 
 const char*  //
-bench_mimic_jpeg_decode_552k_24bpp_444() {
+bench_mimic_jpeg_decode_552k_24bpp_444(void) {
   CHECK_FOCUS(__func__);
   return do_bench_image_decode(
       &mimic_jpeg_decode,
@@ -1174,7 +1174,7 @@ bench_mimic_jpeg_decode_552k_24bpp_444() {
 }
 
 const char*  //
-bench_mimic_jpeg_decode_4002k_24bpp() {
+bench_mimic_jpeg_decode_4002k_24bpp(void) {
   CHECK_FOCUS(__func__);
   return do_bench_image_decode(
       &mimic_jpeg_decode,

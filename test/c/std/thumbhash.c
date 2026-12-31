@@ -66,7 +66,7 @@ the first "./a.out" with "./a.out -bench". Combine these changes with the
 // ---------------- Thumbhash Tests
 
 const char*  //
-test_wuffs_thumbhash_decode_interface() {
+test_wuffs_thumbhash_decode_interface(void) {
   CHECK_FOCUS(__func__);
   wuffs_thumbhash__decoder dec;
   CHECK_STATUS("initialize",
@@ -80,7 +80,7 @@ test_wuffs_thumbhash_decode_interface() {
 }
 
 const char*  //
-test_wuffs_thumbhash_decode_truncated_input() {
+test_wuffs_thumbhash_decode_truncated_input(void) {
   CHECK_FOCUS(__func__);
 
   wuffs_base__io_buffer src =
@@ -150,13 +150,13 @@ do_test_wuffs_thumbhash_decode_frame_config(bool raw) {
 }
 
 const char*  //
-test_wuffs_thumbhash_decode_frame_config_cooked() {
+test_wuffs_thumbhash_decode_frame_config_cooked(void) {
   CHECK_FOCUS(__func__);
   return do_test_wuffs_thumbhash_decode_frame_config(false);
 }
 
 const char*  //
-test_wuffs_thumbhash_decode_frame_config_raw() {
+test_wuffs_thumbhash_decode_frame_config_raw(void) {
   CHECK_FOCUS(__func__);
   return do_test_wuffs_thumbhash_decode_frame_config(true);
 }

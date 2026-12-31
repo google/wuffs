@@ -78,7 +78,7 @@ golden_test g_lzma_romeo_gt = {
 // ---------------- LZMA Tests
 
 const char*  //
-test_wuffs_lzma_decode_interface() {
+test_wuffs_lzma_decode_interface(void) {
   CHECK_FOCUS(__func__);
   wuffs_lzma__decoder dec;
   CHECK_STATUS("initialize",
@@ -122,21 +122,21 @@ wuffs_lzma_decode(wuffs_base__io_buffer* dst,
 }
 
 const char*  //
-test_wuffs_lzma_decode_enwik5() {
+test_wuffs_lzma_decode_enwik5(void) {
   CHECK_FOCUS(__func__);
   return do_test_io_buffers(wuffs_lzma_decode, &g_lzma_enwik5_gt, UINT64_MAX,
                             UINT64_MAX);
 }
 
 const char*  //
-test_wuffs_lzma_decode_romeo_lzma1() {
+test_wuffs_lzma_decode_romeo_lzma1(void) {
   CHECK_FOCUS(__func__);
   return do_test_io_buffers(wuffs_lzma_decode, &g_lzma_romeo_gt, UINT64_MAX,
                             UINT64_MAX);
 }
 
 const char*  //
-test_wuffs_lzma_decode_romeo_lzma2() {
+test_wuffs_lzma_decode_romeo_lzma2(void) {
   CHECK_FOCUS(__func__);
 
   wuffs_base__io_buffer src = ((wuffs_base__io_buffer){
@@ -178,14 +178,14 @@ test_wuffs_lzma_decode_romeo_lzma2() {
 #ifdef WUFFS_MIMIC
 
 const char*  //
-test_mimic_lzma_decode_enwik5() {
+test_mimic_lzma_decode_enwik5(void) {
   CHECK_FOCUS(__func__);
   return do_test_io_buffers(mimic_lzma_decode, &g_lzma_enwik5_gt, UINT64_MAX,
                             UINT64_MAX);
 }
 
 const char*  //
-test_mimic_lzma_decode_romeo_lzma1() {
+test_mimic_lzma_decode_romeo_lzma1(void) {
   CHECK_FOCUS(__func__);
   return do_test_io_buffers(mimic_lzma_decode, &g_lzma_romeo_gt, UINT64_MAX,
                             UINT64_MAX);
@@ -196,7 +196,7 @@ test_mimic_lzma_decode_romeo_lzma1() {
 // ---------------- LZMA Benches
 
 const char*  //
-bench_wuffs_lzma_decode_100k() {
+bench_wuffs_lzma_decode_100k(void) {
   CHECK_FOCUS(__func__);
   return do_bench_io_buffers(
       wuffs_lzma_decode, WUFFS_INITIALIZE__LEAVE_INTERNAL_BUFFERS_UNINITIALIZED,
@@ -208,7 +208,7 @@ bench_wuffs_lzma_decode_100k() {
 #ifdef WUFFS_MIMIC
 
 const char*  //
-bench_mimic_lzma_decode_100k() {
+bench_mimic_lzma_decode_100k(void) {
   CHECK_FOCUS(__func__);
   return do_bench_io_buffers(
       mimic_lzma_decode, WUFFS_INITIALIZE__LEAVE_INTERNAL_BUFFERS_UNINITIALIZED,

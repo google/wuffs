@@ -66,7 +66,7 @@ the first "./a.out" with "./a.out -bench". Combine these changes with the
 // ---------------- QOI Tests
 
 const char*  //
-test_wuffs_qoi_decode_interface() {
+test_wuffs_qoi_decode_interface(void) {
   CHECK_FOCUS(__func__);
   wuffs_qoi__decoder dec;
   CHECK_STATUS("initialize",
@@ -82,7 +82,7 @@ test_wuffs_qoi_decode_interface() {
 // QOI_OP_INDEX or QOI_OP_RUN chunk also lands in the 64 entry running index
 // array, which is what the reference decoder does for every chunk it reads.
 const char*  //
-test_wuffs_qoi_decode_index_array() {
+test_wuffs_qoi_decode_index_array(void) {
   CHECK_FOCUS(__func__);
 
   struct {
@@ -157,7 +157,7 @@ test_wuffs_qoi_decode_index_array() {
 }
 
 const char*  //
-test_wuffs_qoi_decode_truncated_input() {
+test_wuffs_qoi_decode_truncated_input(void) {
   CHECK_FOCUS(__func__);
 
   wuffs_base__io_buffer src =
@@ -185,7 +185,7 @@ test_wuffs_qoi_decode_truncated_input() {
 }
 
 const char*  //
-test_wuffs_qoi_decode_frame_config() {
+test_wuffs_qoi_decode_frame_config(void) {
   CHECK_FOCUS(__func__);
   wuffs_qoi__decoder dec;
   CHECK_STATUS("initialize",
@@ -211,7 +211,7 @@ test_wuffs_qoi_decode_frame_config() {
 }
 
 const char*  //
-test_wuffs_qoi_decode_initial_run() {
+test_wuffs_qoi_decode_initial_run(void) {
   CHECK_FOCUS(__func__);
   // Two opaque black pixels, one red pixel, then opaque black by index.
   uint8_t data[] = {
