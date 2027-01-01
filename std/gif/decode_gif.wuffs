@@ -958,6 +958,25 @@ pri func decoder.decode_id_part2?(dst: ptr base.pixel_buffer, src: base.io_reade
     var copy_status     : base.status
 
     this.lzw_init!()
+
+    // If the frame rect does not intersect the image rect at all, then no
+    // pixel it contains can be visible (frame bounds are clipped to the
+    // image bounds: see decode_frame_config and frame_dirty_rect). Skip
+    // the LZW-compressed data without decoding it, instead of decoding
+    // every pixel only to discard it in copy_to_image_buffer. The frame
+    // rect can be up to 65535x65535 even when the image is tiny (for the
+    // second and subsequent frames), so decoding it all is quadratic in
+    // the frame dimensions relative to the visible output. This matches
+    // what skip_frame does when the caller skips a frame. The reported
+    // bounds and dirty rect are unchanged: they are clipped to the image
+    // rect either way, and copy_to_image_buffer never marks a disjoint
+    // frame's rows as dirty.
+    if (this.frame_rect_x0 >= this.width) or (this.frame_rect_y0 >= this.height) {
+        this.skip_blocks?(src: args.src)
+        this.dst_y = this.frame_rect_y1
+        return ok
+    }
+
     need_block_size = true
     while.outer true {
         if need_block_size {
@@ -1014,6 +1033,23 @@ pri func decoder.decode_id_part2?(dst: ptr base.pixel_buffer, src: base.io_reade
                 }
                 this.lzw_output_ri = 0
                 this.lzw_output_wi = 0
+            }
+
+            // If every remaining row is below the image's bottom edge,
+            // then no remaining pixel can be visible, for the same reason
+            // as the whole-frame skip at the top of this function. Stop
+            // decoding and skip the rest of the LZW-compressed data.
+            // interlace == 0 means that dst_y only moves downwards from
+            // here (a non-interlaced frame, or the final interlace pass),
+            // so dst_y >= height now implies it for all remaining rows.
+            if (this.interlace == 0) and (this.dst_y >= this.height) and
+                    (this.dst_y < this.frame_rect_y1) {
+                if need_block_size or (block_size > 0) {
+                    args.src.skip_u32?(n: block_size as base.u32)
+                    this.skip_blocks?(src: args.src)
+                }
+                this.dst_y = this.frame_rect_y1
+                break.outer
             }
 
             if this.lzw_read_from_return_value == 0 {
