@@ -53859,13 +53859,29 @@ wuffs_gif__decoder__decode_id_part2(
     WUFFS_BASE__COROUTINE_SUSPENSION_POINT_0;
 
     wuffs_gif__decoder__lzw_init(self);
+    if ((self->private_impl.f_frame_rect_x0 >= self->private_impl.f_width) || (self->private_impl.f_frame_rect_y0 >= self->private_impl.f_height)) {
+      if (a_src) {
+        a_src->meta.ri = ((size_t)(iop_a_src - a_src->data.ptr));
+      }
+      WUFFS_BASE__COROUTINE_SUSPENSION_POINT(1);
+      status = wuffs_gif__decoder__skip_blocks(self, a_src);
+      if (a_src) {
+        iop_a_src = a_src->data.ptr + a_src->meta.ri;
+      }
+      if (status.repr) {
+        goto suspend;
+      }
+      self->private_impl.f_dst_y = self->private_impl.f_frame_rect_y1;
+      status = wuffs_base__make_status(NULL);
+      goto ok;
+    }
     v_need_block_size = true;
     label__outer__continue:;
     while (true) {
       if (v_need_block_size) {
         v_need_block_size = false;
         {
-          WUFFS_BASE__COROUTINE_SUSPENSION_POINT(1);
+          WUFFS_BASE__COROUTINE_SUSPENSION_POINT(2);
           if (WUFFS_BASE__UNLIKELY(iop_a_src == io2_a_src)) {
             status = wuffs_base__make_status(wuffs_base__suspension__short_read);
             goto suspend;
@@ -53879,7 +53895,7 @@ wuffs_gif__decoder__decode_id_part2(
       }
       while (((uint64_t)(io2_a_src - iop_a_src)) == 0u) {
         status = wuffs_base__make_status(wuffs_base__suspension__short_read);
-        WUFFS_BASE__COROUTINE_SUSPENSION_POINT_MAYBE_SUSPEND(2);
+        WUFFS_BASE__COROUTINE_SUSPENSION_POINT_MAYBE_SUSPEND(3);
       }
       if (self->private_impl.f_compressed_ri == self->private_impl.f_compressed_wi) {
         self->private_impl.f_compressed_ri = 0u;
@@ -53947,11 +53963,10 @@ wuffs_gif__decoder__decode_id_part2(
           self->private_impl.f_lzw_output_ri = 0u;
           self->private_impl.f_lzw_output_wi = 0u;
         }
-        if (self->private_impl.f_lzw_read_from_return_value == 0u) {
-          self->private_impl.f_ignored_but_affects_benchmarks = false;
+        if ((self->private_impl.f_interlace == 0u) && (self->private_impl.f_dst_y >= self->private_impl.f_height) && (self->private_impl.f_dst_y < self->private_impl.f_frame_rect_y1)) {
           if (v_need_block_size || (v_block_size > 0u)) {
             self->private_data.s_decode_id_part2.scratch = ((uint32_t)(v_block_size));
-            WUFFS_BASE__COROUTINE_SUSPENSION_POINT(3);
+            WUFFS_BASE__COROUTINE_SUSPENSION_POINT(4);
             if (self->private_data.s_decode_id_part2.scratch > ((uint64_t)(io2_a_src - iop_a_src))) {
               self->private_data.s_decode_id_part2.scratch -= ((uint64_t)(io2_a_src - iop_a_src));
               iop_a_src = io2_a_src;
@@ -53962,7 +53977,34 @@ wuffs_gif__decoder__decode_id_part2(
             if (a_src) {
               a_src->meta.ri = ((size_t)(iop_a_src - a_src->data.ptr));
             }
-            WUFFS_BASE__COROUTINE_SUSPENSION_POINT(4);
+            WUFFS_BASE__COROUTINE_SUSPENSION_POINT(5);
+            status = wuffs_gif__decoder__skip_blocks(self, a_src);
+            if (a_src) {
+              iop_a_src = a_src->data.ptr + a_src->meta.ri;
+            }
+            if (status.repr) {
+              goto suspend;
+            }
+          }
+          self->private_impl.f_dst_y = self->private_impl.f_frame_rect_y1;
+          goto label__outer__break;
+        }
+        if (self->private_impl.f_lzw_read_from_return_value == 0u) {
+          self->private_impl.f_ignored_but_affects_benchmarks = false;
+          if (v_need_block_size || (v_block_size > 0u)) {
+            self->private_data.s_decode_id_part2.scratch = ((uint32_t)(v_block_size));
+            WUFFS_BASE__COROUTINE_SUSPENSION_POINT(6);
+            if (self->private_data.s_decode_id_part2.scratch > ((uint64_t)(io2_a_src - iop_a_src))) {
+              self->private_data.s_decode_id_part2.scratch -= ((uint64_t)(io2_a_src - iop_a_src));
+              iop_a_src = io2_a_src;
+              status = wuffs_base__make_status(wuffs_base__suspension__short_read);
+              goto suspend;
+            }
+            iop_a_src += self->private_data.s_decode_id_part2.scratch;
+            if (a_src) {
+              a_src->meta.ri = ((size_t)(iop_a_src - a_src->data.ptr));
+            }
+            WUFFS_BASE__COROUTINE_SUSPENSION_POINT(7);
             status = wuffs_gif__decoder__skip_blocks(self, a_src);
             if (a_src) {
               iop_a_src = a_src->data.ptr + a_src->meta.ri;
@@ -53979,7 +54021,7 @@ wuffs_gif__decoder__decode_id_part2(
         } else if (self->private_impl.f_quirks[3u] && (self->private_impl.f_dst_y >= self->private_impl.f_frame_rect_y1) && (self->private_impl.f_interlace == 0u)) {
           if (v_need_block_size || (v_block_size > 0u)) {
             self->private_data.s_decode_id_part2.scratch = ((uint32_t)(v_block_size));
-            WUFFS_BASE__COROUTINE_SUSPENSION_POINT(5);
+            WUFFS_BASE__COROUTINE_SUSPENSION_POINT(8);
             if (self->private_data.s_decode_id_part2.scratch > ((uint64_t)(io2_a_src - iop_a_src))) {
               self->private_data.s_decode_id_part2.scratch -= ((uint64_t)(io2_a_src - iop_a_src));
               iop_a_src = io2_a_src;
@@ -53990,7 +54032,7 @@ wuffs_gif__decoder__decode_id_part2(
             if (a_src) {
               a_src->meta.ri = ((size_t)(iop_a_src - a_src->data.ptr));
             }
-            WUFFS_BASE__COROUTINE_SUSPENSION_POINT(6);
+            WUFFS_BASE__COROUTINE_SUSPENSION_POINT(9);
             status = wuffs_gif__decoder__skip_blocks(self, a_src);
             if (a_src) {
               iop_a_src = a_src->data.ptr + a_src->meta.ri;
